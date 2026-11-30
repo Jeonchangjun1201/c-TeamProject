@@ -10,9 +10,16 @@ int UpgradeTree::GetLevel(UpgradeId id) const
 bool UpgradeTree::IsUnlocked(UpgradeId id) const
 {
 	const UpgradeDef& def = GetUpgradeDef(id);
-	if (def.parentIndex < 0)
-		return true;
-	return m_levels[static_cast<size_t>(def.parentIndex)] >= 1;
+	bool hasAnyParent = false;
+	for (int p : def.parents)
+	{
+		if (p < 0 || static_cast<size_t>(p) >= UPGRADE_COUNT)
+			continue;
+		hasAnyParent = true;
+		if (m_levels[static_cast<size_t>(p)] >= 1)
+			return true;
+	}
+	return !hasAnyParent;
 }
 
 bool UpgradeTree::IsMaxed(UpgradeId id) const

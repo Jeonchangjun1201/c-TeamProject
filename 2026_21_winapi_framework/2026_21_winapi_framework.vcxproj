@@ -153,6 +153,9 @@
     <ClInclude Include="Game\Presentation\Hud.h" />
     <ClInclude Include="Game\Presentation\LootOrbSystem.h" />
     <ClInclude Include="Game\Presentation\ParticleSystem.h" />
+    <ClInclude Include="Game\Presentation\UI\SkillIconDrawer.h" />
+    <ClInclude Include="Game\Presentation\UI\SkillTooltipView.h" />
+    <ClInclude Include="Game\Presentation\UI\SkillTreeLayout.h" />
     <ClInclude Include="Game\Presentation\UI\SkillTreeView.h" />
     <ClInclude Include="Game\Presentation\UI\UIButton.h" />
     <ClInclude Include="Game\Presentation\UI\UIElement.h" />
@@ -233,6 +236,8 @@
     <ClCompile Include="Game\Presentation\Hud.cpp" />
     <ClCompile Include="Game\Presentation\LootOrbSystem.cpp" />
     <ClCompile Include="Game\Presentation\ParticleSystem.cpp" />
+    <ClCompile Include="Game\Presentation\UI\SkillIconDrawer.cpp" />
+    <ClCompile Include="Game\Presentation\UI\SkillTooltipView.cpp" />
     <ClCompile Include="Game\Presentation\UI\SkillTreeView.cpp" />
     <ClCompile Include="Game\Presentation\UI\UIButton.cpp" />
     <ClCompile Include="Game\Presentation\UI\UIElement.cpp" />

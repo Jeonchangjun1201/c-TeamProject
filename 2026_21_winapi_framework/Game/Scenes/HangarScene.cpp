@@ -4,6 +4,7 @@
 #include "Game/Data/StageTable.h"
 #include "Game/Data/UpgradeTable.h"
 #include "Game/Presentation/Backdrop.h"
+#include "Game/Presentation/UI/SkillTooltipView.h"
 #include "Game/Presentation/UI/SkillTreeView.h"
 #include "Game/Presentation/UI/UIButton.h"
 #include "Game/Presentation/UI/UpgradeNodeView.h"
@@ -15,8 +16,9 @@ HangarScene::HangarScene(GameSession& session)
 
 void HangarScene::Init()
 {
-	AddObject<Backdrop>(Layer::BackGround, RGB(16, 20, 30), false);
+	AddObject<Backdrop>(Layer::BackGround, RGB(11, 13, 20), false);
 	auto* treeView = AddObject<SkillTreeView>(Layer::UI, m_session.GetUpgrades(), m_session.GetWallet());
+	AddObject<SkillTooltipView>(Layer::UI, *treeView, m_session.GetUpgrades(), m_session.GetWallet());
 
 	for (size_t i = 0; i < UPGRADE_COUNT; ++i)
 	{
@@ -33,21 +35,21 @@ void HangarScene::Init()
 		treeView->TrackNode(node);
 	}
 
-	m_prevStageBtn = AddObject<UIButton>(Layer::UI, Vec2{ 62.f, 326.f }, Vec2{ 30.f, 26.f }, L"<",
+	m_prevStageBtn = AddObject<UIButton>(Layer::UI, Vec2{ 32.f, 336.f }, Vec2{ 26.f, 24.f }, L"<",
 		[this]()
 		{
 			m_session.SelectStage(m_session.GetProgression().selectedStage - 1);
 		});
 	m_prevStageBtn->SetZOrder(3);
 
-	m_nextStageBtn = AddObject<UIButton>(Layer::UI, Vec2{ 238.f, 326.f }, Vec2{ 30.f, 26.f }, L">",
+	m_nextStageBtn = AddObject<UIButton>(Layer::UI, Vec2{ 218.f, 336.f }, Vec2{ 26.f, 24.f }, L">",
 		[this]()
 		{
 			m_session.SelectStage(m_session.GetProgression().selectedStage + 1);
 		});
 	m_nextStageBtn->SetZOrder(3);
 
-	auto* launchBtn = AddObject<UIButton>(Layer::UI, Vec2{ 535.f, 326.f }, Vec2{ 165.f, 32.f }, L"LAUNCH RUN [ENTER]",
+	auto* launchBtn = AddObject<UIButton>(Layer::UI, Vec2{ 544.f, 336.f }, Vec2{ 164.f, 28.f }, L"DIVE TO CORE [ENTER]",
 		[]()
 		{
 			GET_SINGLE(SceneManager)->LoadScene(L"Run");
@@ -57,7 +59,7 @@ void HangarScene::Init()
 
 	if (m_session.GetProgression().coreCleared)
 	{
-		auto* clearBtn = AddObject<UIButton>(Layer::UI, Vec2{ 360.f, 326.f }, Vec2{ 120.f, 26.f }, L"CLEAR STATS",
+		auto* clearBtn = AddObject<UIButton>(Layer::UI, Vec2{ 396.f, 336.f }, Vec2{ 110.f, 24.f }, L"CLEAR STATS",
 			[]()
 			{
 				GET_SINGLE(SceneManager)->LoadScene(L"Clear");
@@ -80,26 +82,15 @@ void HangarScene::OnUpdate()
 
 void HangarScene::OnRender(HDC hdc)
 {
-	// Scene::Render runs Object::Render before OnRender; OnRender draws the top bar and stage text overlay.
-	const auto& wallet = m_session.GetWallet();
 	const auto& prog = m_session.GetProgression();
 	const StageDef& stageDef = GetStageDef(prog.selectedStage);
 
-	RECT topBar{ 0, 0, WINDOW_WIDTH, 34 };
-	HBRUSH barBrush = ::CreateSolidBrush(RGB(22, 26, 36));
-	::FillRect(hdc, &topBar, barBrush);
-	::DeleteObject(barBrush);
+	// Top-right subtle back hint (matches Fallen Order minimal corner chrome)
+	Utils::DrawTextColorBox(hdc, { 582.f, 18.f }, { 96.f, 16.f },
+		L"[ESC] Title", RGB(130, 142, 162), DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
 
-	Utils::DrawTextColor(hdc, { 12.f, 9.f }, L"HANGAR  -  UPGRADE TREE", RGB(255, 220, 120));
-
-	const std::wstring resText = std::format(L"Ore: {}   Crystal: {}   CoreShard: {}",
-		wallet.Get(Currency::Ore),
-		wallet.Get(Currency::Crystal),
-		wallet.Get(Currency::CoreShard));
-	Utils::DrawTextColorBox(hdc, { 455.f, 17.f }, { 340.f, 22.f }, resText, RGB(180, 230, 255),
-		DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
-
-	const std::wstring stageText = std::format(L"{}  ({}/{})",
+	// Bottom-left selected stage text between < and > buttons
+	const std::wstring stageText = std::format(L"{} ({}/{})",
 		stageDef.name, prog.selectedStage, prog.unlockedStage);
-	Utils::DrawTextColorBox(hdc, { 150.f, 326.f }, { 142.f, 26.f }, stageText, RGB(230, 238, 250));
+	Utils::DrawTextColorBox(hdc, { 125.f, 336.f }, { 154.f, 24.f }, stageText, RGB(225, 234, 248));
 }

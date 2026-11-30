@@ -9,7 +9,7 @@ public:
 
 	void Update() override;
 
-	bool HitTest(Vec2 point) const;
+	virtual bool HitTest(Vec2 point) const;
 	bool IsHovered() const { return m_hovered; }
 	bool IsPressed() const { return m_pressed; }
 	bool IsEnabled() const { return m_enabled; }

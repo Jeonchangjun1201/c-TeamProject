@@ -1,5 +1,53 @@
 #include "pch.h"
 #include "Game/Presentation/UI/UpgradeNodeView.h"
+#include "Game/Presentation/UI/SkillIconDrawer.h"
+#include "Game/Presentation/UI/SkillTreeLayout.h"
+
+namespace
+{
+	// fraction 0 draws nothing, 1 draws a full circle. Partial fill starts at 12 o'clock and runs clockwise.
+	void DrawLevelRing(HDC hdc, Vec2 center, float radius, float fraction, int width, COLORREF color)
+	{
+		if (radius <= 0.5f || width <= 0 || fraction <= 0.f)
+			return;
+
+		LOGBRUSH brush{ BS_SOLID, color, 0 };
+		HPEN pen = ::ExtCreatePen(
+			PS_GEOMETRIC | PS_SOLID | PS_ENDCAP_FLAT | PS_JOIN_ROUND,
+			static_cast<DWORD>(width),
+			&brush,
+			0,
+			nullptr);
+		HPEN oldPen = (HPEN)::SelectObject(hdc, pen);
+		HBRUSH oldBrush = (HBRUSH)::SelectObject(hdc, ::GetStockObject(HOLLOW_BRUSH));
+
+		if (fraction >= 0.999f)
+		{
+			Utils::DrawEllipse(hdc, center, { radius * 2.f, radius * 2.f });
+		}
+		else
+		{
+			const float sweep = fraction * (PI * 2.f);
+			const int steps = std::clamp(static_cast<int>(std::ceil(sweep / DegToRad(7.f))), 2, 60);
+			POINT points[61]{};
+			const float start = -PI * 0.5f;
+			for (int i = 0; i <= steps; ++i)
+			{
+				const float t = start + sweep * (static_cast<float>(i) / static_cast<float>(steps));
+				const Vec2 p = center + Vec2::FromAngle(t) * radius;
+				points[i] = POINT{
+					static_cast<LONG>(std::lround(p.x)),
+					static_cast<LONG>(std::lround(p.y))
+				};
+			}
+			::Polyline(hdc, points, steps + 1);
+		}
+
+		::SelectObject(hdc, oldBrush);
+		::SelectObject(hdc, oldPen);
+		::DeleteObject(pen);
+	}
+}
 
 UpgradeNodeView::UpgradeNodeView(
 	UpgradeId id,
@@ -12,9 +60,22 @@ UpgradeNodeView::UpgradeNodeView(
 	, m_onBuy(std::move(onBuy))
 {
 	const UpgradeDef& def = GetUpgradeDef(id);
-	SetPos({ def.uiX, def.uiY });
-	SetSize({ 74.f, 40.f });
+	m_radius = def.nodeRadius;
+	SetPos(SkillTreeLayout::NodePos(def));
+	SetSize({ m_radius * 2.f, m_radius * 2.f });
 	SetZOrder(2);
+}
+
+bool UpgradeNodeView::HitTest(Vec2 point) const
+{
+	const float hitR = m_radius + 6.f;
+	return (point - GetPos()).LengthSquared() <= hitR * hitR;
+}
+
+void UpgradeNodeView::Update()
+{
+	m_animTime += fDT;
+	UIElement::Update();
 }
 
 void UpgradeNodeView::OnClick()
@@ -28,60 +89,87 @@ void UpgradeNodeView::Render(HDC hdc)
 	const UpgradeDef& def = GetUpgradeDef(m_id);
 	const int lv = m_tree.GetLevel(m_id);
 	const bool unlocked = m_tree.IsUnlocked(m_id);
-	const bool maxed = m_tree.IsMaxed(m_id);
 	const bool canBuy = m_tree.CanBuy(m_id, m_wallet);
+	const bool invested = (lv > 0);
+	const bool hub = def.hub;
 
-	COLORREF fill = RGB(28, 32, 42);
-	COLORREF border = RGB(75, 82, 98);
-	if (maxed)
+	const Vec2 p = GetPos();
+	const float pulse = 0.5f + 0.5f * std::sin(m_animTime * 4.5f);
+	const float r = m_radius + (IsHovered() ? 1.5f : 0.f);
+	const float fraction = (def.maxLevel > 0)
+		? std::clamp(static_cast<float>(lv) / static_cast<float>(def.maxLevel), 0.f, 1.f)
+		: 0.f;
+	const float ringR = m_radius + 4.5f;
+
+	if (hub && !unlocked)
 	{
-		fill = RGB(52, 86, 62);
-		border = RGB(130, 235, 165);
+		HPEN auraPen = ::CreatePen(PS_SOLID, 1, RGB(120, 46, 42));
+		HPEN oldPen = (HPEN)::SelectObject(hdc, auraPen);
+		HBRUSH oldBrush = (HBRUSH)::SelectObject(hdc, ::GetStockObject(HOLLOW_BRUSH));
+		const float auraR = r + 4.f + pulse * 2.f;
+		Utils::DrawEllipse(hdc, p, { auraR * 2.f, auraR * 2.f });
+		::SelectObject(hdc, oldBrush);
+		::SelectObject(hdc, oldPen);
+		::DeleteObject(auraPen);
+	}
+	else if (unlocked)
+	{
+		const COLORREF track = canBuy ? RGB(96, 112, 138) : RGB(46, 56, 74);
+		DrawLevelRing(hdc, p, ringR, 1.f, 2, track);
+		DrawLevelRing(hdc, p, ringR, fraction, 3, RGB(255, 218, 38));
+	}
+	else if (IsHovered())
+	{
+		HPEN auraPen = ::CreatePen(PS_SOLID, 1, RGB(170, 195, 225));
+		HPEN oldPen = (HPEN)::SelectObject(hdc, auraPen);
+		HBRUSH oldBrush = (HBRUSH)::SelectObject(hdc, ::GetStockObject(HOLLOW_BRUSH));
+		Utils::DrawEllipse(hdc, p, { (ringR + 3.f) * 2.f, (ringR + 3.f) * 2.f });
+		::SelectObject(hdc, oldBrush);
+		::SelectObject(hdc, oldPen);
+		::DeleteObject(auraPen);
+	}
+
+	COLORREF fill = RGB(18, 22, 32);
+	COLORREF border = RGB(58, 68, 88);
+	COLORREF iconColor = RGB(82, 94, 118);
+
+	if (hub && !unlocked)
+	{
+		fill = RGB(36, 18, 22);
+		border = RGB(140, 56, 52);
+		iconColor = RGB(185, 78, 68);
+	}
+	else if (invested)
+	{
+		fill = hub ? RGB(255, 228, 125) : RGB(242, 246, 252);
+		border = RGB(255, 218, 38);
+		iconColor = RGB(16, 20, 30);
 	}
 	else if (canBuy)
 	{
-		fill = IsHovered() ? RGB(66, 108, 148) : RGB(44, 74, 108);
-		border = RGB(255, 220, 115);
+		fill = RGB(230, 238, 250);
+		border = RGB(255, 255, 255);
+		iconColor = RGB(18, 24, 36);
 	}
 	else if (unlocked)
 	{
-		fill = IsHovered() ? RGB(48, 52, 66) : RGB(36, 40, 52);
-		border = RGB(125, 135, 155);
+		fill = RGB(26, 33, 48);
+		border = RGB(150, 168, 195);
+		iconColor = RGB(205, 218, 236);
 	}
 
-	HBRUSH brush = ::CreateSolidBrush(fill);
-	HPEN pen = ::CreatePen(PS_SOLID, IsHovered() ? 2 : 1, border);
-	HBRUSH oldBrush = (HBRUSH)::SelectObject(hdc, brush);
-	HPEN oldPen = (HPEN)::SelectObject(hdc, pen);
+	HBRUSH discBrush = ::CreateSolidBrush(fill);
+	HPEN discPen = ::CreatePen(PS_SOLID, (invested || canBuy) ? 2 : 1, border);
+	HBRUSH oldBrush = (HBRUSH)::SelectObject(hdc, discBrush);
+	HPEN oldPen = (HPEN)::SelectObject(hdc, discPen);
 
-	Utils::DrawRect(hdc, GetPos(), GetSize());
+	Utils::DrawEllipse(hdc, p, { r * 2.f, r * 2.f });
 
 	::SelectObject(hdc, oldBrush);
 	::SelectObject(hdc, oldPen);
-	::DeleteObject(brush);
-	::DeleteObject(pen);
+	::DeleteObject(discBrush);
+	::DeleteObject(discPen);
 
-	const Vec2 p = GetPos();
-	const COLORREF titleColor = unlocked ? RGB(240, 245, 255) : RGB(110, 115, 128);
-	Utils::DrawTextColorBox(hdc, { p.x, p.y - 10.f }, { 70.f, 14.f }, def.name, titleColor);
-
-	const std::wstring lvText = std::format(L"Lv.{}/{}", lv, def.maxLevel);
-	Utils::DrawTextColorBox(hdc, { p.x, p.y + 1.f }, { 70.f, 12.f }, lvText,
-		maxed ? RGB(150, 245, 175) : RGB(195, 205, 220));
-
-	if (maxed)
-	{
-		Utils::DrawTextColorBox(hdc, { p.x, p.y + 12.f }, { 70.f, 12.f }, L"MAX", RGB(150, 245, 175));
-	}
-	else if (unlocked)
-	{
-		const wchar_t* sym = (def.currency == Currency::Crystal) ? L"C" : L"O";
-		const std::wstring costText = std::format(L"{}{}", m_tree.GetNextCost(m_id), sym);
-		Utils::DrawTextColorBox(hdc, { p.x, p.y + 12.f }, { 70.f, 12.f }, costText,
-			canBuy ? RGB(255, 225, 110) : RGB(180, 105, 105));
-	}
-	else
-	{
-		Utils::DrawTextColorBox(hdc, { p.x, p.y + 12.f }, { 70.f, 12.f }, L"LOCKED", RGB(100, 105, 115));
-	}
+	const float iconScale = hub ? 1.15f : (def.nodeRadius / 14.f);
+	SkillIconDrawer::Draw(hdc, def.icon, p, iconScale, iconColor);
 }
