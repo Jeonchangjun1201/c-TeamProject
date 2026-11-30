@@ -1,68 +1,27 @@
-# Prerequisites
-*.d
+# Visual Studio / Build intermediates
+.vs/
+Intermediate/
+*.user
+*.suo
+*.db
+*.opendb
+*.VC.db
+*.VC.VC.opendb
+x64/
+Win32/
+Debug/
+Release/
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
+# Build outputs (keep Output/build/Resource and fmod*.dll)
+Output/**/*.exe
+Output/**/*.pdb
+Output/**/*.ilk
+Output/**/*.iobj
+Output/**/*.ipdb
+Output/**/*.exp
+Output/**/*.lib
+Output/**/*.log
 
-# Precompiled Headers
-*.gch
-*.pch
-
-# Linker files
-*.ilk
-
-# Debugger Files
-*.pdb
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-*.so.*
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
-*.exe
-*.out
-*.app
-
-# Build directories
-[Bb]uild/
-[Bb]uild-*/
-cmake-build-*/
-
-# CMake generated files
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-Makefile
-install_manifest.txt
-compile_commands.json
-
-# Temporary files
-*.tmp
-*.log
-*.bak
-*.swp
-
-# vcpkg
-vcpkg_installed/
-
-# debug information files
-*.dwo
-
-# test output & cache
-Testing/
-.cache/
+# Runtime save files
+Output/**/*.sav
+*.sav
