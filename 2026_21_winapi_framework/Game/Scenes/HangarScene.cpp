@@ -21,6 +21,9 @@ void HangarScene::Init()
 	for (size_t i = 0; i < UPGRADE_COUNT; ++i)
 	{
 		const UpgradeId id = UPGRADE_TABLE[i].id;
+		if (!IsMiningUpgrade(id))
+			continue;
+
 		auto* node = AddObject<UpgradeNodeView>(
 			Layer::UI,
 			id,
@@ -41,15 +44,6 @@ void HangarScene::Init()
 	launchBtn->SetColors(RGB(42, 118, 86), RGB(58, 156, 112), RGB(40, 44, 52));
 	launchBtn->SetZOrder(3);
 
-	if (m_session.GetProgression().coreCleared)
-	{
-		auto* clearBtn = AddObject<UIButton>(Layer::UI, Vec2{ 396.f, 336.f }, Vec2{ 110.f, 24.f }, L"CLEAR STATS",
-			[]()
-			{
-				GET_SINGLE(SceneManager)->LoadScene(L"Clear");
-			});
-		clearBtn->SetZOrder(3);
-	}
 }
 
 void HangarScene::OnUpdate()
@@ -62,15 +56,9 @@ void HangarScene::OnUpdate()
 
 void HangarScene::OnRender(HDC hdc)
 {
-	const auto& prog = m_session.GetProgression();
-
 	Utils::DrawTextColorBox(hdc, { 582.f, 18.f }, { 96.f, 16.f },
 		L"[ESC] Title", RGB(130, 142, 162), DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
 
-	const std::wstring depthText = (prog.bestDepth > 0)
-		? std::format(L"BEST {:.0f}m", static_cast<float>(prog.bestDepth))
-		: L"BEST --";
-	Utils::DrawTextColorBox(hdc, { 78.f, 336.f }, { 120.f, 24.f }, depthText, RGB(225, 234, 248));
-	Utils::DrawTextColorBox(hdc, { 250.f, 336.f }, { 250.f, 24.f },
-		L"Farther ore is rarer. Fuel ends the dive.", RGB(150, 168, 190));
+	Utils::DrawTextColorBox(hdc, { 205.f, 336.f }, { 370.f, 24.f },
+		L"WASD to move. Left click to mine. Esc to cash out.", RGB(150, 168, 190));
 }

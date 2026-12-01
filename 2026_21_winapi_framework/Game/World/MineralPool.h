@@ -12,12 +12,8 @@ struct MineralEntity
 	float hp = 1.f;
 	float maxHp = 1.f;
 	float flashTimer = 0.f;
-	float depthRewardMult = 1.f;
-	int64_t chunkKey = 0;
-	uint64_t persistentId = 0;
 	MineralType type = MineralType::Stone;
 	bool alive = false;
-	bool isPersistentCore = false;
 };
 
 class MineralPool

@@ -1,42 +1,18 @@
 #include "pch.h"
 #include "Game/World/RunDriver.h"
-#include "Game/Data/DepthTable.h"
 
-RunDriver::RunDriver(
-	HitResolver& resolver,
-	FuelTank& fuel,
-	ComboOverdrive& overdrive,
-	FollowCamera& camera,
-	const IStatReader& stats,
-	std::function<Vec2()> getTargetPos,
-	std::function<Vec2()> getLookDir,
-	int maxHitsPerFrame)
+RunDriver::RunDriver(HitResolver& resolver, Object& player)
 	: m_resolver(resolver)
-	, m_fuel(fuel)
-	, m_overdrive(overdrive)
-	, m_camera(camera)
-	, m_stats(stats)
-	, m_getTargetPos(std::move(getTargetPos))
-	, m_getLookDir(std::move(getLookDir))
-	, m_maxHitsPerFrame(maxHitsPerFrame)
+	, m_player(player)
 {
 }
 
-void RunDriver::FixedUpdate(float dt)
+void RunDriver::FixedUpdate(float)
 {
-	m_resolver.Process(m_maxHitsPerFrame);
-	m_overdrive.Tick(dt);
-
-	const float distance = m_getTargetPos ? m_getTargetPos().Length() : 0.f;
-	const float drain = FuelDrainPerSecond(
-		distance,
-		m_stats.Get(StatId::FuelEfficiency),
-		m_stats.Get(StatId::PressureShield),
-		m_overdrive.GetFuelDrainScale());
-	m_fuel.Tick(dt, drain);
-
-	if (m_getTargetPos && m_getLookDir)
-	{
-		m_camera.Follow(m_getTargetPos(), m_getLookDir(), dt);
-	}
+	const Vec2 pos = m_player.GetPos();
+	const Vec2 size = m_player.GetSize();
+	const float limitX = WINDOW_WIDTH * 0.5f - size.x * 0.5f;
+	const float limitY = WINDOW_HEIGHT * 0.5f - size.y * 0.5f;
+	m_player.SetPos({ std::clamp(pos.x, -limitX, limitX), std::clamp(pos.y, -limitY, limitY) });
+	m_resolver.Process();
 }

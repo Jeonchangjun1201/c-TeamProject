@@ -112,6 +112,8 @@ void SkillTreeView::RenderConnections(HDC hdc) const
 	for (size_t i = 0; i < UPGRADE_COUNT; ++i)
 	{
 		const UpgradeDef& child = UPGRADE_TABLE[i];
+		if (!IsMiningUpgrade(child.id))
+			continue;
 		const bool childInvested = m_tree.GetLevel(child.id) > 0;
 
 		for (int parentIdx : child.parents)
@@ -207,11 +209,9 @@ void SkillTreeView::RenderInfoPanel(HDC hdc) const
 
 void SkillTreeView::RenderBottomWallet(HDC hdc) const
 {
-	// Bottom-center resource counter (matching Fallen Order bottom-center skill points area)
-	const std::wstring resText = std::format(L"ORE: {}    CRYSTAL: {}    CORE SHARD: {}",
+	const std::wstring resText = std::format(L"ORE: {}    CRYSTAL: {}",
 		m_wallet.Get(Currency::Ore),
-		m_wallet.Get(Currency::Crystal),
-		m_wallet.Get(Currency::CoreShard));
+		m_wallet.Get(Currency::Crystal));
 	const Vec2 anchor = SkillTreeLayout::Anchor();
 	Utils::DrawTextColorBox(hdc, { anchor.x, 296.f }, { 340.f, 18.f }, resText, RGB(255, 225, 125));
 
@@ -221,8 +221,6 @@ void SkillTreeView::RenderBottomWallet(HDC hdc) const
 	::SelectObject(hdc, oldPen);
 	::DeleteObject(linePen);
 
-	Utils::DrawTextColorBox(hdc, { anchor.x, 318.f }, { 220.f, 12.f },
-		L"OUTER CRUST  >>>  CORE", RGB(105, 122, 148));
 }
 
 void SkillTreeView::Render(HDC hdc)

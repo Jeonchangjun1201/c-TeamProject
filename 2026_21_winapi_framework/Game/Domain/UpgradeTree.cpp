@@ -9,6 +9,9 @@ int UpgradeTree::GetLevel(UpgradeId id) const
 
 bool UpgradeTree::IsUnlocked(UpgradeId id) const
 {
+	if (!IsMiningUpgrade(id))
+		return false;
+
 	const UpgradeDef& def = GetUpgradeDef(id);
 	bool hasAnyParent = false;
 	for (int p : def.parents)

@@ -3,6 +3,7 @@
 #include <array>
 #include <cmath>
 #include <span>
+#include <vector>
 #include "Defines.h"
 #include "Vec2.h"
 #include "Game/Data/UpgradeTable.h"
@@ -27,13 +28,13 @@ namespace SkillTreeLayout
 		return Anchor() + Vec2::FromAngle(DegToRad(def.angleDeg)) * def.orbitRadius;
 	}
 
-	inline std::array<SkillNodeBounds, UPGRADE_COUNT> CollectNodes()
+	inline std::vector<SkillNodeBounds> CollectNodes()
 	{
-		std::array<SkillNodeBounds, UPGRADE_COUNT> nodes{};
-		for (size_t i = 0; i < UPGRADE_COUNT; ++i)
+		std::vector<SkillNodeBounds> nodes;
+		for (const UpgradeDef& def : UPGRADE_TABLE)
 		{
-			const UpgradeDef& def = UPGRADE_TABLE[i];
-			nodes[i] = SkillNodeBounds{ NodePos(def), def.nodeRadius };
+			if (IsMiningUpgrade(def.id))
+				nodes.push_back({ NodePos(def), def.nodeRadius });
 		}
 		return nodes;
 	}

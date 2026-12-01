@@ -8,10 +8,10 @@ namespace StatBuilder
 		for (size_t i = 0; i < UPGRADE_COUNT; ++i)
 		{
 			const int lv = levels[i];
-			if (lv <= 0)
+			const UpgradeDef& def = UPGRADE_TABLE[i];
+			if (lv <= 0 || !IsMiningUpgrade(def.id))
 				continue;
 
-			const UpgradeDef& def = UPGRADE_TABLE[i];
 			const float fLv = static_cast<float>(lv);
 
 			if (def.hasStat)

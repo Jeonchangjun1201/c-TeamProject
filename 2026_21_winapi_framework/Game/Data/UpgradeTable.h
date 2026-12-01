@@ -86,6 +86,28 @@ constexpr int SkillLink(UpgradeId id)
 	return static_cast<int>(id);
 }
 
+constexpr bool IsMiningUpgrade(UpgradeId id)
+{
+	switch (id)
+	{
+	case UpgradeId::DrillPower:
+	case UpgradeId::FireRate:
+	case UpgradeId::MoveSpeed:
+	case UpgradeId::HeavyBit:
+	case UpgradeId::BoreTempo:
+	case UpgradeId::ImpactLens:
+	case UpgradeId::CritModule:
+	case UpgradeId::OreRefinery:
+	case UpgradeId::CrystalSieve:
+	case UpgradeId::LaserBeam:
+	case UpgradeId::BeamFocus:
+	case UpgradeId::IonLens:
+		return true;
+	default:
+		return false;
+	}
+}
+
 // Angle 0 points right. Positive angles run clockwise because screen Y grows downward.
 constexpr float SKILL_TREE_ANCHOR_X = 340.f;
 constexpr float SKILL_TREE_ANCHOR_Y = 184.f;
@@ -106,9 +128,9 @@ struct SkillBranchDef
 
 constexpr std::array<SkillBranchDef, 5> SKILL_BRANCHES = {{
 	{ SkillBranch::Drill,  L"DRILL RIG SKILLS",       L"DRILL RIG", 180.f, true, -160.f },
-	{ SkillBranch::Energy, L"ENERGY & CHAIN SKILLS",  L"ENERGY",    -90.f, true,  -40.f },
-	{ SkillBranch::Drone,  L"DRONE & YIELD SKILLS",   L"DRONE",       8.f, true,   42.f },
-	{ SkillBranch::Survey, L"SURVEY & FUEL SKILLS",   L"SURVEY",     96.f, true,  140.f },
+	{ SkillBranch::Energy, L"LASER SKILLS",           L"LASER",     -90.f, true,  -40.f },
+	{ SkillBranch::Drone,  L"CRITICAL & YIELD SKILLS", L"YIELD",      8.f, false,   42.f },
+	{ SkillBranch::Survey, L"SURVEY & FUEL SKILLS",   nullptr,        96.f, false, 140.f },
 	{ SkillBranch::Core,   L"CENTRAL CORE PROTOCOL",  nullptr,        0.f, false,   0.f },
 }};
 
@@ -162,7 +184,7 @@ constexpr std::array<UpgradeDef, UPGRADE_COUNT> UPGRADE_TABLE = {{
 	  124.f, 169.f, 10.f, false, SkillIcon::DrillHead,
 	  true, StatId::Damage, 5.f, 0.08f, false, StatId::Damage, 0.f, 0.f, false, FeatureId::AreaBlast },
 
-	{ UpgradeId::FireRate, SkillBranch::Drill, L"Overdrive", L"+0.7 mining rate per level",
+	{ UpgradeId::FireRate, SkillBranch::Drill, L"Mining Rate", L"+0.7 mining rate per level",
 	  { SkillLink(UpgradeId::DrillPower), kNoSkillLink, kNoSkillLink }, 6, Currency::Ore, 16, 1.6f,
 	  124.f, 183.f, 10.f, false, SkillIcon::Chevrons,
 	  true, StatId::FireRate, 0.7f, 0.f, false, StatId::Damage, 0.f, 0.f, false, FeatureId::AreaBlast },
@@ -193,7 +215,7 @@ constexpr std::array<UpgradeDef, UPGRADE_COUNT> UPGRADE_TABLE = {{
 	  false, StatId::Damage, 0.f, 0.f, false, StatId::Damage, 0.f, 0.f, true, FeatureId::ResonanceBurst },
 
 	{ UpgradeId::LaserBeam, SkillBranch::Energy, L"Core Beam", L"Unlock a piercing beam. +24 range",
-	  { SkillLink(UpgradeId::ChainLightning), kNoSkillLink, kNoSkillLink }, 1, Currency::Crystal, 6, 2.f,
+	  { SkillLink(UpgradeId::FireRate), kNoSkillLink, kNoSkillLink }, 1, Currency::Crystal, 6, 2.f,
 	  90.f, -94.2f, 10.f, false, SkillIcon::Laser,
 	  true, StatId::Range, 24.f, 0.f, false, StatId::Damage, 0.f, 0.f, true, FeatureId::LaserBeam },
 
@@ -218,7 +240,7 @@ constexpr std::array<UpgradeDef, UPGRADE_COUNT> UPGRADE_TABLE = {{
 	  false, StatId::Damage, 0.f, 0.f, false, StatId::Damage, 0.f, 0.f, true, FeatureId::Syn_ChainDrone },
 
 	{ UpgradeId::CritModule, SkillBranch::Drone, L"Crit Lens", L"+6% crit chance and +20% crit damage",
-	  { SkillLink(UpgradeId::DroneBay), kNoSkillLink, kNoSkillLink }, 5, Currency::Ore, 26, 1.68f,
+	  { SkillLink(UpgradeId::DrillPower), kNoSkillLink, kNoSkillLink }, 5, Currency::Ore, 26, 1.68f,
 	  124.f, 22.f, 10.f, false, SkillIcon::Crosshair,
 	  true, StatId::CritChance, 0.06f, 0.f, true, StatId::CritMultiplier, 0.2f, 0.f, false, FeatureId::AreaBlast },
 

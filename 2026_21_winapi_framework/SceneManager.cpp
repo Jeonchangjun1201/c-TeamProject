@@ -5,7 +5,6 @@
 #include "TitleScene.h"
 #include "Game/Domain/GameSession.h"
 #include "Game/Save/SaveFile.h"
-#include "Game/Scenes/ClearScene.h"
 #include "Game/Scenes/HangarScene.h"
 #include "Game/Scenes/ResultScene.h"
 #include "Game/Scenes/RunScene.h"
@@ -22,7 +21,6 @@ void SceneManager::Init()
 	RegisterScene<HangarScene>(L"Hangar", *m_session);
 	RegisterScene<RunScene>(L"Run", *m_session);
 	RegisterScene<ResultScene>(L"Result", *m_session);
-	RegisterScene<ClearScene>(L"Clear", *m_session);
 
 	LoadScene(L"Title");
 }
