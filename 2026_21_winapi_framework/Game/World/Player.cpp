@@ -1,6 +1,10 @@
 #include "pch.h"
 #include "Game/World/Player.h"
 #include "Rigidbody.h"
+#include "Game/Common/ICamera.h"
+#include "Game/Domain/Interfaces.h"
+#include "Game/Mining/IHitQueue.h"
+#include "Game/World/ComboOverdrive.h"
 
 Player::Player(
 	const IStatReader& stats,
@@ -8,14 +12,14 @@ Player::Player(
 	IHitQueue& hitQueue,
 	const IMineralQuery& query,
 	const ICamera& camera,
-	const ComboOverdrive& overdrive,
+	//const ComboOverdrive& overdrive,
 	Signal<const KillEvent&>& onKill)
 	: m_stats(stats)
 	, m_features(features)
 	, m_hitQueue(hitQueue)
 	, m_query(query)
 	, m_camera(camera)
-	, m_overdrive(overdrive)
+	//, m_overdrive(overdrive)
 	, m_rng(std::random_device{}())
 {
 	SetPos({ 0.f, 0.f });
@@ -27,10 +31,10 @@ Player::Player(
 	m_rb->SetMaxVelocity({ 600.f, 600.f });
 
 	m_bodyBrush = ::CreateSolidBrush(RGB(80, 225, 200));
-	m_overdriveBrush = ::CreateSolidBrush(RGB(255, 170, 65));
+	//m_overdriveBrush = ::CreateSolidBrush(RGB(255, 170, 65));
 	m_dashBrush = ::CreateSolidBrush(RGB(145, 245, 255));
 	m_beamPen = ::CreatePen(PS_SOLID, 2, RGB(255, 232, 125));
-	m_overdriveBeamPen = ::CreatePen(PS_SOLID, 3, RGB(255, 115, 70));
+	//m_overdriveBeamPen = ::CreatePen(PS_SOLID, 3, RGB(255, 115, 70));
 	m_laserPen = ::CreatePen(PS_SOLID, 3, RGB(120, 235, 255));
 	m_rangePen = ::CreatePen(PS_DOT, 1, RGB(60, 82, 105));
 	m_drillPen = ::CreatePen(PS_SOLID, 2, RGB(235, 245, 255));
@@ -73,7 +77,7 @@ void Player::Update()
 	}
 
 	const float dt = fDT;
-	m_drillSpin += dt * (IsDashing() ? 24.f : (m_overdrive.IsOverdrive() ? 16.f : 9.f));
+	m_drillSpin += dt * (IsDashing() ? 24.f : (/*m_overdrive.IsOverdrive() ? 16.f : */ 9.f));
 
 	if (m_beamFlashTimer > 0.f)
 		m_beamFlashTimer = std::max(0.f, m_beamFlashTimer - dt);
@@ -111,7 +115,7 @@ void Player::TickDash(float dt)
 		m_dashHitCooldown = 0.04f;
 		m_dashScratch.clear();
 		m_query.QueryCircle(GetPos() + m_dashDir * 8.f, 24.f, m_dashScratch);
-		const float dashDmg = m_stats.Get(StatId::Damage) * 2.2f * m_overdrive.GetDamageMultiplier();
+		const float dashDmg = m_stats.Get(StatId::Damage) * 2.2f; // * m_overdrive.GetDamageMultiplier();
 		for (const auto& sample : m_dashScratch)
 		{
 			HitRequest req{};
@@ -131,7 +135,7 @@ void Player::TickDash(float dt)
 		m_dashTimer = 0.f;
 		m_dashScratch.clear();
 		m_query.QueryCircle(GetPos(), 40.f, m_dashScratch);
-		const float slamDmg = m_stats.Get(StatId::Damage) * 1.5f * m_overdrive.GetDamageMultiplier();
+		const float slamDmg = m_stats.Get(StatId::Damage) * 1.5f; //* m_overdrive.GetDamageMultiplier();
 		for (const auto& sample : m_dashScratch)
 		{
 			HitRequest req{};
@@ -162,7 +166,7 @@ void Player::TickContactDrill(float dt)
 			HitRequest req{};
 			req.pos = contact.hitPos;
 			req.target = contact.closestHit;
-			req.damage = m_stats.Get(StatId::Damage) * 0.72f * m_overdrive.GetDamageMultiplier();
+			req.damage = m_stats.Get(StatId::Damage) * 0.72f; //* m_overdrive.GetDamageMultiplier();
 			req.source = HitSource::Player;
 			req.depth = 0;
 			m_hitQueue.Push(req);
@@ -192,7 +196,7 @@ void Player::FixedUpdate(float dt)
 	if (GET_KEY(Key::A) || GET_KEY(Key::LEFT))  move.x -= 1.f;
 	if (GET_KEY(Key::D) || GET_KEY(Key::RIGHT)) move.x += 1.f;
 
-	const float speed = m_stats.Get(StatId::MoveSpeed) * (m_overdrive.IsOverdrive() ? 1.2f : 1.f);
+	const float speed = m_stats.Get(StatId::MoveSpeed) * (/*m_overdrive.IsOverdrive() ? 1.2f :*/ 1.f);
 	if (move.LengthSquared() > 0.f)
 	{
 		m_rb->SetVelocity(move.Normalized() * speed);
@@ -212,9 +216,9 @@ void Player::FixedUpdate(float dt)
 
 void Player::TryFire()
 {
-	const float fireRate = std::max(0.5f, m_stats.Get(StatId::FireRate) * m_overdrive.GetFireRateMultiplier());
+	const float fireRate = std::max(0.5f, m_stats.Get(StatId::FireRate)); //* m_overdrive.GetFireRateMultiplier());
 	const float range = m_stats.Get(StatId::Range);
-	float damage = m_stats.Get(StatId::Damage) * m_overdrive.GetDamageMultiplier();
+	float damage = m_stats.Get(StatId::Damage); //* m_overdrive.GetDamageMultiplier();
 
 	std::uniform_real_distribution<float> roll(0.f, 1.f);
 	const bool isCrit = roll(m_rng) < m_stats.Get(StatId::CritChance);
@@ -294,14 +298,14 @@ void Player::Render(HDC hdc)
 	// Active mining beam
 	if (m_beamFlashTimer > 0.f)
 	{
-		HPEN usePen = m_beamIsLaser ? m_laserPen : (m_overdrive.IsOverdrive() ? m_overdriveBeamPen : m_beamPen);
+		HPEN usePen = m_beamIsLaser ? m_laserPen : (/*m_overdrive.IsOverdrive() ? m_overdriveBeamPen :*/ m_beamPen);
 		HPEN oldPen = (HPEN)::SelectObject(hdc, usePen);
 		Utils::DrawLine(hdc, sc, m_camera.WorldToScreen(m_beamEnd));
 		::SelectObject(hdc, oldPen);
 	}
 
 	// Player chassis (turns fiery gold in Overdrive, bright cyan in Dash)
-	HBRUSH body = IsDashing() ? m_dashBrush : (m_overdrive.IsOverdrive() ? m_overdriveBrush : m_bodyBrush);
+	HBRUSH body = IsDashing() ? m_dashBrush : (/*m_overdrive.IsOverdrive() ? m_overdriveBrush :*/ m_bodyBrush);
 	HBRUSH oldBrush = (HBRUSH)::SelectObject(hdc, body);
 	Utils::DrawEllipse(hdc, sc, GetSize());
 	::SelectObject(hdc, oldBrush);

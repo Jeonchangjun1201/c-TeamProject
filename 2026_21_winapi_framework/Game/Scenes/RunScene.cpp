@@ -56,7 +56,7 @@ void RunScene::Init()
 		m_ctx->hitQueue,
 		*m_field,
 		m_ctx->camera,
-		m_ctx->overdrive,
+		//m_ctx->overdrive,
 		m_ctx->resolver->OnKill());
 
 	auto getPlayerPos = [player]() { return player->GetPos(); };
@@ -107,7 +107,7 @@ void RunScene::Init()
 
 	m_ctx->connections.push_back(m_ctx->resolver->OnKill().Connect([this](const KillEvent& ev)
 	{
-		m_ctx->overdrive.OnKill(ev.depth);
+		//m_ctx->overdrive.OnKill(ev.depth);
 		m_ctx->ledger.RecordKill(ev, m_ctx->overdrive.GetRewardMultiplier());
 		if (!ev.isCore)
 		{

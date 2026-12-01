@@ -3,15 +3,18 @@
 #include <random>
 #include <vector>
 #include "Object.h"
-#include "Game/Common/ICamera.h"
 #include "Game/Common/Signal.h"
-#include "Game/Domain/Interfaces.h"
 #include "Game/Mining/Effects/LaserEmitter.h"
-#include "Game/Mining/IHitQueue.h"
-#include "Game/Mining/IMineralQuery.h"
-#include "Game/World/ComboOverdrive.h"
 
+class IMineralQuery;
+class LaserEmitter;
+class ComboOverdrive;
+class ICamera;
+class IFeatureFlags;
+class IHitQueue;
+class IStatReader;
 class Rigidbody;
+struct KillEvent;
 
 class Player final : public Object
 {
@@ -22,7 +25,7 @@ public:
 		IHitQueue& hitQueue,
 		const IMineralQuery& query,
 		const ICamera& camera,
-		const ComboOverdrive& overdrive,
+		//const ComboOverdrive& overdrive,
 		Signal<const KillEvent&>& onKill);
 	~Player() override;
 
@@ -50,7 +53,7 @@ private:
 	IHitQueue& m_hitQueue;
 	const IMineralQuery& m_query;
 	const ICamera& m_camera;
-	const ComboOverdrive& m_overdrive;
+	//const ComboOverdrive& m_overdrive;
 	Rigidbody* m_rb = nullptr;
 	LaserEmitter m_laser;
 	ScopedConnection m_killConn;
