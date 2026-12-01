@@ -17,7 +17,7 @@ class MineralField final : public Object, public IMineralQuery, public IDamageRe
 public:
 	static constexpr float CHUNK_SIZE = 220.f;
 
-	MineralField(int stage, float initialCoreHp, const IStatReader& stats, const ICamera& camera);
+	MineralField(const IStatReader& stats, const ICamera& camera);
 	~MineralField() override;
 
 	void Update() override;
@@ -74,7 +74,6 @@ private:
 	static MineralSample ToSample(MineralHandle handle, const MineralEntity& e);
 
 private:
-	int m_stage = 1;
 	uint64_t m_runSeed = 1;
 	const IStatReader& m_stats;
 	const ICamera& m_camera;

@@ -15,7 +15,6 @@ public:
 	void Save() const;
 
 	bool BuyUpgrade(UpgradeId id);
-	void SelectStage(int stage);
 	void CommitRun(RunReport report);
 
 	BuiltStats BuildCurrentStats() const;

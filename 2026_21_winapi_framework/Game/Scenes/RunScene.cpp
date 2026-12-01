@@ -2,7 +2,9 @@
 #include "Game/Scenes/RunScene.h"
 #include "Core.h"
 #include "SceneManager.h"
-#include "Game/Data/StageTable.h"
+#include "Game/Data/DepthTable.h"
+#include "Game/Data/MineralTable.h"
+#include "Game/Data/RarityTable.h"
 #include "Game/Mining/EffectFactory.h"
 #include "Game/Presentation/Backdrop.h"
 #include "Game/Presentation/DamageTextSystem.h"
@@ -23,13 +25,8 @@ RunScene::RunScene(GameSession& session)
 
 void RunScene::Init()
 {
-	const auto& prog = m_session.GetProgression();
-	const int stage = prog.selectedStage;
-
 	m_ctx = std::make_unique<RunContext>(
 		m_session.BuildCurrentStats(),
-		stage,
-		true, // Every layer has a buried Core to tunnel toward
 		static_cast<float>(WINDOW_WIDTH),
 		static_cast<float>(WINDOW_HEIGHT));
 
@@ -39,8 +36,6 @@ void RunScene::Init()
 
 	m_field = AddObject<MineralField>(
 		Layer::Mineral,
-		stage,
-		prog.coreHpRemaining,
 		m_ctx->built.stats,
 		m_ctx->camera);
 
@@ -89,9 +84,12 @@ void RunScene::Init()
 		m_ctx->fuel,
 		m_ctx->overdrive,
 		m_ctx->camera,
+		m_ctx->built.stats,
 		getPlayerPos,
 		getPlayerAim,
 		256);
+
+	m_playerPos = getPlayerPos;
 
 	AddObject<LootOrbSystem>(Layer::Effect, m_ctx->resolver->OnKill(), m_ctx->camera, getPlayerPos);
 	AddObject<ParticleSystem>(Layer::Effect, m_ctx->resolver->OnKill(), m_ctx->camera);
@@ -111,6 +109,12 @@ void RunScene::Init()
 	{
 		m_ctx->overdrive.OnKill(ev.depth);
 		m_ctx->ledger.RecordKill(ev, m_ctx->overdrive.GetRewardMultiplier());
+		if (!ev.isCore)
+		{
+			const float gain = m_ctx->built.stats.Get(StatId::FuelRefill)
+				* GetRarityDef(GetMineralDef(ev.type).rarity).fuelRefillMult;
+			m_ctx->fuel.Refill(gain);
+		}
 		if (ev.isCore)
 		{
 			FinishRun();
@@ -129,6 +133,8 @@ void RunScene::OnUpdate()
 		return;
 
 	m_ctx->ledger.Tick(fDT);
+	if (m_playerPos)
+		m_ctx->ledger.NoteDistance(m_playerPos().Length());
 
 	if (GET_KEYDOWN(Key::ESC))
 	{

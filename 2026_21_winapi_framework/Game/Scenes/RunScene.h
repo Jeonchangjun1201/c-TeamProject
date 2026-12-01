@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include <memory>
 #include "Scene.h"
 #include "Game/Domain/GameSession.h"
@@ -23,4 +24,5 @@ private:
 	GameSession& m_session;
 	std::unique_ptr<RunContext> m_ctx;
 	MineralField* m_field = nullptr;
+	std::function<Vec2()> m_playerPos;
 };

@@ -7,16 +7,23 @@ FuelTank::FuelTank(float maxFuel)
 {
 }
 
-void FuelTank::Tick(float dt)
+void FuelTank::Tick(float dt, float drainPerSecond)
 {
 	if (m_empty)
 		return;
-	m_remaining = std::max(0.f, m_remaining - dt);
+	m_remaining = std::max(0.f, m_remaining - dt * std::max(0.f, drainPerSecond));
 	if (m_remaining <= 0.f)
 	{
 		m_empty = true;
 		m_onEmpty.Emit();
 	}
+}
+
+void FuelTank::Refill(float seconds)
+{
+	if (m_empty || seconds <= 0.f)
+		return;
+	m_remaining = std::min(m_maxFuel, m_remaining + seconds);
 }
 
 void FuelTank::ForceEmpty()

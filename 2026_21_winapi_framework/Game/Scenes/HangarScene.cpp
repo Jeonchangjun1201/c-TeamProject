@@ -1,8 +1,6 @@
 #include "pch.h"
 #include "Game/Scenes/HangarScene.h"
 #include "SceneManager.h"
-#include "Game/Data/StageTable.h"
-#include "Game/Data/UpgradeTable.h"
 #include "Game/Presentation/Backdrop.h"
 #include "Game/Presentation/UI/SkillTooltipView.h"
 #include "Game/Presentation/UI/SkillTreeView.h"
@@ -35,21 +33,7 @@ void HangarScene::Init()
 		treeView->TrackNode(node);
 	}
 
-	m_prevStageBtn = AddObject<UIButton>(Layer::UI, Vec2{ 32.f, 336.f }, Vec2{ 26.f, 24.f }, L"<",
-		[this]()
-		{
-			m_session.SelectStage(m_session.GetProgression().selectedStage - 1);
-		});
-	m_prevStageBtn->SetZOrder(3);
-
-	m_nextStageBtn = AddObject<UIButton>(Layer::UI, Vec2{ 218.f, 336.f }, Vec2{ 26.f, 24.f }, L">",
-		[this]()
-		{
-			m_session.SelectStage(m_session.GetProgression().selectedStage + 1);
-		});
-	m_nextStageBtn->SetZOrder(3);
-
-	auto* launchBtn = AddObject<UIButton>(Layer::UI, Vec2{ 544.f, 336.f }, Vec2{ 164.f, 28.f }, L"DIVE TO CORE [ENTER]",
+	auto* launchBtn = AddObject<UIButton>(Layer::UI, Vec2{ 544.f, 336.f }, Vec2{ 164.f, 28.f }, L"DIVE [ENTER]",
 		[]()
 		{
 			GET_SINGLE(SceneManager)->LoadScene(L"Run");
@@ -70,10 +54,6 @@ void HangarScene::Init()
 
 void HangarScene::OnUpdate()
 {
-	const auto& prog = m_session.GetProgression();
-	if (m_prevStageBtn) m_prevStageBtn->SetEnabled(prog.selectedStage > 1);
-	if (m_nextStageBtn) m_nextStageBtn->SetEnabled(prog.selectedStage < prog.unlockedStage);
-
 	if (GET_KEYDOWN(Key::ENTER))
 		GET_SINGLE(SceneManager)->LoadScene(L"Run");
 	else if (GET_KEYDOWN(Key::ESC))
@@ -83,14 +63,14 @@ void HangarScene::OnUpdate()
 void HangarScene::OnRender(HDC hdc)
 {
 	const auto& prog = m_session.GetProgression();
-	const StageDef& stageDef = GetStageDef(prog.selectedStage);
 
-	// Top-right subtle back hint (matches Fallen Order minimal corner chrome)
 	Utils::DrawTextColorBox(hdc, { 582.f, 18.f }, { 96.f, 16.f },
 		L"[ESC] Title", RGB(130, 142, 162), DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
 
-	// Bottom-left selected stage text between < and > buttons
-	const std::wstring stageText = std::format(L"{} ({}/{})",
-		stageDef.name, prog.selectedStage, prog.unlockedStage);
-	Utils::DrawTextColorBox(hdc, { 125.f, 336.f }, { 154.f, 24.f }, stageText, RGB(225, 234, 248));
+	const std::wstring depthText = (prog.bestDepth > 0)
+		? std::format(L"BEST {:.0f}m", static_cast<float>(prog.bestDepth))
+		: L"BEST --";
+	Utils::DrawTextColorBox(hdc, { 78.f, 336.f }, { 120.f, 24.f }, depthText, RGB(225, 234, 248));
+	Utils::DrawTextColorBox(hdc, { 250.f, 336.f }, { 250.f, 24.f },
+		L"Farther ore is rarer. Fuel ends the dive.", RGB(150, 168, 190));
 }

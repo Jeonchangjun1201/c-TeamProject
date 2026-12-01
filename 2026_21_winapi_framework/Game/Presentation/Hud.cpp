@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "Game/Presentation/Hud.h"
-#include "Game/Data/StageTable.h"
+#include "Game/Data/DepthTable.h"
 
 Hud::Hud(
 	const FuelTank& fuel,
@@ -59,7 +59,7 @@ void Hud::RenderCoreCompass(HDC hdc, Vec2 playerPos) const
 	if (m_camera.IsVisible(corePos, -24.f))
 	{
 		const Vec2 coreSc = m_camera.WorldToScreen(corePos);
-		Utils::DrawTextColorBox(hdc, { coreSc.x, coreSc.y - 42.f }, { 90.f, 14.f }, L"STAGE CORE", RGB(255, 130, 95));
+		Utils::DrawTextColorBox(hdc, { coreSc.x, coreSc.y - 42.f }, { 90.f, 14.f }, L"DEEP CORE", RGB(255, 130, 95));
 		return;
 	}
 
@@ -113,10 +113,10 @@ void Hud::Render(HDC hdc)
 	Utils::DrawTextColorBox(hdc, { 306.f, 17.f }, { 160.f, 16.f }, fuelTxt, RGB(245, 248, 255));
 
 	// Earnings
-	const std::wstring statTxt = std::format(L"Ore:+{}  Cry:+{}  ({:.1f}/s)",
+	const std::wstring statTxt = std::format(L"Ore:+{}  Cry:+{}  Shd:+{}",
 		m_ledger.GetEarned(Currency::Ore),
 		m_ledger.GetEarned(Currency::Crystal),
-		m_ledger.GetOrePerSecond());
+		m_ledger.GetEarned(Currency::CoreShard));
 	Utils::DrawTextColorBox(hdc, { 514.f, 17.f }, { 244.f, 20.f }, statTxt, RGB(180, 232, 255),
 		DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
 

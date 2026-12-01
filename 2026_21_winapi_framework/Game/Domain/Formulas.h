@@ -13,17 +13,9 @@ namespace Formulas
 		return std::max<int64_t>(1, static_cast<int64_t>(std::llround(raw)));
 	}
 
-	inline float MineralBaseHp(int stage)
+	inline int64_t MineralReward(int64_t baseReward, float rewardMultiplier)
 	{
-		const int s = std::max(1, stage);
-		return 18.f * std::pow(1.65f, static_cast<float>(s - 1));
-	}
-
-	inline int64_t MineralReward(int64_t baseReward, int stage, float rewardMultiplier)
-	{
-		const int s = std::max(1, stage);
-		const double stageScale = std::pow(1.45, static_cast<double>(s - 1));
-		const double raw = static_cast<double>(baseReward) * stageScale * static_cast<double>(rewardMultiplier);
+		const double raw = static_cast<double>(baseReward) * static_cast<double>(std::max(0.f, rewardMultiplier));
 		return std::max<int64_t>(1, static_cast<int64_t>(std::llround(raw)));
 	}
 }

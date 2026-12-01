@@ -1,11 +1,9 @@
 #include "Game/Domain/GameSession.h"
 #include <algorithm>
-#include "Game/Data/StageTable.h"
 
 GameSession::GameSession(ISaveStorage* storage)
 	: m_storage(storage)
 {
-	m_progression.coreHpRemaining = GetStageDef(MAX_STAGE).coreHp;
 	Load();
 }
 
@@ -35,11 +33,6 @@ bool GameSession::BuyUpgrade(UpgradeId id)
 	return true;
 }
 
-void GameSession::SelectStage(int stage)
-{
-	m_progression.selectedStage = std::clamp(stage, 1, m_progression.unlockedStage);
-}
-
 void GameSession::CommitRun(RunReport report)
 {
 	for (size_t i = 0; i < ToIndex(Currency::Count); ++i)
@@ -52,26 +45,10 @@ void GameSession::CommitRun(RunReport report)
 	m_progression.totalMineralsBroken += static_cast<uint64_t>(std::max(0, report.mineralsBroken));
 	m_progression.totalOreEarned += report.earned[ToIndex(Currency::Ore)];
 	m_progression.bestChainDepth = std::max(m_progression.bestChainDepth, report.maxChainDepth);
+	m_progression.bestDepth = std::max(m_progression.bestDepth, static_cast<int>(std::lround(report.maxDistance)));
 
-	// Unlock next stage when breaking the layer's core OR breaking enough minerals
-	const StageDef& stageDef = GetStageDef(report.stage);
-	if (report.stage == m_progression.unlockedStage &&
-		m_progression.unlockedStage < MAX_STAGE &&
-		(report.coreBroken || report.mineralsBroken >= 25))
-	{
-		++m_progression.unlockedStage;
-		report.unlockedNextStage = true;
-	}
-
-	if (stageDef.isFinalCore)
-	{
-		m_progression.coreHpRemaining = std::max(0.f, report.coreHpAfter);
-		if (report.coreBroken)
-		{
-			m_progression.coreCleared = true;
-			m_progression.coreHpRemaining = 0.f;
-		}
-	}
+	if (report.coreBroken)
+		m_progression.coreCleared = true;
 
 	m_lastReport = report;
 	Save();
@@ -95,9 +72,7 @@ void GameSession::ApplySaveData(const SaveData& data)
 	m_upgrades.SetLevels(levels);
 	m_wallet.SetRaw(data.wallet);
 
-	m_progression.unlockedStage = std::clamp(data.unlockedStage, 1, MAX_STAGE);
-	m_progression.selectedStage = std::clamp(data.selectedStage, 1, m_progression.unlockedStage);
-	m_progression.coreHpRemaining = std::max(0.f, data.coreHpRemaining);
+	m_progression.bestDepth = std::max(0, data.bestDepth);
 	m_progression.coreCleared = (data.coreCleared != 0);
 	m_progression.totalRuns = data.totalRuns;
 	m_progression.totalMineralsBroken = data.totalMineralsBroken;
@@ -118,9 +93,7 @@ SaveData GameSession::MakeSaveData() const
 	}
 	data.wallet = m_wallet.Raw();
 
-	data.unlockedStage = m_progression.unlockedStage;
-	data.selectedStage = m_progression.selectedStage;
-	data.coreHpRemaining = m_progression.coreHpRemaining;
+	data.bestDepth = m_progression.bestDepth;
 	data.coreCleared = m_progression.coreCleared ? 1 : 0;
 	data.totalRuns = m_progression.totalRuns;
 	data.totalMineralsBroken = m_progression.totalMineralsBroken;

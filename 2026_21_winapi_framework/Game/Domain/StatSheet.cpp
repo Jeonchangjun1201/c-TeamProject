@@ -17,8 +17,17 @@ StatSheet::StatSheet()
 	SetBase(StatId::DroneCount, 0.f);
 	SetBase(StatId::DroneDamageRatio, 0.55f);
 	SetBase(StatId::DroneSpeed, 130.f);
-	SetBase(StatId::FuelCapacity, 22.f);
+	SetBase(StatId::FuelCapacity, 14.f);
 	SetBase(StatId::RewardMultiplier, 1.f);
+	SetBase(StatId::FuelEfficiency, 1.f);
+	SetBase(StatId::PressureShield, 0.f);
+	SetBase(StatId::FuelRefill, 0.f);
+	SetBase(StatId::RareLuck, 0.f);
+	SetBase(StatId::DashCooldown, 0.f);
+	SetBase(StatId::OverdriveDuration, 0.f);
+	SetBase(StatId::ComboWindow, 0.f);
+	SetBase(StatId::CrystalYield, 0.f);
+	SetBase(StatId::ShardYield, 0.f);
 	Bake();
 }
 

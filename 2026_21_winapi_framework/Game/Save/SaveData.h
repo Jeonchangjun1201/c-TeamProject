@@ -4,8 +4,8 @@
 #include "Game/Common/GameTypes.h"
 
 constexpr uint32_t SAVE_DATA_MAGIC = 0x4342524B; // 'CBRK'
-constexpr uint32_t SAVE_DATA_VERSION = 1;
-constexpr size_t MAX_UPGRADE_SLOTS = 32;
+constexpr uint32_t SAVE_DATA_VERSION = 2;
+constexpr size_t MAX_UPGRADE_SLOTS = 64;
 
 struct SaveData
 {
@@ -15,8 +15,8 @@ struct SaveData
 	std::array<int32_t, MAX_UPGRADE_SLOTS> upgradeLevels{};
 	std::array<int64_t, ToIndex(Currency::Count)> wallet{};
 
-	int32_t unlockedStage = 1;
-	int32_t selectedStage = 1;
+	int32_t bestDepth = 0;
+	int32_t reservedStage = 0;
 	float coreHpRemaining = 0.f;
 	uint8_t coreCleared = 0;
 	uint8_t reserved[3]{};

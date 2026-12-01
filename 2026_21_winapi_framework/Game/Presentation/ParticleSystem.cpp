@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Game/Presentation/ParticleSystem.h"
 #include "Game/Data/MineralTable.h"
+#include "Game/Data/RarityTable.h"
 
 ParticleSystem::ParticleSystem(Signal<const KillEvent&>& onKill, const ICamera& camera)
 	: m_camera(camera)
@@ -29,7 +30,8 @@ ParticleSystem::~ParticleSystem()
 
 void ParticleSystem::SpawnBurst(const KillEvent& ev)
 {
-	const int count = ev.isCore ? 56 : (ev.type == MineralType::Resonance ? 18 : 9);
+	const RarityDef& rarity = GetRarityDef(GetMineralDef(ev.type).rarity);
+	const int count = ev.isCore ? 56 : rarity.particles;
 	std::uniform_real_distribution<float> angleDist(0.f, 2.f * PI);
 	std::uniform_real_distribution<float> speedDist(38.f, ev.isCore ? 190.f : 125.f);
 	std::uniform_real_distribution<float> lifeDist(0.18f, 0.48f);

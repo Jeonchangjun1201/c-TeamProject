@@ -119,7 +119,7 @@
     <ClInclude Include="Game\Common\ICamera.h"><Filter>Game\Common</Filter></ClInclude>
     <ClInclude Include="Game\Common\Signal.h"><Filter>Game\Common</Filter></ClInclude>
     <ClInclude Include="Game\Data\MineralTable.h"><Filter>Game\Data</Filter></ClInclude>
-    <ClInclude Include="Game\Data\StageTable.h"><Filter>Game\Data</Filter></ClInclude>
+    <ClInclude Include="Game\Data\DepthTable.h"><Filter>Game\Data</Filter></ClInclude>
     <ClInclude Include="Game\Data\UpgradeTable.h"><Filter>Game\Data</Filter></ClInclude>
     <ClInclude Include="Game\Domain\FeatureSet.h"><Filter>Game\Domain</Filter></ClInclude>
     <ClInclude Include="Game\Domain\Formulas.h"><Filter>Game\Domain</Filter></ClInclude>

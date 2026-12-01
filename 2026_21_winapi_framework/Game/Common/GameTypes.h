@@ -20,6 +20,15 @@ enum class StatId : uint8_t
 	DroneSpeed,
 	FuelCapacity,
 	RewardMultiplier,
+	FuelEfficiency,
+	PressureShield,
+	FuelRefill,
+	RareLuck,
+	DashCooldown,
+	OverdriveDuration,
+	ComboWindow,
+	CrystalYield,
+	ShardYield,
 	Count
 };
 
@@ -31,6 +40,7 @@ enum class FeatureId : uint8_t
 	LaserBeam,
 	Syn_ChainDrone,
 	Syn_AreaChain,
+	RareScanner,
 	Count
 };
 
@@ -42,13 +52,34 @@ enum class Currency : uint8_t
 	Count
 };
 
+// Saved as ordinals in the mineral codex. Append before Count; never reorder.
 enum class MineralType : uint8_t
 {
 	Stone = 0,
+	Copper,
 	Iron,
+	Silver,
+	Gold,
 	Crystal,
 	Resonance,
+	Emerald,
+	Ruby,
+	Sapphire,
+	Mythril,
+	Voidstone,
+	Starheart,
 	Core,
+	Count
+};
+
+enum class Rarity : uint8_t
+{
+	Common = 0,
+	Uncommon,
+	Rare,
+	Epic,
+	Legendary,
+	Mythic,
 	Count
 };
 
@@ -75,3 +106,8 @@ constexpr size_t ToIndex(StatId id) { return static_cast<size_t>(id); }
 constexpr size_t ToIndex(FeatureId id) { return static_cast<size_t>(id); }
 constexpr size_t ToIndex(Currency c) { return static_cast<size_t>(c); }
 constexpr size_t ToIndex(MineralType m) { return static_cast<size_t>(m); }
+constexpr size_t ToIndex(Rarity r) { return static_cast<size_t>(r); }
+
+constexpr size_t MINERAL_COUNT = ToIndex(MineralType::Count);
+constexpr size_t RARITY_COUNT = ToIndex(Rarity::Count);
+constexpr size_t CURRENCY_COUNT = ToIndex(Currency::Count);

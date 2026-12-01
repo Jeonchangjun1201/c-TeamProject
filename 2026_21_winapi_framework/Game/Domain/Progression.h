@@ -3,9 +3,7 @@
 
 struct Progression
 {
-	int unlockedStage = 1;
-	int selectedStage = 1;
-	float coreHpRemaining = 0.f;
+	int bestDepth = 0;
 	bool coreCleared = false;
 
 	uint64_t totalRuns = 0;

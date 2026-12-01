@@ -1,8 +1,8 @@
 #include "pch.h"
 #include "Game/World/MineralField.h"
 #include <random>
+#include "Game/Data/DepthTable.h"
 #include "Game/Data/MineralTable.h"
-#include "Game/Data/StageTable.h"
 #include "Game/Domain/Formulas.h"
 
 namespace
@@ -25,9 +25,8 @@ namespace
 	}
 }
 
-MineralField::MineralField(int stage, float initialCoreHp, const IStatReader& stats, const ICamera& camera)
-	: m_stage(stage)
-	, m_stats(stats)
+MineralField::MineralField(const IStatReader& stats, const ICamera& camera)
+	: m_stats(stats)
 	, m_camera(camera)
 	, m_grid(40.f)
 {
@@ -46,15 +45,11 @@ MineralField::MineralField(int stage, float initialCoreHp, const IStatReader& st
 	m_coreRingPen = ::CreatePen(PS_SOLID, 2, RGB(255, 130, 80));
 	m_resonancePen = ::CreatePen(PS_SOLID, 1, RGB(255, 165, 255));
 
-	// Place this stage's Core at stageDef.coreDistance in a random direction
-	const StageDef& stageDef = GetStageDef(m_stage);
 	uint32_t rng = static_cast<uint32_t>(m_runSeed ^ (m_runSeed >> 32));
 	if (rng == 0) rng = 1337;
 	const float coreAngle = Rand01(rng) * 2.f * PI;
-	m_corePos = Vec2::FromAngle(coreAngle) * stageDef.coreDistance;
-
-	const float hp = (stageDef.isFinalCore && initialCoreHp > 0.f) ? initialCoreHp : stageDef.coreHp;
-	SpawnCoreCluster(m_corePos, hp);
+	m_corePos = Vec2::FromAngle(coreAngle) * CORE_BURIAL_DISTANCE;
+	SpawnCoreCluster(m_corePos, CORE_BURIAL_HP);
 
 	UpdateChunksAround(m_camera.GetPos());
 }
@@ -117,21 +112,8 @@ void MineralField::SpawnCoreCluster(Vec2 corePos, float coreHp)
 
 MineralType MineralField::RollTypeForDistance(float dist, uint32_t& rngState) const
 {
-	const StageDef& stageDef = GetStageDef(m_stage);
-	const float tier = dist / 260.f;
-
-	// Closer to origin: mostly Stone. Deeper out: Iron -> Crystal -> Resonance climb sharply.
-	float wStone = std::max(0.06f, stageDef.weights[ToIndex(MineralType::Stone)] * std::exp(-tier * 0.42f));
-	float wIron = stageDef.weights[ToIndex(MineralType::Iron)] + tier * 0.14f;
-	float wCrystal = stageDef.weights[ToIndex(MineralType::Crystal)] + std::max(0.f, tier - 0.5f) * 0.24f;
-	float wResonance = stageDef.weights[ToIndex(MineralType::Resonance)] + std::max(0.f, tier - 0.3f) * 0.20f;
-
-	const float total = wStone + wIron + wCrystal + wResonance;
-	float r = Rand01(rngState) * total;
-	if ((r -= wStone) <= 0.f) return MineralType::Stone;
-	if ((r -= wIron) <= 0.f) return MineralType::Iron;
-	if ((r -= wCrystal) <= 0.f) return MineralType::Crystal;
-	return MineralType::Resonance;
+	const float luck = std::max(0.f, m_stats.Get(StatId::RareLuck));
+	return RollMineralAtDistance(dist, luck, Rand01(rngState));
 }
 
 bool MineralField::IsOverlappingExisting(Vec2 pos, float radius) const
@@ -177,13 +159,13 @@ bool MineralField::TryAddMineral(
 
 	const float dist = pos.Length();
 	const float depthHp = isPersistentCore ? 1.f : GetDepthHpMultiplier(dist);
-	const float baseHp = Formulas::MineralBaseHp(m_stage) * def.hpMultiplier * depthHp;
+	const float baseHp = 15.f * def.hpMultiplier * depthHp;
 	const float finalHp = (hpOverride > 0.f) ? hpOverride : baseHp;
 
 	entity->pos = pos;
 	entity->radius = def.radius + (isPersistentCore ? 0.f : std::min(3.5f, dist / 650.f));
 	entity->hp = finalHp;
-	entity->maxHp = isPersistentCore ? GetStageDef(m_stage).coreHp : finalHp;
+	entity->maxHp = finalHp;
 	entity->flashTimer = 0.f;
 	entity->depthRewardMult = GetDepthRewardMultiplier(dist);
 	entity->chunkKey = chunkKey;
@@ -204,8 +186,7 @@ void MineralField::LoadChunk(int32_t cx, int32_t cy)
 		return;
 
 	std::vector<MineralHandle> bucket;
-	const StageDef& stageDef = GetStageDef(m_stage);
-	bucket.reserve(static_cast<size_t>(stageDef.mineralsPerChunk + 6));
+	bucket.reserve(24);
 
 	const uint64_t chunkHash = HashU64(m_runSeed, static_cast<uint64_t>(key));
 	uint32_t rng = static_cast<uint32_t>(chunkHash ^ (chunkHash >> 32));
@@ -213,26 +194,28 @@ void MineralField::LoadChunk(int32_t cx, int32_t cy)
 
 	const float baseX = static_cast<float>(cx) * CHUNK_SIZE;
 	const float baseY = static_cast<float>(cy) * CHUNK_SIZE;
+	const float chunkDist = Vec2{ baseX + CHUNK_SIZE * 0.5f, baseY + CHUNK_SIZE * 0.5f }.Length();
 
-	// Occasional dense Resonance Vein pocket for satisfying chain explosions
-	if (Rand01(rng) < 0.30f)
+	// A richer pocket than the surrounding rock, so a vein is worth the fuel to reach it.
+	if (Rand01(rng) < 0.22f + std::min(0.18f, chunkDist / 4000.f))
 	{
 		const Vec2 pocketCenter{ baseX + (0.25f + Rand01(rng) * 0.5f) * CHUNK_SIZE,
 								 baseY + (0.25f + Rand01(rng) * 0.5f) * CHUNK_SIZE };
 		const int pocketCount = 4 + static_cast<int>(NextRand(rng) % 3);
+		const float pocketDist = pocketCenter.Length() + 420.f;
 		for (int p = 0; p < pocketCount; ++p)
 		{
 			const float a = (2.f * PI * static_cast<float>(p)) / static_cast<float>(pocketCount) + Rand01(rng) * 0.4f;
 			const float r = (p == 0) ? 0.f : (20.f + Rand01(rng) * 14.f);
 			const Vec2 pos = pocketCenter + Vec2::FromAngle(a) * r;
-			const MineralType t = (p % 2 == 0) ? MineralType::Resonance : MineralType::Crystal;
+			const MineralType t = RollTypeForDistance(pocketDist, rng);
 			const uint64_t pid = HashU64(chunkHash, 1000ULL + static_cast<uint64_t>(p));
 			TryAddMineral(pos, t, 0.f, key, pid, false, &bucket);
 		}
 	}
 
-	const int count = stageDef.mineralsPerChunk;
-	for (int i = 0; i < count; ++i)
+	constexpr int kMineralsPerChunk = 16;
+	for (int i = 0; i < kMineralsPerChunk; ++i)
 	{
 		const float x = baseX + (0.06f + Rand01(rng) * 0.88f) * CHUNK_SIZE;
 		const float y = baseY + (0.06f + Rand01(rng) * 0.88f) * CHUNK_SIZE;
@@ -538,8 +521,13 @@ HitResult MineralField::ApplyHit(const HitRequest& request)
 	if (entity->hp <= 0.f)
 	{
 		const MineralDef& def = GetMineralDef(entity->type);
-		const float totalMult = m_stats.Get(StatId::RewardMultiplier) * entity->depthRewardMult;
-		const int64_t reward = Formulas::MineralReward(def.baseReward, m_stage, totalMult);
+		float yieldBonus = 1.f;
+		if (def.currency == Currency::Crystal)
+			yieldBonus += std::max(0.f, m_stats.Get(StatId::CrystalYield));
+		else if (def.currency == Currency::CoreShard)
+			yieldBonus += std::max(0.f, m_stats.Get(StatId::ShardYield));
+		const float totalMult = m_stats.Get(StatId::RewardMultiplier) * entity->depthRewardMult * yieldBonus;
+		const int64_t reward = Formulas::MineralReward(def.baseReward, totalMult);
 
 		KillEvent ev{};
 		ev.handle = target;

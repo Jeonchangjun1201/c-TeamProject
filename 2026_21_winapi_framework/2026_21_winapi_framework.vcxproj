@@ -123,7 +123,7 @@
     <ClInclude Include="Game\Common\ICamera.h" />
     <ClInclude Include="Game\Common\Signal.h" />
     <ClInclude Include="Game\Data\MineralTable.h" />
-    <ClInclude Include="Game\Data\StageTable.h" />
+    <ClInclude Include="Game\Data\DepthTable.h" />
     <ClInclude Include="Game\Data\UpgradeTable.h" />
     <ClInclude Include="Game\Domain\FeatureSet.h" />
     <ClInclude Include="Game\Domain\Formulas.h" />

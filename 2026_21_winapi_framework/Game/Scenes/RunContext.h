@@ -22,11 +22,10 @@ struct RunContext
 	std::vector<ScopedConnection> connections;
 	bool finished = false;
 
-	RunContext(BuiltStats stats, int stage, bool stageHadCore, float viewW, float viewH)
+	RunContext(BuiltStats stats, float viewW, float viewH)
 		: built(std::move(stats))
 		, camera(viewW, viewH)
 		, fuel(built.stats.Get(StatId::FuelCapacity))
-		, ledger(stage, stageHadCore)
 	{
 	}
 };

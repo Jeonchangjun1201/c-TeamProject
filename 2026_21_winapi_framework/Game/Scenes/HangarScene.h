@@ -16,6 +16,4 @@ protected:
 
 private:
 	GameSession& m_session;
-	UIButton* m_prevStageBtn = nullptr;
-	UIButton* m_nextStageBtn = nullptr;
 };

@@ -1,5 +1,7 @@
 #include "pch.h"
 #include "Game/Presentation/LootOrbSystem.h"
+#include "Game/Data/MineralTable.h"
+#include "Game/Data/RarityTable.h"
 
 LootOrbSystem::LootOrbSystem(
 	Signal<const KillEvent&>& onKill,
@@ -30,7 +32,7 @@ LootOrbSystem::~LootOrbSystem()
 
 void LootOrbSystem::SpawnFromKill(const KillEvent& ev)
 {
-	const int count = ev.isCore ? 18 : (ev.currency == Currency::Crystal ? 4 : 2);
+	const int count = ev.isCore ? 18 : GetRarityDef(GetMineralDef(ev.type).rarity).lootOrbs;
 	std::uniform_real_distribution<float> angDist(0.f, 2.f * PI);
 	std::uniform_real_distribution<float> spdDist(55.f, 130.f);
 	const uint8_t curIdx = static_cast<uint8_t>(ToIndex(ev.currency));
