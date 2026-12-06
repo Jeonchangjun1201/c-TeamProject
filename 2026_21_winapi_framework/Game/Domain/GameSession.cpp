@@ -1,36 +1,10 @@
 #include "Game/Domain/GameSession.h"
 #include <algorithm>
-
-GameSession::GameSession(ISaveStorage* storage)
-	: m_storage(storage)
-{
-	Load();
-}
-
-void GameSession::Load()
-{
-	if (!m_storage)
-		return;
-	SaveData data{};
-	if (m_storage->Load(data))
-	{
-		ApplySaveData(data);
-	}
-}
-
-void GameSession::Save() const
-{
-	if (!m_storage)
-		return;
-	m_storage->Save(MakeSaveData());
-}
+#include <cmath>
 
 bool GameSession::BuyUpgrade(UpgradeId id)
 {
-	if (!m_upgrades.Buy(id, m_wallet))
-		return false;
-	Save();
-	return true;
+	return m_upgrades.Buy(id, m_wallet);
 }
 
 void GameSession::CommitRun(RunReport report)
@@ -51,53 +25,9 @@ void GameSession::CommitRun(RunReport report)
 		m_progression.coreCleared = true;
 
 	m_lastReport = report;
-	Save();
 }
 
 BuiltStats GameSession::BuildCurrentStats() const
 {
 	return StatBuilder::Build(m_upgrades.Levels());
-}
-
-void GameSession::ApplySaveData(const SaveData& data)
-{
-	if (data.magic != SAVE_DATA_MAGIC || data.version != SAVE_DATA_VERSION)
-		return;
-
-	std::array<int, UPGRADE_COUNT> levels{};
-	for (size_t i = 0; i < UPGRADE_COUNT && i < MAX_UPGRADE_SLOTS; ++i)
-	{
-		levels[i] = data.upgradeLevels[i];
-	}
-	m_upgrades.SetLevels(levels);
-	m_wallet.SetRaw(data.wallet);
-
-	m_progression.bestDepth = std::max(0, data.bestDepth);
-	m_progression.coreCleared = (data.coreCleared != 0);
-	m_progression.totalRuns = data.totalRuns;
-	m_progression.totalMineralsBroken = data.totalMineralsBroken;
-	m_progression.totalOreEarned = data.totalOreEarned;
-	m_progression.bestChainDepth = std::max(0, data.bestChainDepth);
-}
-
-SaveData GameSession::MakeSaveData() const
-{
-	SaveData data{};
-	data.magic = SAVE_DATA_MAGIC;
-	data.version = SAVE_DATA_VERSION;
-
-	const auto& levels = m_upgrades.Levels();
-	for (size_t i = 0; i < UPGRADE_COUNT && i < MAX_UPGRADE_SLOTS; ++i)
-	{
-		data.upgradeLevels[i] = levels[i];
-	}
-	data.wallet = m_wallet.Raw();
-
-	data.bestDepth = m_progression.bestDepth;
-	data.coreCleared = m_progression.coreCleared ? 1 : 0;
-	data.totalRuns = m_progression.totalRuns;
-	data.totalMineralsBroken = m_progression.totalMineralsBroken;
-	data.totalOreEarned = m_progression.totalOreEarned;
-	data.bestChainDepth = m_progression.bestChainDepth;
-	return data;
 }

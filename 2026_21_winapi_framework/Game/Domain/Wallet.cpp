@@ -7,7 +7,6 @@ void Wallet::Add(Currency currency, int64_t amount)
 		return;
 	auto& slot = m_amounts[ToIndex(currency)];
 	slot += amount;
-	m_onChanged.Emit(currency, slot);
 }
 
 bool Wallet::TrySpend(Currency currency, int64_t amount)
@@ -18,7 +17,6 @@ bool Wallet::TrySpend(Currency currency, int64_t amount)
 	if (slot < amount)
 		return false;
 	slot -= amount;
-	m_onChanged.Emit(currency, slot);
 	return true;
 }
 

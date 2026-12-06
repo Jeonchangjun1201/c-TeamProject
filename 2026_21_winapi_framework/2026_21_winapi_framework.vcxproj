@@ -121,7 +121,6 @@
     <ClInclude Include="Window.h" />
     <ClInclude Include="Game\Common\GameTypes.h" />
     <ClInclude Include="Game\Common\ICamera.h" />
-    <ClInclude Include="Game\Common\Signal.h" />
     <ClInclude Include="Game\Data\MineralTable.h" />
     <ClInclude Include="Game\Data\UpgradeTable.h" />
     <ClInclude Include="Game\Domain\FeatureSet.h" />
@@ -136,10 +135,8 @@
     <ClInclude Include="Game\Domain\Wallet.h" />
     <ClInclude Include="Game\Mining\Effects\LaserEmitter.h" />
     <ClInclude Include="Game\Mining\HitQueue.h" />
-    <ClInclude Include="Game\Mining\HitResolver.h" />
     <ClInclude Include="Game\Mining\HitTypes.h" />
     <ClInclude Include="Game\Mining\IDamageReceiver.h" />
-    <ClInclude Include="Game\Mining\IHitEffect.h" />
     <ClInclude Include="Game\Mining\IHitQueue.h" />
     <ClInclude Include="Game\Mining\IMineralQuery.h" />
     <ClInclude Include="Game\Presentation\Backdrop.h" />
@@ -150,9 +147,6 @@
     <ClInclude Include="Game\Presentation\UI\UIButton.h" />
     <ClInclude Include="Game\Presentation\UI\UIElement.h" />
     <ClInclude Include="Game\Presentation\UI\UpgradeNodeView.h" />
-    <ClInclude Include="Game\Save\ISaveStorage.h" />
-    <ClInclude Include="Game\Save\SaveData.h" />
-    <ClInclude Include="Game\Save\SaveFile.h" />
     <ClInclude Include="Game\Scenes\HangarScene.h" />
     <ClInclude Include="Game\Scenes\ResultScene.h" />
     <ClInclude Include="Game\Scenes\RunContext.h" />
@@ -208,14 +202,12 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="Game\Mining\Effects\LaserEmitter.cpp" />
-    <ClCompile Include="Game\Mining\HitResolver.cpp" />
     <ClCompile Include="Game\Presentation\UI\SkillIconDrawer.cpp" />
     <ClCompile Include="Game\Presentation\UI\SkillTooltipView.cpp" />
     <ClCompile Include="Game\Presentation\UI\SkillTreeView.cpp" />
     <ClCompile Include="Game\Presentation\UI\UIButton.cpp" />
     <ClCompile Include="Game\Presentation\UI\UIElement.cpp" />
     <ClCompile Include="Game\Presentation\UI\UpgradeNodeView.cpp" />
-    <ClCompile Include="Game\Save\SaveFile.cpp" />
     <ClCompile Include="Game\Scenes\HangarScene.cpp" />
     <ClCompile Include="Game\Scenes\ResultScene.cpp" />
     <ClCompile Include="Game\Scenes\RunScene.cpp" />

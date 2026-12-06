@@ -38,9 +38,6 @@
     <Filter Include="Game\Presentation\UI">
       <UniqueIdentifier>{a1b2c3d4-0008-4000-8000-000000000008}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Game\Save">
-      <UniqueIdentifier>{a1b2c3d4-0009-4000-8000-000000000009}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Game\Scenes">
       <UniqueIdentifier>{a1b2c3d4-000a-4000-8000-00000000000a}</UniqueIdentifier>
     </Filter>
@@ -117,7 +114,6 @@
 
     <ClInclude Include="Game\Common\GameTypes.h"><Filter>Game\Common</Filter></ClInclude>
     <ClInclude Include="Game\Common\ICamera.h"><Filter>Game\Common</Filter></ClInclude>
-    <ClInclude Include="Game\Common\Signal.h"><Filter>Game\Common</Filter></ClInclude>
     <ClInclude Include="Game\Data\MineralTable.h"><Filter>Game\Data</Filter></ClInclude>
     <ClInclude Include="Game\Data\UpgradeTable.h"><Filter>Game\Data</Filter></ClInclude>
     <ClInclude Include="Game\Domain\FeatureSet.h"><Filter>Game\Domain</Filter></ClInclude>
@@ -131,10 +127,8 @@
     <ClInclude Include="Game\Domain\UpgradeTree.h"><Filter>Game\Domain</Filter></ClInclude>
     <ClInclude Include="Game\Domain\Wallet.h"><Filter>Game\Domain</Filter></ClInclude>
     <ClInclude Include="Game\Mining\HitQueue.h"><Filter>Game\Mining</Filter></ClInclude>
-    <ClInclude Include="Game\Mining\HitResolver.h"><Filter>Game\Mining</Filter></ClInclude>
     <ClInclude Include="Game\Mining\HitTypes.h"><Filter>Game\Mining</Filter></ClInclude>
     <ClInclude Include="Game\Mining\IDamageReceiver.h"><Filter>Game\Mining</Filter></ClInclude>
-    <ClInclude Include="Game\Mining\IHitEffect.h"><Filter>Game\Mining</Filter></ClInclude>
     <ClInclude Include="Game\Mining\IHitQueue.h"><Filter>Game\Mining</Filter></ClInclude>
     <ClInclude Include="Game\Mining\IMineralQuery.h"><Filter>Game\Mining</Filter></ClInclude>
     <ClInclude Include="Game\Mining\Effects\LaserEmitter.h"><Filter>Game\Mining\Effects</Filter></ClInclude>
@@ -146,9 +140,6 @@
     <ClInclude Include="Game\Presentation\UI\UIButton.h"><Filter>Game\Presentation\UI</Filter></ClInclude>
     <ClInclude Include="Game\Presentation\UI\UIElement.h"><Filter>Game\Presentation\UI</Filter></ClInclude>
     <ClInclude Include="Game\Presentation\UI\UpgradeNodeView.h"><Filter>Game\Presentation\UI</Filter></ClInclude>
-    <ClInclude Include="Game\Save\ISaveStorage.h"><Filter>Game\Save</Filter></ClInclude>
-    <ClInclude Include="Game\Save\SaveData.h"><Filter>Game\Save</Filter></ClInclude>
-    <ClInclude Include="Game\Save\SaveFile.h"><Filter>Game\Save</Filter></ClInclude>
     <ClInclude Include="Game\Scenes\HangarScene.h"><Filter>Game\Scenes</Filter></ClInclude>
     <ClInclude Include="Game\Scenes\ResultScene.h"><Filter>Game\Scenes</Filter></ClInclude>
     <ClInclude Include="Game\Scenes\RunContext.h"><Filter>Game\Scenes</Filter></ClInclude>
@@ -198,7 +189,6 @@
     <ClCompile Include="Game\Domain\StatSheet.cpp"><Filter>Game\Domain</Filter></ClCompile>
     <ClCompile Include="Game\Domain\UpgradeTree.cpp"><Filter>Game\Domain</Filter></ClCompile>
     <ClCompile Include="Game\Domain\Wallet.cpp"><Filter>Game\Domain</Filter></ClCompile>
-    <ClCompile Include="Game\Mining\HitResolver.cpp"><Filter>Game\Mining</Filter></ClCompile>
     <ClCompile Include="Game\Mining\Effects\LaserEmitter.cpp"><Filter>Game\Mining\Effects</Filter></ClCompile>
     <ClCompile Include="Game\Presentation\UI\SkillIconDrawer.cpp"><Filter>Game\Presentation\UI</Filter></ClCompile>
     <ClCompile Include="Game\Presentation\UI\SkillTooltipView.cpp"><Filter>Game\Presentation\UI</Filter></ClCompile>
@@ -206,7 +196,6 @@
     <ClCompile Include="Game\Presentation\UI\UIButton.cpp"><Filter>Game\Presentation\UI</Filter></ClCompile>
     <ClCompile Include="Game\Presentation\UI\UIElement.cpp"><Filter>Game\Presentation\UI</Filter></ClCompile>
     <ClCompile Include="Game\Presentation\UI\UpgradeNodeView.cpp"><Filter>Game\Presentation\UI</Filter></ClCompile>
-    <ClCompile Include="Game\Save\SaveFile.cpp"><Filter>Game\Save</Filter></ClCompile>
     <ClCompile Include="Game\Scenes\HangarScene.cpp"><Filter>Game\Scenes</Filter></ClCompile>
     <ClCompile Include="Game\Scenes\ResultScene.cpp"><Filter>Game\Scenes</Filter></ClCompile>
     <ClCompile Include="Game\Scenes\RunScene.cpp"><Filter>Game\Scenes</Filter></ClCompile>

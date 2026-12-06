@@ -1,15 +1,22 @@
 #pragma once
+#include <functional>
 #include "Object.h"
-#include "Game/Mining/HitResolver.h"
+
+class HitQueue;
+class MineralField;
+struct KillEvent;
 
 class RunDriver final : public Object
 {
 public:
-	RunDriver(HitResolver& resolver, Object& player);
+	RunDriver(Object& player, MineralField& field, HitQueue& hitQueue);
 
+	void SetOnMineralBroken(std::function<void(const KillEvent&)> callback);
 	void FixedUpdate(float dt) override;
 
 private:
-	HitResolver& m_resolver;
 	Object& m_player;
+	MineralField& m_field;
+	HitQueue& m_hitQueue;
+	std::function<void(const KillEvent&)> m_onMineralBroken;
 };

@@ -27,15 +27,6 @@ void RunScene::Init()
 		m_ctx->built.stats,
 		m_ctx->camera);
 
-	m_ctx->resolver = std::make_unique<HitResolver>(
-		m_ctx->hitQueue,
-		*m_field,
-		*m_field,
-		m_ctx->built.stats,
-		m_ctx->built.features,
-		std::vector<std::unique_ptr<IOnHitEffect>>{},
-		std::vector<std::unique_ptr<IOnKillEffect>>{});
-
 	auto* player = AddObject<Player>(
 		Layer::Player,
 		m_ctx->built.stats,
@@ -44,16 +35,11 @@ void RunScene::Init()
 		*m_field,
 		m_ctx->camera);
 
-	AddObject<RunDriver>(Layer::Effect, *m_ctx->resolver, *player);
-
-	m_ctx->connections.push_back(m_ctx->resolver->OnKill().Connect([this](const KillEvent& ev)
+	auto* driver = AddObject<RunDriver>(Layer::Effect, *player, *m_field, m_ctx->hitQueue);
+	driver->SetOnMineralBroken([this](const KillEvent& event)
 	{
-		m_ctx->ledger.RecordKill(ev);
-		if (m_field->GetAliveCount() == 0)
-		{
-			FinishRun();
-		}
-	}));
+		m_ctx->ledger.RecordKill(event);
+	});
 }
 
 void RunScene::OnUpdate()
@@ -63,7 +49,7 @@ void RunScene::OnUpdate()
 
 	m_ctx->ledger.Tick(fDT);
 
-	if (GET_KEYDOWN(Key::ESC))
+	if (GET_KEYDOWN(Key::ESC) || m_field->GetAliveCount() == 0)
 	{
 		FinishRun();
 	}

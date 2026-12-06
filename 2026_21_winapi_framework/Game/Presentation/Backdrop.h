@@ -11,7 +11,6 @@ public:
 		: m_bgColor(bgColor)
 		, m_bgBrush(::CreateSolidBrush(bgColor))
 		, m_gridPen(drawGrid ? ::CreatePen(PS_SOLID, 1, RGB(26, 32, 46)) : nullptr)
-		, m_ringPen(camera ? ::CreatePen(PS_DASH, 1, RGB(58, 72, 98)) : nullptr)
 		, m_originPen(camera ? ::CreatePen(PS_SOLID, 1, RGB(70, 155, 140)) : nullptr)
 		, m_drawGrid(drawGrid)
 		, m_camera(camera)
@@ -22,7 +21,6 @@ public:
 	{
 		if (m_bgBrush) ::DeleteObject(m_bgBrush);
 		if (m_gridPen) ::DeleteObject(m_gridPen);
-		if (m_ringPen) ::DeleteObject(m_ringPen);
 		if (m_originPen) ::DeleteObject(m_originPen);
 	}
 
@@ -68,8 +66,7 @@ public:
 			::SelectObject(hdc, oldPen);
 		}
 
-		// Concentric planetary stratum rings centered at (0, 0)
-		if (m_camera && m_ringPen && m_originPen)
+		if (m_camera && m_originPen)
 		{
 			const Vec2 originSc = m_camera->WorldToScreen({ 0.f, 0.f });
 			HBRUSH oldBrush = (HBRUSH)::SelectObject(hdc, ::GetStockObject(HOLLOW_BRUSH));
@@ -83,18 +80,6 @@ public:
 					L"DROP ZONE", RGB(95, 185, 165));
 			}
 
-			// Stratum rings
-			::SelectObject(hdc, m_ringPen);
-			constexpr float RINGS[] = { 260.f, 540.f, 860.f, 1220.f, 1520.f };
-			const float camDist = m_camera->GetPos().Length();
-			for (float radius : RINGS)
-			{
-				if (std::fabs(camDist - radius) < 460.f)
-				{
-					Utils::DrawEllipse(hdc, originSc, { radius * 2.f, radius * 2.f });
-				}
-			}
-
 			::SelectObject(hdc, oldPen);
 			::SelectObject(hdc, oldBrush);
 		}
@@ -104,7 +89,6 @@ private:
 	COLORREF m_bgColor = RGB(16, 19, 28);
 	HBRUSH m_bgBrush = nullptr;
 	HPEN m_gridPen = nullptr;
-	HPEN m_ringPen = nullptr;
 	HPEN m_originPen = nullptr;
 	bool m_drawGrid = false;
 	const ICamera* m_camera = nullptr;

@@ -55,7 +55,6 @@ bool UpgradeTree::Buy(UpgradeId id, IWallet& wallet)
 
 	int& lv = m_levels[static_cast<size_t>(id)];
 	++lv;
-	m_onUpgraded.Emit(id, lv);
 	return true;
 }
 

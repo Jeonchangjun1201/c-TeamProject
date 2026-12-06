@@ -1,7 +1,6 @@
 #pragma once
 #include <array>
 #include <cstdint>
-#include "Game/Common/Signal.h"
 #include "Game/Data/UpgradeTable.h"
 #include "Game/Domain/Interfaces.h"
 
@@ -18,9 +17,7 @@ public:
 	const std::array<int, UPGRADE_COUNT>& Levels() const { return m_levels; }
 	void SetLevels(const std::array<int, UPGRADE_COUNT>& levels);
 
-	Signal<UpgradeId, int>& OnUpgraded() { return m_onUpgraded; }
 
 private:
 	std::array<int, UPGRADE_COUNT> m_levels{};
-	Signal<UpgradeId, int> m_onUpgraded;
 };
