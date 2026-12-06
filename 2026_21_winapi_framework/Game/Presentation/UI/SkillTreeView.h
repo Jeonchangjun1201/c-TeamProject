@@ -18,8 +18,6 @@ public:
 	void Render(HDC hdc) override;
 
 private:
-	void RenderConstellationBackdrop(HDC hdc) const;
-	void RenderSectorLabels(HDC hdc) const;
 	void RenderConnections(HDC hdc) const;
 	void RenderInfoPanel(HDC hdc) const;
 	void RenderBottomWallet(HDC hdc) const;
@@ -29,5 +27,4 @@ private:
 	const IWallet& m_wallet;
 	std::vector<const UpgradeNodeView*> m_nodes;
 	UpgradeId m_focusedId = UpgradeId::DrillPower;
-	float m_animTime = 0.f;
 };

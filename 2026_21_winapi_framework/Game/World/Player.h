@@ -47,7 +47,6 @@ private:
 	float m_fireCooldown = 0.f;
 	float m_contactDrillCooldown = 0.f;
 	float m_beamFlashTimer = 0.f;
-	float m_drillSpin = 0.f;
 	bool m_beamIsLaser = false;
 	std::mt19937 m_rng;
 

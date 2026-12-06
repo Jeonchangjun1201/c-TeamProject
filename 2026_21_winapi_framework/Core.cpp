@@ -132,8 +132,7 @@ void Core::MainRender()
 void Core::GameLoop()
 {
 	MainUpdate();
-	//
-	MainRender();	
+	MainRender();
 }
 
 

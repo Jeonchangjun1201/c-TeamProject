@@ -2,7 +2,6 @@
 #include "Game/Scenes/HangarScene.h"
 #include "SceneManager.h"
 #include "Game/Presentation/Backdrop.h"
-#include "Game/Presentation/UI/SkillTooltipView.h"
 #include "Game/Presentation/UI/SkillTreeView.h"
 #include "Game/Presentation/UI/UIButton.h"
 #include "Game/Presentation/UI/UpgradeNodeView.h"
@@ -16,7 +15,6 @@ void HangarScene::Init()
 {
 	AddObject<Backdrop>(Layer::BackGround, RGB(11, 13, 20), false);
 	auto* treeView = AddObject<SkillTreeView>(Layer::UI, m_session.GetUpgrades(), m_session.GetWallet());
-	AddObject<SkillTooltipView>(Layer::UI, *treeView, m_session.GetUpgrades(), m_session.GetWallet());
 
 	for (size_t i = 0; i < UPGRADE_COUNT; ++i)
 	{

@@ -29,7 +29,7 @@ Player::Player(
 	m_bodyBrush = ::CreateSolidBrush(RGB(80, 225, 200));
 	m_beamPen = ::CreatePen(PS_SOLID, 2, RGB(255, 232, 125));
 	m_laserPen = ::CreatePen(PS_SOLID, 3, RGB(120, 235, 255));
-	m_rangePen = ::CreatePen(PS_DOT, 1, RGB(60, 82, 105));
+	m_rangePen = ::CreatePen(PS_SOLID, 1, RGB(60, 82, 105));
 	m_drillPen = ::CreatePen(PS_SOLID, 2, RGB(235, 245, 255));
 }
 
@@ -53,7 +53,6 @@ void Player::Update()
 	}
 
 	const float dt = fDT;
-	m_drillSpin += dt * 9.f;
 
 	if (m_beamFlashTimer > 0.f)
 		m_beamFlashTimer = std::max(0.f, m_beamFlashTimer - dt);
@@ -193,12 +192,11 @@ void Player::Render(HDC hdc)
 	Utils::DrawEllipse(hdc, sc, GetSize());
 	::SelectObject(hdc, oldBrush);
 
-	// Rotating triangular drill nose
+	// Triangular drill nose
 	const Vec2 perp{ -m_aimDir.y, m_aimDir.x };
-	const float wobble = std::sin(m_drillSpin) * 1.5f;
 	const Vec2 tip = sc + m_aimDir * 15.f;
-	const Vec2 leftBase = sc + m_aimDir * 6.f + perp * (5.f + wobble);
-	const Vec2 rightBase = sc + m_aimDir * 6.f - perp * (5.f - wobble);
+	const Vec2 leftBase = sc + m_aimDir * 6.f + perp * 5.f;
+	const Vec2 rightBase = sc + m_aimDir * 6.f - perp * 5.f;
 	HPEN oldPen = (HPEN)::SelectObject(hdc, m_drillPen);
 	Utils::DrawLine(hdc, leftBase, tip);
 	Utils::DrawLine(hdc, rightBase, tip);

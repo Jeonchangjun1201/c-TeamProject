@@ -12,13 +12,13 @@ void FollowCamera::SnapTo(Vec2 worldPos)
 	m_pos = worldPos;
 }
 
-void FollowCamera::Follow(Vec2 targetPos, Vec2 lookDir, float dt)
-{
-	const Vec2 desired = targetPos + lookDir * 28.f;
-	const float alpha = 1.f - std::exp(-8.5f * std::max(0.f, dt));
-	m_pos.x = std::lerp(m_pos.x, desired.x, alpha);
-	m_pos.y = std::lerp(m_pos.y, desired.y, alpha);
-}
+//void FollowCamera::Follow(Vec2 targetPos, Vec2 lookDir, float dt)
+//{
+//	const Vec2 desired = targetPos + lookDir * 28.f;
+//	const float alpha = 1.f - std::exp(-8.5f * std::max(0.f, dt));
+//	m_pos.x = std::lerp(m_pos.x, desired.x, alpha);
+//	m_pos.y = std::lerp(m_pos.y, desired.y, alpha);
+//}
 
 Vec2 FollowCamera::WorldToScreen(Vec2 worldPos) const
 {
