@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "Game/Presentation/UI/UpgradeNodeView.h"
 #include "Game/Presentation/UI/SkillTreeLayout.h"
 
@@ -12,6 +12,7 @@ UpgradeNodeView::UpgradeNodeView(
 	, m_wallet(wallet)
 	, m_onBuy(std::move(onBuy))
 {
+	// 표의 반지름/각도로 화면 좌표를 정한다. 크기는 지름이라 반지름의 2배
 	SetPos(SkillTreeLayout::NodePos(GetUpgradeDef(id)));
 	SetSize({ SKILL_NODE_RADIUS * 2.f, SKILL_NODE_RADIUS * 2.f });
 	SetZOrder(2);
@@ -19,11 +20,12 @@ UpgradeNodeView::UpgradeNodeView(
 
 bool UpgradeNodeView::HitTest(Vec2 point) const
 {
-	constexpr float CLICK_PADDING = 6.f;
+	constexpr float CLICK_PADDING = 6.f; // 보이는 원보다 클릭 범위를 조금 넓힌다
 	const float hitRadius = SKILL_NODE_RADIUS + CLICK_PADDING;
 	return (point - GetPos()).LengthSquared() <= hitRadius * hitRadius;
 }
 
+// 살 수 있으면 초록, 열리기만 했으면 파랑, 잠겨 있으면 회색
 COLORREF UpgradeNodeView::GetFillColor() const
 {
 	if (m_tree.CanBuy(m_id, m_wallet))

@@ -1,10 +1,11 @@
-#pragma once
+﻿#pragma once
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 
 namespace Formulas
 {
+	// 레벨 0이면 baseCost, 이후 baseCost * growthRate^레벨 을 반올림
 	inline int64_t UpgradeCost(int64_t baseCost, float growthRate, int level)
 	{
 		if (level <= 0)
