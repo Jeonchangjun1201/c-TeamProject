@@ -1,24 +1,25 @@
-#pragma once
+﻿#pragma once
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include "Game/Common/GameTypes.h"
 
-// To add a skill: 1) add its id here  2) add one row to UPGRADE_TABLE in the same order
+// 새 스킬 추가: 1) 여기 enum에 이름 추가  2) 아래 UPGRADE_TABLE에 같은 순서로 한 줄 추가
+// Count는 실제 스킬이 아니라 개수를 세기 위한 값이다. DrillPower = 0부터 자동으로 1씩 증가한다.
 enum class UpgradeId : uint8_t
 {
-	// Drill branch (left)
+	// 드릴 (왼쪽)
 	DrillPower = 0,
 	FireRate,
 	MoveSpeed,
 	HeavyBit,
 	BoreTempo,
 	ImpactLens,
-	// Crit branch (right)
+	// 크리티컬 (오른쪽)
 	CritModule,
 	OreRefinery,
 	CrystalSieve,
-	// Beam branch (top)
+	// 빔 (위쪽)
 	LaserBeam,
 	BeamFocus,
 	IonLens,
@@ -27,9 +28,10 @@ enum class UpgradeId : uint8_t
 };
 
 constexpr size_t UPGRADE_COUNT = static_cast<size_t>(UpgradeId::Count);
-constexpr size_t ToIndex(UpgradeId id) { return static_cast<size_t>(id); }
+constexpr size_t ToIndex(UpgradeId id) { return static_cast<size_t>(id); } // enum 값을 배열 첨자로 바꾼다
 
-// Tree center and orbit radii. Angle 0 points right; positive angles run clockwise (screen Y grows down).
+// 스킬트리의 중심을 기준으로 계층에 따른 거리
+// 각도 0은 오른쪽, 양수는 시계 방향이다. 화면의 Y가 아래로 커지기 때문이다.
 constexpr float SKILL_TREE_ANCHOR_X = 340.f;
 constexpr float SKILL_TREE_ANCHOR_Y = 184.f;
 constexpr float SKILL_ORBIT_INNER = 52.f;
@@ -38,39 +40,49 @@ constexpr float SKILL_ORBIT_CRUST = 124.f;
 constexpr float SKILL_ORBIT_RIM = 142.f;
 constexpr float SKILL_NODE_RADIUS = 10.f;
 
-// Stat gained per level. stat == Count means "no bonus".
+// 레벨 1당 붙는 스탯 보너스. stat이 Count면 보너스 없음
 struct StatBonus
 {
 	StatId stat = StatId::Count;
-	float flat = 0.f;
-	float percent = 0.f;
+	float flat = 0.f;    // 고정 수치 증가 (예: 데미지 +5)
+	float percent = 0.f; // 퍼센트 증가 (예: 데미지 +8% = 0.08)
 };
 
 struct UpgradeDef
 {
 	UpgradeId id = UpgradeId::DrillPower;
-	const wchar_t* name = L"";
-	UpgradeId parent = UpgradeId::Count;   // Count = no parent (unlocked from the start)
+	const wchar_t* name = L"";           // 왼쪽 정보창에 뜨는 이름
+	UpgradeId parent = UpgradeId::Count; // 선행 스킬. Count면 처음부터 열림
 
 	int maxLevel = 5;
-	Currency currency = Currency::Ore;
-	int64_t baseCost = 10;
-	float growthRate = 1.6f;
+	Currency currency = Currency::Ore;   // 살 때 쓰는 재화
+	int64_t baseCost = 10;               // 0 -> 1 살 때 기본 가격
+	float growthRate = 1.6f;             // 레벨이 오를수록 가격이 곱해지는 비율
 
-	float orbitRadius = 0.f;
-	float angleDeg = 0.f;
+	float orbitRadius = 0.f;             // 중심에서 떨어진 거리
+	float angleDeg = 0.f;                // 그 궤도 위에서의 각도
 
 	StatBonus bonus1{};
 	StatBonus bonus2{};
-	FeatureId feature = FeatureId::Count;  // Count = unlocks no feature
+	FeatureId feature = FeatureId::Count; // 해금 기능. Count면 없음
 };
 
+// 안 적은 항목은 위 기본값이 들어감.
+// 예: parent를 안 적으면 Count(처음부터 열림), bonus2를 안 적으면 두 번째 스탯 없음
 constexpr std::array<UpgradeDef, UPGRADE_COUNT> UPGRADE_TABLE = {{
-	// ---------- Drill branch ----------
+	// ---------- 드릴 ----------
 	{ .id = UpgradeId::DrillPower, .name = L"Drill Head",
 	  .maxLevel = 8, .currency = Currency::Ore, .baseCost = 12, .growthRate = 1.55f,
 	  .orbitRadius = SKILL_ORBIT_CRUST, .angleDeg = 169.f,
 	  .bonus1 = { StatId::Damage, 5.f, 0.08f } },
+	  // 이름 Drill Head
+	  // 부모 없음 = 시작하자 마자 해금됨
+	  // 최대 8레벨
+	  // 구매 재화는 Ore로 삼
+	  // 첫 구매 재화 12개
+	  // 이후 1.55 ^ 레벨 로 비싸짐
+	  // 바깥 궤도(124)= 거리, 각도 169도 = 왼쪽 아래쪽
+	  // 레벨마다 Damage flat(고정 수치) + 5, percent + 0.08
 
 	{ .id = UpgradeId::FireRate, .name = L"Mining Rate", .parent = UpgradeId::DrillPower,
 	  .maxLevel = 6, .currency = Currency::Ore, .baseCost = 16, .growthRate = 1.6f,
@@ -97,7 +109,7 @@ constexpr std::array<UpgradeDef, UPGRADE_COUNT> UPGRADE_TABLE = {{
 	  .orbitRadius = SKILL_ORBIT_INNER, .angleDeg = 155.f,
 	  .bonus1 = { StatId::CritChance, 0.05f } },
 
-	// ---------- Crit branch ----------
+	// ---------- 크리티컬 ----------
 	{ .id = UpgradeId::CritModule, .name = L"Crit Lens", .parent = UpgradeId::DrillPower,
 	  .maxLevel = 5, .currency = Currency::Ore, .baseCost = 26, .growthRate = 1.68f,
 	  .orbitRadius = SKILL_ORBIT_CRUST, .angleDeg = 22.f,
@@ -114,7 +126,7 @@ constexpr std::array<UpgradeDef, UPGRADE_COUNT> UPGRADE_TABLE = {{
 	  .orbitRadius = SKILL_ORBIT_MANTLE, .angleDeg = 33.7f,
 	  .bonus1 = { StatId::CrystalYield, 0.15f } },
 
-	// ---------- Beam branch ----------
+	// ---------- 빔 ----------
 	{ .id = UpgradeId::LaserBeam, .name = L"Core Beam", .parent = UpgradeId::FireRate,
 	  .maxLevel = 1, .currency = Currency::Crystal, .baseCost = 6, .growthRate = 2.f,
 	  .orbitRadius = SKILL_ORBIT_MANTLE, .angleDeg = -94.2f,
@@ -133,7 +145,7 @@ constexpr std::array<UpgradeDef, UPGRADE_COUNT> UPGRADE_TABLE = {{
 	  .bonus2 = { StatId::Damage, 4.f } },
 }};
 
-// Compile error if the rows drift out of enum order.
+// 표의 순서가 enum 순서와 다르면 컴파일 에러로 알려줌
 constexpr bool IsUpgradeTableInOrder()
 {
 	for (size_t i = 0; i < UPGRADE_COUNT; ++i)
@@ -147,10 +159,10 @@ static_assert(IsUpgradeTableInOrder(), "UPGRADE_TABLE rows must follow UpgradeId
 
 constexpr const UpgradeDef& GetUpgradeDef(UpgradeId id)
 {
-	return UPGRADE_TABLE[ToIndex(id)];
+	return UPGRADE_TABLE[ToIndex(id)]; // id로 표의 한 줄을 꺼낸다
 }
 
 constexpr bool HasParent(const UpgradeDef& def)
 {
-	return def.parent != UpgradeId::Count;
+	return def.parent != UpgradeId::Count; // Count가 아니면 선행 스킬이 있다
 }

@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "Game/Presentation/UI/UIElement.h"
 
 void UIElement::Update()
@@ -13,6 +13,7 @@ void UIElement::Update()
 	const Vec2 mouse = Input::GetMousePos();
 	m_hovered = HitTest(mouse);
 
+	// 누른 순간이 아니라, 뗄 때도 여전히 안쪽이면 클릭으로 처리한다
 	if (m_hovered && GET_KEYDOWN(Key::LBUTTON))
 	{
 		m_pressed = true;
