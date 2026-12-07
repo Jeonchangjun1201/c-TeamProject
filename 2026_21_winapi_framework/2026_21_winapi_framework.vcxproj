@@ -140,8 +140,6 @@
     <ClInclude Include="Game\Mining\IHitQueue.h" />
     <ClInclude Include="Game\Mining\IMineralQuery.h" />
     <ClInclude Include="Game\Presentation\Backdrop.h" />
-    <ClInclude Include="Game\Presentation\UI\SkillIconDrawer.h" />
-    <ClInclude Include="Game\Presentation\UI\SkillTooltipView.h" />
     <ClInclude Include="Game\Presentation\UI\SkillTreeLayout.h" />
     <ClInclude Include="Game\Presentation\UI\SkillTreeView.h" />
     <ClInclude Include="Game\Presentation\UI\UIButton.h" />
@@ -202,8 +200,6 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="Game\Mining\Effects\LaserEmitter.cpp" />
-    <ClCompile Include="Game\Presentation\UI\SkillIconDrawer.cpp" />
-    <ClCompile Include="Game\Presentation\UI\SkillTooltipView.cpp" />
     <ClCompile Include="Game\Presentation\UI\SkillTreeView.cpp" />
     <ClCompile Include="Game\Presentation\UI\UIButton.cpp" />
     <ClCompile Include="Game\Presentation\UI\UIElement.cpp" />

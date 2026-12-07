@@ -16,15 +16,11 @@ void HangarScene::Init()
 	AddObject<Backdrop>(Layer::BackGround, RGB(11, 13, 20), false);
 	auto* treeView = AddObject<SkillTreeView>(Layer::UI, m_session.GetUpgrades(), m_session.GetWallet());
 
-	for (size_t i = 0; i < UPGRADE_COUNT; ++i)
+	for (const UpgradeDef& def : UPGRADE_TABLE)
 	{
-		const UpgradeId id = UPGRADE_TABLE[i].id;
-		if (!IsMiningUpgrade(id))
-			continue;
-
 		auto* node = AddObject<UpgradeNodeView>(
 			Layer::UI,
-			id,
+			def.id,
 			m_session.GetUpgrades(),
 			m_session.GetWallet(),
 			[this](UpgradeId target)

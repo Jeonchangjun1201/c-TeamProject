@@ -18,6 +18,7 @@ public:
 	void Render(HDC hdc) override;
 
 private:
+	void RenderOrbits(HDC hdc) const;
 	void RenderConnections(HDC hdc) const;
 	void RenderInfoPanel(HDC hdc) const;
 	void RenderBottomWallet(HDC hdc) const;

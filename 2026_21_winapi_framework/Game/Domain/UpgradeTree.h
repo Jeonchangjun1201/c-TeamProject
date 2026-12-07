@@ -15,8 +15,6 @@ public:
 	bool Buy(UpgradeId id, IWallet& wallet);
 
 	const std::array<int, UPGRADE_COUNT>& Levels() const { return m_levels; }
-	void SetLevels(const std::array<int, UPGRADE_COUNT>& levels);
-
 
 private:
 	std::array<int, UPGRADE_COUNT> m_levels{};

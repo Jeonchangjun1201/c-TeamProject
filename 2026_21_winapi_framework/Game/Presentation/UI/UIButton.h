@@ -10,7 +10,6 @@ public:
 
 	void Render(HDC hdc) override;
 
-	void SetText(std::wstring text) { m_text = std::move(text); }
 	void SetColors(COLORREF normal, COLORREF hover, COLORREF disabled, COLORREF textColor = RGB(240, 245, 255));
 
 protected:

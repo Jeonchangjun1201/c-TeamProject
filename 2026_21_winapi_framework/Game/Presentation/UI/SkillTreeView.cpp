@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Game/Presentation/UI/SkillTreeView.h"
+#include "Game/Data/CurrencyTable.h"
 #include "Game/Presentation/UI/SkillTreeLayout.h"
 #include "Game/Presentation/UI/UpgradeNodeView.h"
 
@@ -27,6 +28,27 @@ void SkillTreeView::Update()
 		m_focusedId = hovered->GetUpgradeId();
 }
 
+void SkillTreeView::RenderOrbits(HDC hdc) const
+{
+	const Vec2 center = SkillTreeLayout::Anchor();
+	HPEN pen = ::CreatePen(PS_SOLID, 1, RGB(52, 64, 86));
+	HPEN oldPen = (HPEN)::SelectObject(hdc, pen);
+	HBRUSH oldBrush = (HBRUSH)::SelectObject(hdc, ::GetStockObject(HOLLOW_BRUSH));
+
+	const float radii[] = {
+		SKILL_ORBIT_INNER,
+		SKILL_ORBIT_MANTLE,
+		SKILL_ORBIT_CRUST,
+		SKILL_ORBIT_RIM,
+	};
+	for (float radius : radii)
+		Utils::DrawEllipse(hdc, center, { radius * 2.f, radius * 2.f });
+
+	::SelectObject(hdc, oldPen);
+	::SelectObject(hdc, oldBrush);
+	::DeleteObject(pen);
+}
+
 void SkillTreeView::RenderConnections(HDC hdc) const
 {
 	HPEN pen = ::CreatePen(PS_SOLID, 1, RGB(95, 110, 135));
@@ -34,17 +56,11 @@ void SkillTreeView::RenderConnections(HDC hdc) const
 
 	for (const UpgradeDef& child : UPGRADE_TABLE)
 	{
-		if (!IsMiningUpgrade(child.id))
+		if (!HasParent(child))
 			continue;
 
-		for (int parentIndex : child.parents)
-		{
-			if (parentIndex < 0 || static_cast<size_t>(parentIndex) >= UPGRADE_COUNT)
-				continue;
-
-			const UpgradeDef& parent = UPGRADE_TABLE[parentIndex];
-			Utils::DrawLine(hdc, SkillTreeLayout::NodePos(parent), SkillTreeLayout::NodePos(child));
-		}
+		const UpgradeDef& parent = GetUpgradeDef(child.parent);
+		Utils::DrawLine(hdc, SkillTreeLayout::NodePos(parent), SkillTreeLayout::NodePos(child));
 	}
 
 	::SelectObject(hdc, oldPen);
@@ -64,10 +80,7 @@ void SkillTreeView::RenderInfoPanel(HDC hdc) const
 	}
 	else if (m_tree.IsUnlocked(m_focusedId))
 	{
-		const wchar_t* curName = L"ORE";
-		if (def.currency == Currency::Crystal) curName = L"CRYSTAL";
-		else if (def.currency == Currency::CoreShard) curName = L"CORE SHARD";
-		status = std::format(L"Cost: {} {}", m_tree.GetNextCost(m_focusedId), curName);
+		status = std::format(L"Cost: {} {}", m_tree.GetNextCost(m_focusedId), GetCurrencyDef(def.currency).name);
 	}
 	Utils::DrawTextColor(hdc, { 16.f, 16.f }, def.name, RGB(255, 222, 95));
 	Utils::DrawTextColor(hdc, { 16.f, 34.f }, levelText, RGB(220, 230, 245));
@@ -86,6 +99,7 @@ void SkillTreeView::RenderBottomWallet(HDC hdc) const
 
 void SkillTreeView::Render(HDC hdc)
 {
+	RenderOrbits(hdc);
 	RenderConnections(hdc);
 	RenderInfoPanel(hdc);
 	RenderBottomWallet(hdc);

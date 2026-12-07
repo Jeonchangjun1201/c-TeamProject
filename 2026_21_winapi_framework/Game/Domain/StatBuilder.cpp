@@ -2,36 +2,29 @@
 
 namespace StatBuilder
 {
+	static void AddBonus(StatSheet& stats, const StatBonus& bonus, float level)
+	{
+		if (bonus.stat == StatId::Count)
+			return;
+		if (bonus.flat != 0.f)
+			stats.AddFlat(bonus.stat, bonus.flat * level);
+		if (bonus.percent != 0.f)
+			stats.AddPercent(bonus.stat, bonus.percent * level);
+	}
+
 	BuiltStats Build(const std::array<int, UPGRADE_COUNT>& levels)
 	{
 		BuiltStats out;
-		for (size_t i = 0; i < UPGRADE_COUNT; ++i)
+		for (const UpgradeDef& def : UPGRADE_TABLE)
 		{
-			const int lv = levels[i];
-			const UpgradeDef& def = UPGRADE_TABLE[i];
-			if (lv <= 0 || !IsMiningUpgrade(def.id))
+			const int level = levels[ToIndex(def.id)];
+			if (level <= 0)
 				continue;
 
-			const float fLv = static_cast<float>(lv);
-
-			if (def.hasStat)
-			{
-				if (def.flatPerLevel != 0.f)
-					out.stats.AddFlat(def.stat, def.flatPerLevel * fLv);
-				if (def.addPctPerLevel != 0.f)
-					out.stats.AddPercent(def.stat, def.addPctPerLevel * fLv);
-			}
-			if (def.hasStat2)
-			{
-				if (def.flatPerLevel2 != 0.f)
-					out.stats.AddFlat(def.stat2, def.flatPerLevel2 * fLv);
-				if (def.addPctPerLevel2 != 0.f)
-					out.stats.AddPercent(def.stat2, def.addPctPerLevel2 * fLv);
-			}
-			if (def.unlocksFeature)
-			{
+			AddBonus(out.stats, def.bonus1, static_cast<float>(level));
+			AddBonus(out.stats, def.bonus2, static_cast<float>(level));
+			if (def.feature != FeatureId::Count)
 				out.features.Set(def.feature, true);
-			}
 		}
 
 		out.stats.Bake();

@@ -133,8 +133,6 @@
     <ClInclude Include="Game\Mining\IMineralQuery.h"><Filter>Game\Mining</Filter></ClInclude>
     <ClInclude Include="Game\Mining\Effects\LaserEmitter.h"><Filter>Game\Mining\Effects</Filter></ClInclude>
     <ClInclude Include="Game\Presentation\Backdrop.h"><Filter>Game\Presentation</Filter></ClInclude>
-    <ClInclude Include="Game\Presentation\UI\SkillIconDrawer.h"><Filter>Game\Presentation\UI</Filter></ClInclude>
-    <ClInclude Include="Game\Presentation\UI\SkillTooltipView.h"><Filter>Game\Presentation\UI</Filter></ClInclude>
     <ClInclude Include="Game\Presentation\UI\SkillTreeLayout.h"><Filter>Game\Presentation\UI</Filter></ClInclude>
     <ClInclude Include="Game\Presentation\UI\SkillTreeView.h"><Filter>Game\Presentation\UI</Filter></ClInclude>
     <ClInclude Include="Game\Presentation\UI\UIButton.h"><Filter>Game\Presentation\UI</Filter></ClInclude>
@@ -190,8 +188,6 @@
     <ClCompile Include="Game\Domain\UpgradeTree.cpp"><Filter>Game\Domain</Filter></ClCompile>
     <ClCompile Include="Game\Domain\Wallet.cpp"><Filter>Game\Domain</Filter></ClCompile>
     <ClCompile Include="Game\Mining\Effects\LaserEmitter.cpp"><Filter>Game\Mining\Effects</Filter></ClCompile>
-    <ClCompile Include="Game\Presentation\UI\SkillIconDrawer.cpp"><Filter>Game\Presentation\UI</Filter></ClCompile>
-    <ClCompile Include="Game\Presentation\UI\SkillTooltipView.cpp"><Filter>Game\Presentation\UI</Filter></ClCompile>
     <ClCompile Include="Game\Presentation\UI\SkillTreeView.cpp"><Filter>Game\Presentation\UI</Filter></ClCompile>
     <ClCompile Include="Game\Presentation\UI\UIButton.cpp"><Filter>Game\Presentation\UI</Filter></ClCompile>
     <ClCompile Include="Game\Presentation\UI\UIElement.cpp"><Filter>Game\Presentation\UI</Filter></ClCompile>

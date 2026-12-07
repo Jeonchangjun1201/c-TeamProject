@@ -1,28 +1,17 @@
 #include "Game/Domain/UpgradeTree.h"
-#include <algorithm>
 #include "Game/Domain/Formulas.h"
 
 int UpgradeTree::GetLevel(UpgradeId id) const
 {
-	return m_levels[static_cast<size_t>(id)];
+	return m_levels[ToIndex(id)];
 }
 
 bool UpgradeTree::IsUnlocked(UpgradeId id) const
 {
-	if (!IsMiningUpgrade(id))
-		return false;
-
 	const UpgradeDef& def = GetUpgradeDef(id);
-	bool hasAnyParent = false;
-	for (int p : def.parents)
-	{
-		if (p < 0 || static_cast<size_t>(p) >= UPGRADE_COUNT)
-			continue;
-		hasAnyParent = true;
-		if (m_levels[static_cast<size_t>(p)] >= 1)
-			return true;
-	}
-	return !hasAnyParent;
+	if (!HasParent(def))
+		return true;
+	return GetLevel(def.parent) >= 1;
 }
 
 bool UpgradeTree::IsMaxed(UpgradeId id) const
@@ -40,28 +29,18 @@ bool UpgradeTree::CanBuy(UpgradeId id, const IWallet& wallet) const
 {
 	if (!IsUnlocked(id) || IsMaxed(id))
 		return false;
-	const UpgradeDef& def = GetUpgradeDef(id);
-	return wallet.Get(def.currency) >= GetNextCost(id);
+	const Currency currency = GetUpgradeDef(id).currency;
+	return wallet.Get(currency) >= GetNextCost(id);
 }
 
 bool UpgradeTree::Buy(UpgradeId id, IWallet& wallet)
 {
 	if (!CanBuy(id, wallet))
 		return false;
-	const UpgradeDef& def = GetUpgradeDef(id);
-	const int64_t cost = GetNextCost(id);
-	if (!wallet.TrySpend(def.currency, cost))
+	const Currency currency = GetUpgradeDef(id).currency;
+	if (!wallet.TrySpend(currency, GetNextCost(id)))
 		return false;
 
-	int& lv = m_levels[static_cast<size_t>(id)];
-	++lv;
+	++m_levels[ToIndex(id)];
 	return true;
-}
-
-void UpgradeTree::SetLevels(const std::array<int, UPGRADE_COUNT>& levels)
-{
-	for (size_t i = 0; i < UPGRADE_COUNT; ++i)
-	{
-		m_levels[i] = std::clamp(levels[i], 0, UPGRADE_TABLE[i].maxLevel);
-	}
 }
