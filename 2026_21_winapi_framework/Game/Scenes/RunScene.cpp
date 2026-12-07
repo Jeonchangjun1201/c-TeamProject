@@ -20,7 +20,7 @@ void RunScene::Init()
 
 	m_ctx->camera.SnapTo({ 0.f, 0.f });
 
-	AddObject<Backdrop>(Layer::BackGround, RGB(14, 17, 26), true, &m_ctx->camera);
+	AddObject<Backdrop>(Layer::BackGround, RGB(14, 17, 26), true);
 
 	m_field = AddObject<MineralField>(
 		Layer::Mineral,

@@ -136,6 +136,7 @@ void Player::TryFire()
 
 	const Vec2 mouseWorld = m_camera.ScreenToWorld(Input::GetMousePos());
 	std::optional<MineralSample> target;
+
 	auto nearMouse = m_query.Nearest(mouseWorld, 36.f);
 	if (nearMouse.has_value() && (nearMouse->pos - origin).Length() <= range + nearMouse->radius)
 	{
@@ -148,6 +149,7 @@ void Player::TryFire()
 
 	if (!target.has_value())
 		return;
+
 
 	HitRequest req{};
 	req.pos = target->pos;
