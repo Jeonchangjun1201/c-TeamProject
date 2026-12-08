@@ -211,38 +211,38 @@ std::optional<MineralSample> MineralField::Get(MineralHandle handle) const
 	return ToSample(handle, *e);
 }
 
-PushOutResult MineralField::ResolveBodyContact(Vec2 pos, float bodyRadius) const
-{
-	PushOutResult res{};
-	float deepestPen = 0.f;
+	PushOutResult MineralField::ResolveBodyContact(Vec2 pos, float bodyRadius) const
+	{
+		PushOutResult res{};
+		float deepestPen = 0.f;
 
-	const float pad = bodyRadius + m_maxMineralRadius + 2.f;
-	m_grid.QueryRect(pos.x - pad, pos.y - pad, pos.x + pad, pos.y + pad,
-		[&](MineralHandle h)
-		{
-			const MineralEntity* e = m_pool.Get(h);
-			if (!e)
-				return;
-			const Vec2 diff = pos - e->pos;
-			const float distSq = diff.LengthSquared();
-			const float minDist = bodyRadius + e->radius;
-			if (distSq < minDist * minDist)
+		const float pad = bodyRadius + m_maxMineralRadius + 2.f;
+		m_grid.QueryRect(pos.x - pad, pos.y - pad, pos.x + pad, pos.y + pad,
+			[&](MineralHandle h)
 			{
-				const float dist = std::sqrt(distSq);
-				const Vec2 normal = (dist > FLT_EPSILON) ? (diff / dist) : Vec2{ 0.f, -1.f };
-				const float pen = minDist - dist;
-				res.correction += normal * pen;
-				res.collided = true;
-				if (pen > deepestPen)
+				const MineralEntity* e = m_pool.Get(h);
+				if (!e)
+					return;
+				const Vec2 diff = pos - e->pos;
+				const float distSq = diff.LengthSquared();
+				const float minDist = bodyRadius + e->radius;
+				if (distSq <= minDist * minDist)
 				{
-					deepestPen = pen;
-					res.closestHit = h;
-					res.hitPos = e->pos;
+					const float dist = std::sqrt(distSq);
+					const Vec2 normal = (dist > FLT_EPSILON) ? (diff / dist) : Vec2{ 0.f, -1.f };
+					const float pen = minDist - dist;
+					res.correction += normal * pen;
+					res.collided = true;
+					if (pen > deepestPen)
+					{
+						deepestPen = pen;
+						res.closestHit = h;
+						res.hitPos = e->pos;
+					}
 				}
-			}
-		});
-	return res;
-}
+			});
+		return res;
+	}
 
 std::optional<Vec2> MineralField::GetCoreWorldPos() const
 {
