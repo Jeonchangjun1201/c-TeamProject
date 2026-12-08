@@ -95,10 +95,9 @@ enum class HitSource : uint8_t
 
 struct MineralHandle
 {
-	uint32_t index = 0;
-	uint32_t generation = 0;
+	uint64_t id = 0;
 
-	constexpr bool IsValid() const { return generation != 0; }
+	constexpr bool IsValid() const { return id != 0; }
 	constexpr bool operator==(const MineralHandle& other) const = default;
 };
 
