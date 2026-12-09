@@ -18,7 +18,6 @@ struct KillEvent
 	MineralHandle handle{};
 	Vec2 pos{};
 	MineralType type = MineralType::Stone;
-	Currency currency = Currency::Ore;
 	int64_t reward = 0;
 	float damage = 0.f;
 	HitSource source = HitSource::Player;

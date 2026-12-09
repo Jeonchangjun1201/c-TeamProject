@@ -1,6 +1,5 @@
 #pragma once
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <cstdint>
 #include "Game/Common/GameTypes.h"
@@ -18,9 +17,7 @@ public:
 		NoteDistance(ev.pos.Length());
 		const int64_t finalReward = std::max<int64_t>(1,
 			static_cast<int64_t>(std::llround(static_cast<double>(ev.reward) * static_cast<double>(comboRewardMultiplier))));
-		m_earned[ToIndex(ev.currency)] += finalReward;
-		if (ev.isCore)
-			m_coreBroken = true;
+		m_moneyEarned += finalReward;
 	}
 
 	void NoteDistance(float distance)
@@ -35,26 +32,23 @@ public:
 	float GetMaxDistance() const { return m_maxDistance; }
 	int GetMineralsBroken() const { return m_mineralsBroken; }
 	int GetMaxChainDepth() const { return m_maxChainDepth; }
-	int64_t GetEarned(Currency c) const { return m_earned[ToIndex(c)]; }
-	bool IsCoreBroken() const { return m_coreBroken; }
+	int64_t GetMoneyEarned() const { return m_moneyEarned; }
 
-	float GetOrePerSecond() const
+	float GetMoneyPerSecond() const
 	{
 		if (m_elapsed < 0.25f)
 			return 0.f;
-		return static_cast<float>(m_earned[ToIndex(Currency::Ore)]) / m_elapsed;
+		return static_cast<float>(m_moneyEarned) / m_elapsed;
 	}
 
-	RunReport ToReport(float coreHpAfter) const
+	RunReport ToReport() const
 	{
 		RunReport rep{};
 		rep.elapsedSeconds = m_elapsed;
 		rep.maxDistance = m_maxDistance;
 		rep.mineralsBroken = m_mineralsBroken;
 		rep.maxChainDepth = m_maxChainDepth;
-		rep.earned = m_earned;
-		rep.coreHpAfter = coreHpAfter;
-		rep.coreBroken = m_coreBroken;
+		rep.moneyEarned = m_moneyEarned;
 		return rep;
 	}
 
@@ -63,6 +57,5 @@ private:
 	float m_maxDistance = 0.f;
 	int m_mineralsBroken = 0;
 	int m_maxChainDepth = 0;
-	std::array<int64_t, ToIndex(Currency::Count)> m_earned{};
-	bool m_coreBroken = false;
+	int64_t m_moneyEarned = 0;
 };

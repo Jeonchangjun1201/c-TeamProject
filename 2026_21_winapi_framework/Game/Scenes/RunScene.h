@@ -4,6 +4,7 @@
 #include "Game/Domain/GameSession.h"
 #include "Game/Scenes/RunContext.h"
 
+class Player;
 class MineralField;
 
 class RunScene final : public Scene
@@ -13,9 +14,12 @@ public:
 	void Init() override;
 
 protected:
+	void OnBeforeRender() override;
 	void OnUpdate() override;
 	void OnRelease() override;
 
+public:
+	Player* m_player = nullptr;
 private:
 	void FinishRun();
 

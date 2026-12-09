@@ -12,9 +12,7 @@ LootOrbSystem::LootOrbSystem(
 	, m_rng(std::random_device{}())
 {
 	SetZOrder(0);
-	m_brushes[ToIndex(Currency::Ore)] = ::CreateSolidBrush(RGB(255, 205, 95));
-	m_brushes[ToIndex(Currency::Crystal)] = ::CreateSolidBrush(RGB(105, 235, 255));
-	m_brushes[ToIndex(Currency::CoreShard)] = ::CreateSolidBrush(RGB(255, 110, 100));
+	m_moneyBrush = ::CreateSolidBrush(RGB(255, 205, 95));
 
 	m_killConn = onKill.Connect([this](const KillEvent& ev)
 	{
@@ -24,10 +22,8 @@ LootOrbSystem::LootOrbSystem(
 
 LootOrbSystem::~LootOrbSystem()
 {
-	for (HBRUSH b : m_brushes)
-	{
-		if (b) ::DeleteObject(b);
-	}
+	if (m_moneyBrush)
+		::DeleteObject(m_moneyBrush);
 }
 
 void LootOrbSystem::SpawnFromKill(const KillEvent& ev)
@@ -35,7 +31,6 @@ void LootOrbSystem::SpawnFromKill(const KillEvent& ev)
 	const int count = ev.isCore ? 18 : GetRarityDef(GetMineralDef(ev.type).rarity).lootOrbs;
 	std::uniform_real_distribution<float> angDist(0.f, 2.f * PI);
 	std::uniform_real_distribution<float> spdDist(55.f, 130.f);
-	const uint8_t curIdx = static_cast<uint8_t>(ToIndex(ev.currency));
 
 	for (int i = 0; i < count; ++i)
 	{
@@ -44,7 +39,6 @@ void LootOrbSystem::SpawnFromKill(const KillEvent& ev)
 		o.pos = ev.pos;
 		o.vel = Vec2::FromAngle(angDist(m_rng)) * spdDist(m_rng);
 		o.age = 0.f;
-		o.currencyIdx = curIdx;
 		o.alive = true;
 	}
 }
@@ -97,6 +91,6 @@ void LootOrbSystem::Render(HDC hdc)
 		const int x = static_cast<int>(sc.x);
 		const int y = static_cast<int>(sc.y);
 		RECT rt{ x - 2, y - 2, x + 3, y + 3 };
-		::FillRect(hdc, &rt, m_brushes[o.currencyIdx]);
+		::FillRect(hdc, &rt, m_moneyBrush);
 	}
 }

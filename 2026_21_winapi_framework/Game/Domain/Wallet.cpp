@@ -1,34 +1,21 @@
 #include "Game/Domain/Wallet.h"
-#include <algorithm>
 
-void Wallet::Add(Currency currency, int64_t amount)
+void Wallet::Add(int64_t amount)
 {
-	if (amount <= 0)
-		return;
-	auto& slot = m_amounts[ToIndex(currency)];
-	slot += amount;
+	if (amount > 0)
+		m_money += amount;
 }
 
-bool Wallet::TrySpend(Currency currency, int64_t amount)
+bool Wallet::TrySpend(int64_t amount)
 {
-	if (amount < 0)
+	if (amount < 0 || m_money < amount)
 		return false;
-	auto& slot = m_amounts[ToIndex(currency)];
-	if (slot < amount)
-		return false;
-	slot -= amount;
+
+	m_money -= amount;
 	return true;
 }
 
-int64_t Wallet::Get(Currency currency) const
+int64_t Wallet::GetMoney() const
 {
-	return m_amounts[ToIndex(currency)];
-}
-
-void Wallet::SetRaw(const std::array<int64_t, ToIndex(Currency::Count)>& amounts)
-{
-	for (size_t i = 0; i < m_amounts.size(); ++i)
-	{
-		m_amounts[i] = std::max<int64_t>(0, amounts[i]);
-	}
+	return m_money;
 }

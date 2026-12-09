@@ -20,7 +20,7 @@ class IWallet
 {
 public:
 	virtual ~IWallet() = default;
-	virtual void Add(Currency currency, int64_t amount) = 0;
-	virtual bool TrySpend(Currency currency, int64_t amount) = 0;
-	virtual int64_t Get(Currency currency) const = 0;
+	virtual void Add(int64_t amount) = 0;
+	virtual bool TrySpend(int64_t amount) = 0;
+	virtual int64_t GetMoney() const = 0;
 };

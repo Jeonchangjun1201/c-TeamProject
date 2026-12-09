@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Game/Mining/Effects/LaserEmitter.h"
 
-int LaserEmitter::Fire(
+void LaserEmitter::Fire(
 	Vec2 origin,
 	Vec2 dir,
 	float maxDistance,
@@ -24,5 +24,4 @@ int LaserEmitter::Fire(
 		req.isCrit = isCrit;
 		queue.Push(req);
 	}
-	return static_cast<int>(m_scratch.size());
 }

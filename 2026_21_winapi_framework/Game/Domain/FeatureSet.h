@@ -13,7 +13,7 @@ public:
 	bool Has(FeatureId id) const override
 	{
 		return m_bits.test(ToIndex(id));
-	}
+	}	
 
 	void Reset() { m_bits.reset(); }
 

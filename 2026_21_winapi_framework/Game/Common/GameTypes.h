@@ -44,14 +44,6 @@ enum class FeatureId : uint8_t
 	Count
 };
 
-enum class Currency : uint8_t
-{
-	Ore = 0,
-	Crystal,
-	CoreShard,
-	Count
-};
-
 // Saved as ordinals in the mineral codex. Append before Count; never reorder.
 enum class MineralType : uint8_t
 {
@@ -103,10 +95,8 @@ struct MineralHandle
 
 constexpr size_t ToIndex(StatId id) { return static_cast<size_t>(id); }
 constexpr size_t ToIndex(FeatureId id) { return static_cast<size_t>(id); }
-constexpr size_t ToIndex(Currency c) { return static_cast<size_t>(c); }
 constexpr size_t ToIndex(MineralType m) { return static_cast<size_t>(m); }
 constexpr size_t ToIndex(Rarity r) { return static_cast<size_t>(r); }
 
 constexpr size_t MINERAL_COUNT = ToIndex(MineralType::Count);
 constexpr size_t RARITY_COUNT = ToIndex(Rarity::Count);
-constexpr size_t CURRENCY_COUNT = ToIndex(Currency::Count);

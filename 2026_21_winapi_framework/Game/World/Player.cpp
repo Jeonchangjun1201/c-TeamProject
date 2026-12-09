@@ -102,13 +102,11 @@ void Player::FixedUpdate(float dt)
 	if (m_fireCooldown > 0.f)
 		m_fireCooldown -= dt;
 
-	const bool wantFire = GET_KEY(Key::LBUTTON) || GET_KEY(Key::SPACE);
-	if (wantFire && m_fireCooldown <= 0.f)
+	if (m_fireCooldown <= 0.f && GET_KEY(Key::LBUTTON))
 	{
 		TryFire();
 	}
 }
-
 void Player::TryFire()
 {
 	const float fireRate = std::max(0.5f, m_stats.Get(StatId::FireRate));
@@ -121,48 +119,45 @@ void Player::TryFire()
 		damage *= m_stats.Get(StatId::CritMultiplier);
 
 	const Vec2 origin = GetPos();
-	if (m_features.Has(FeatureId::LaserBeam))
-	{
-		const int hits = m_laser.Fire(origin, m_aimDir, range * 1.45f, 8.f, damage * 0.85f, isCrit, m_hitQueue, m_query);
-		if (hits > 0 || GET_KEY(Key::LBUTTON))
-		{
-			m_beamEnd = origin + m_aimDir * (range * 1.45f);
-			m_beamFlashTimer = 0.08f;
-			m_beamIsLaser = true;
-			m_fireCooldown = 1.f / fireRate;
-		}
+	const bool laser = m_features.Has(FeatureId::LaserBeam);
+	const float shotRange = laser ? range * 1.45f : range;
+
+	const auto target = m_query.Nearest(origin, shotRange);
+	if (!target)
 		return;
-	}
 
-	const Vec2 mouseWorld = m_camera.ScreenToWorld(Input::GetMousePos());
-	std::optional<MineralSample> target;
+	const Vec2 aim = (target->pos - origin).Normalized();
+	const Vec2 direction = aim.LengthSquared() > 0.f ? aim : m_aimDir;
 
-	auto nearMouse = m_query.Nearest(mouseWorld, 36.f);
-	if (nearMouse.has_value() && (nearMouse->pos - origin).Length() <= range + nearMouse->radius)
+	if (laser)
 	{
-		target = nearMouse;
+		m_laser.Fire(origin, direction, shotRange, 8.f, damage * 0.85f, isCrit, m_hitQueue, m_query);
 	}
 	else
 	{
-		target = m_query.Nearest(origin, range);
+		std::vector<MineralSample> hits;
+		m_query.QueryRay(origin, direction, shotRange, 0.f, hits);
+		if (!hits.empty())
+		{
+			const auto closest = std::min_element(hits.begin(), hits.end(),
+				[&](const MineralSample& a, const MineralSample& b)
+				{
+					return (a.pos - origin).LengthSquared() < (b.pos - origin).LengthSquared();
+				});
+
+			HitRequest request{};
+			request.pos = closest->pos;
+			request.target = closest->handle;
+			request.damage = damage;
+			request.source = HitSource::Player;
+			request.isCrit = isCrit;
+			m_hitQueue.Push(request);
+		}
 	}
 
-	if (!target.has_value())
-		return;
-
-
-	HitRequest req{};
-	req.pos = target->pos;
-	req.target = target->handle;
-	req.damage = damage;
-	req.source = HitSource::Player;
-	req.depth = 0;
-	req.isCrit = isCrit;
-	m_hitQueue.Push(req);
-
-	m_beamEnd = target->pos;
-	m_beamFlashTimer = 0.06f;
-	m_beamIsLaser = false;
+	m_beamEnd = origin + direction * shotRange;
+	m_beamFlashTimer = laser ? 0.08f : 0.06f;
+	m_beamIsLaser = laser;
 	m_fireCooldown = 1.f / fireRate;
 }
 

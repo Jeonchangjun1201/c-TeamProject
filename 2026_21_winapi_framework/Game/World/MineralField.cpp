@@ -64,7 +64,7 @@ void MineralField::AddMineral(Vec2 pos, MineralType type)
 void MineralField::Update()
 {
 	const float dt = fDT;
-	m_pool.ForEachAlive([dt](MineralHandle, MineralEntity& e)
+	m_pool.ForEachAlive([&](MineralHandle, MineralEntity& e)
 	{
 		if (e.flashTimer > 0.f)
 			e.flashTimer = std::max(0.f, e.flashTimer - dt);
@@ -86,10 +86,10 @@ void MineralField::Render(HDC hdc)
 		HBRUSH useBrush = (e.flashTimer > 0.f) ? m_flashBrush : m_brushes[ToIndex(e.type)];
 		::SelectObject(hdc, useBrush);
 
-		const int l = static_cast<int>(sc.x - e.radius);
-		const int t = static_cast<int>(sc.y - e.radius);
-		const int r = static_cast<int>(sc.x + e.radius);
-		const int b = static_cast<int>(sc.y + e.radius);
+		const int l = (sc.x - e.radius);
+		const int t = (sc.y - e.radius);
+		const int r = (sc.x + e.radius);
+		const int b = (sc.y + e.radius);
 		::Ellipse(hdc, l, t, r, b);
 
 		if (e.hp < e.maxHp)
@@ -123,20 +123,20 @@ void MineralField::QueryCircle(
 	MineralHandle exclude) const
 {
 	const float pad = radius + m_maxMineralRadius;
-	m_grid.QueryRect(center.x - pad, center.y - pad, center.x + pad, center.y + pad,
-		[&](MineralHandle h)
+	const auto candidates = m_grid.QueryRect(center.x - pad, center.y - pad, center.x + pad, center.y + pad);
+	for (MineralHandle h : candidates)
+	{
+		if (h == exclude)
+			continue;
+		const MineralEntity* e = m_pool.Get(h);
+		if (!e)
+			continue;
+		const float sumR = radius + e->radius;
+		if ((e->pos - center).LengthSquared() <= sumR * sumR)
 		{
-			if (h == exclude)
-				return;
-			const MineralEntity* e = m_pool.Get(h);
-			if (!e)
-				return;
-			const float sumR = radius + e->radius;
-			if ((e->pos - center).LengthSquared() <= sumR * sumR)
-			{
-				out.push_back(ToSample(h, *e));
-			}
-		});
+			out.push_back(ToSample(h, *e));
+		}
+	}
 }
 
 void MineralField::QueryRay(
@@ -157,21 +157,21 @@ void MineralField::QueryRay(
 	const float minY = std::min(origin.y, end.y) - pad;
 	const float maxY = std::max(origin.y, end.y) + pad;
 
-	m_grid.QueryRect(minX, minY, maxX, maxY,
-		[&](MineralHandle h)
+	const auto candidates = m_grid.QueryRect(minX, minY, maxX, maxY);
+	for (MineralHandle h : candidates)
+	{
+		const MineralEntity* e = m_pool.Get(h);
+		if (!e)
+			continue;
+		const Vec2 rel = e->pos - origin;
+		const float proj = std::clamp(rel.Dot(unitDir), 0.f, maxDistance);
+		const Vec2 closest = origin + unitDir * proj;
+		const float maxR = thickness + e->radius;
+		if ((e->pos - closest).LengthSquared() <= maxR * maxR)
 		{
-			const MineralEntity* e = m_pool.Get(h);
-			if (!e)
-				return;
-			const Vec2 rel = e->pos - origin;
-			const float proj = std::clamp(rel.Dot(unitDir), 0.f, maxDistance);
-			const Vec2 closest = origin + unitDir * proj;
-			const float maxR = thickness + e->radius;
-			if ((e->pos - closest).LengthSquared() <= maxR * maxR)
-			{
-				out.push_back(ToSample(h, *e));
-			}
-		});
+			out.push_back(ToSample(h, *e));
+		}
+	}
 }
 
 std::optional<MineralSample> MineralField::Nearest(
@@ -183,23 +183,23 @@ std::optional<MineralSample> MineralField::Nearest(
 	float bestDistSq = FLT_MAX;
 
 	const float pad = maxRadius + m_maxMineralRadius;
-	m_grid.QueryRect(pos.x - pad, pos.y - pad, pos.x + pad, pos.y + pad,
-		[&](MineralHandle h)
+	const auto candidates = m_grid.QueryRect(pos.x - pad, pos.y - pad, pos.x + pad, pos.y + pad);
+	for (MineralHandle h : candidates)
+	{
+		if (h == exclude)
+			continue;
+		const MineralEntity* e = m_pool.Get(h);
+		if (!e)
+			continue;
+		const Vec2 delta = e->pos - pos;
+		const float dSq = delta.LengthSquared();
+		const float limit = maxRadius + e->radius;
+		if (dSq <= limit * limit && dSq < bestDistSq)
 		{
-			if (h == exclude)
-				return;
-			const MineralEntity* e = m_pool.Get(h);
-			if (!e)
-				return;
-			const Vec2 delta = e->pos - pos;
-			const float dSq = delta.LengthSquared();
-			const float limit = maxRadius + e->radius;
-			if (dSq <= limit * limit && dSq < bestDistSq)
-			{
-				bestDistSq = dSq;
-				best = ToSample(h, *e);
-			}
-		});
+			bestDistSq = dSq;
+			best = ToSample(h, *e);
+		}
+	}
 	return best;
 }
 
@@ -211,38 +211,38 @@ std::optional<MineralSample> MineralField::Get(MineralHandle handle) const
 	return ToSample(handle, *e);
 }
 
-	PushOutResult MineralField::ResolveBodyContact(Vec2 pos, float bodyRadius) const
-	{
-		PushOutResult res{};
-		float deepestPen = 0.f;
+PushOutResult MineralField::ResolveBodyContact(Vec2 pos, float bodyRadius) const
+{
+	PushOutResult res{};
+	float deepestPen = 0.f;
 
-		const float pad = bodyRadius + m_maxMineralRadius + 2.f;
-		m_grid.QueryRect(pos.x - pad, pos.y - pad, pos.x + pad, pos.y + pad,
-			[&](MineralHandle h)
+	const float pad = bodyRadius + m_maxMineralRadius + 2.f;
+	const auto candidates = m_grid.QueryRect(pos.x - pad, pos.y - pad, pos.x + pad, pos.y + pad);
+	for (MineralHandle h : candidates)
+	{
+		const MineralEntity* e = m_pool.Get(h);
+		if (!e)
+			continue;
+		const Vec2 diff = pos - e->pos;
+		const float distSq = diff.LengthSquared();
+		const float minDist = bodyRadius + e->radius;
+		if (distSq <= minDist * minDist)
+		{
+			const float dist = std::sqrt(distSq);
+			const Vec2 normal = (dist > FLT_EPSILON) ? (diff / dist) : Vec2{ 0.f, -1.f };
+			const float pen = minDist - dist;
+			res.correction += normal * pen;
+			res.collided = true;
+			if (pen > deepestPen)
 			{
-				const MineralEntity* e = m_pool.Get(h);
-				if (!e)
-					return;
-				const Vec2 diff = pos - e->pos;
-				const float distSq = diff.LengthSquared();
-				const float minDist = bodyRadius + e->radius;
-				if (distSq <= minDist * minDist)
-				{
-					const float dist = std::sqrt(distSq);
-					const Vec2 normal = (dist > FLT_EPSILON) ? (diff / dist) : Vec2{ 0.f, -1.f };
-					const float pen = minDist - dist;
-					res.correction += normal * pen;
-					res.collided = true;
-					if (pen > deepestPen)
-					{
-						deepestPen = pen;
-						res.closestHit = h;
-						res.hitPos = e->pos;
-					}
-				}
-			});
-		return res;
+				deepestPen = pen;
+				res.closestHit = h;
+				res.hitPos = e->pos;
+			}
+		}
 	}
+	return res;
+}
 
 std::optional<Vec2> MineralField::GetCoreWorldPos() const
 {
@@ -276,9 +276,7 @@ HitResult MineralField::ApplyHit(const HitRequest& request)
 	if (entity->hp <= 0.f)
 	{
 		const MineralDef& def = GetMineralDef(entity->type);
-		float yieldBonus = 1.f;
-		if (def.currency == Currency::Crystal)
-			yieldBonus += std::max(0.f, m_stats.Get(StatId::CrystalYield));
+		const float yieldBonus = 1.f + std::max(0.f, m_stats.Get(StatId::CrystalYield));
 		const float totalMult = m_stats.Get(StatId::RewardMultiplier) * yieldBonus;
 		const int64_t reward = Formulas::MineralReward(def.baseReward, totalMult);
 
@@ -286,7 +284,6 @@ HitResult MineralField::ApplyHit(const HitRequest& request)
 		ev.handle = target;
 		ev.pos = entity->pos;
 		ev.type = entity->type;
-		ev.currency = def.currency;
 		ev.reward = reward;
 		ev.damage = dmg;
 		ev.source = request.source;

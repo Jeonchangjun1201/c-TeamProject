@@ -27,7 +27,7 @@ void RunScene::Init()
 		m_ctx->built.stats,
 		m_ctx->camera);
 
-	auto* player = AddObject<Player>(
+	m_player = AddObject<Player>(
 		Layer::Player,
 		m_ctx->built.stats,
 		m_ctx->built.features,
@@ -35,11 +35,16 @@ void RunScene::Init()
 		*m_field,
 		m_ctx->camera);
 
-	auto* driver = AddObject<RunDriver>(Layer::Effect, *player, *m_field, m_ctx->hitQueue);
+	auto* driver = AddObject<RunDriver>(Layer::Effect, *m_player, *m_field, m_ctx->hitQueue);
 	driver->SetOnMineralBroken([this](const KillEvent& event)
 	{
 		m_ctx->ledger.RecordKill(event);
 	});
+}
+
+void RunScene::OnBeforeRender()
+{
+	m_ctx->camera.SnapTo(m_player->GetPos());
 }
 
 void RunScene::OnUpdate()
@@ -66,6 +71,6 @@ void RunScene::FinishRun()
 		return;
 	m_ctx->finished = true;
 
-	m_session.CommitRun(m_ctx->ledger.ToReport(0.f));
+	m_session.CommitRun(m_ctx->ledger.ToReport());
 	GET_SINGLE(SceneManager)->LoadScene(L"Result");
 }

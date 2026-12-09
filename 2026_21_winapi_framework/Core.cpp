@@ -8,21 +8,21 @@ void Core::MainUpdate()
 {
 	Time::Update();
 	Input::Update();
-	// °ÔÀÓ ·ÎÁ÷
+	// ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
 	GET_SINGLE(SceneManager)->Update();
-	// ¹°¸®: ½×ÀÎ ½Ã°£¸¸Å­ 1/60ÃÊ¾¿(ÈçÇÑ ¹°¸®µéÀÌ ±âº»°ª 60)
+	// ï¿½ï¿½ï¿½ï¿½: ï¿½ï¿½ï¿½ï¿½ ï¿½Ã°ï¿½ï¿½ï¿½Å­ 1/60ï¿½Ê¾ï¿½(ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½âº»ï¿½ï¿½ 60)
 	m_physicsAccum += fDT;                            
 	while (m_physicsAccum >= FIXED_DT)
 	{
-		// Èû -> ¼Óµµ -> À§Ä¡ (ÀÌ°É ÀûºÐÇÑ´Ù°í ÇÑ´Ù)
+		// ï¿½ï¿½ -> ï¿½Óµï¿½ -> ï¿½ï¿½Ä¡ (ï¿½Ì°ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ñ´Ù°ï¿½ ï¿½Ñ´ï¿½)
 		GET_SINGLE(SceneManager)->FixedUpdate(FIXED_DT);   
-		// °ãÄ§ -> ¹Ð¾î³»±â(Resolve) -> Enter/Stay/Exit
+		// ï¿½ï¿½Ä§ -> ï¿½Ð¾î³»ï¿½ï¿½(Resolve) -> Enter/Stay/Exit
 		GET_SINGLE(CollisionManager)->Update();            
 		m_physicsAccum -= FIXED_DT;
 	}
-	// Áö¿¬ÀÌº¥Æ® Ã³¸®
+	// ï¿½ï¿½ï¿½ï¿½ï¿½Ìºï¿½Æ® Ã³ï¿½ï¿½
 	GET_SINGLE(SceneManager)->Flush();
-	// À§¿¡¼­ ¿äÃ»ÇÑ Sound¿äÃ» ¹Ø¿¡¼­ ¹Þ¾ÆÁÖ±â
+	// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ã»ï¿½ï¿½ Soundï¿½ï¿½Ã» ï¿½Ø¿ï¿½ï¿½ï¿½ ï¿½Þ¾ï¿½ï¿½Ö±ï¿½
 	GET_SINGLE(SoundManager)->Update();
 }
 bool Core::Init(HWND hWnd)
@@ -30,8 +30,8 @@ bool Core::Init(HWND hWnd)
 	//float f;
 	//int* a = (int*)&f;
 
-	// °¢Á¾ ¸Å´ÏÀú¶ó´ø°¡
-	// ¼¼ÆÃ°ª
+	// ï¿½ï¿½ï¿½ï¿½ ï¿½Å´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+	// ï¿½ï¿½ï¿½Ã°ï¿½
 	// input
 	// delta time
 	m_hWnd = hWnd;
@@ -80,10 +80,10 @@ void Core::CreateBackBuffer()
 
 	m_hAlphaBit = ::CreateCompatibleBitmap(m_hDC, 1, 1);
 	m_hAlphaDC = ::CreateCompatibleDC(m_hDC);
-	m_hOldAlphaBit = (HBITMAP)::SelectObject(m_hAlphaDC, m_hAlphaBit);
+	m_hOldAlphaBit = (HBITMAP)::SelectObject(m_hAlphaDC, m_hAlphaBit)
+;
 
-
-	//// ¸ÖÆ¼ À©µµ¿ì ¹öÀü
+	//// ï¿½ï¿½Æ¼ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
 	//m_hBackBit = ::CreateCompatibleBitmap(m_hDC, WINDOW_WIDTH + MAIN_OFFSET, WINDOW_HEIGHT);
 	//m_hBackDC = ::CreateCompatibleDC(m_hDC);
 	//::SelectObject(m_hBackDC, m_hBackBit);
@@ -94,7 +94,7 @@ void Core::MainRender()
 {
 	//::SetWindowPos();
 	//::MoveWindow();
-	::PatBlt(m_hBackDC, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, WHITENESS); // °ª Ã¤¿ï¶§
+	::PatBlt(m_hBackDC, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, WHITENESS); // ï¿½ï¿½ Ã¤ï¿½ï¶§
 	GET_SINGLE(SceneManager)->Render(m_hBackDC);
 	//::BitBlt(m_hDC, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, m_hBackDC, 0, 0, SRCCOPY);
 	const int dstW = WINDOW_WIDTH * SCALE;
@@ -111,17 +111,17 @@ void Core::MainRender()
 	::StretchBlt(m_hDC, ox, oy, dstW, dstH,
 				m_hBackDC, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, SRCCOPY);
 	
-	//::PatBlt(m_hBackDC, -MAIN_OFFSET, 0, WINDOW_WIDTH + MAIN_OFFSET, WINDOW_HEIGHT, WHITENESS); // °ª Ã¤¿ï¶§
+	//::PatBlt(m_hBackDC, -MAIN_OFFSET, 0, WINDOW_WIDTH + MAIN_OFFSET, WINDOW_HEIGHT, WHITENESS); // ï¿½ï¿½ Ã¤ï¿½ï¶§
 	//GET_SINGLE(SceneManager)->Render(m_hBackDC);
 	//::BitBlt(m_hDC, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, m_hBackDC, 0, 0, SRCCOPY);
 	//::BitBlt(m_hSubDC , 0, 0, SUB_WIDTH, WINDOW_HEIGHT, m_hBackDC, -MAIN_OFFSET, 0, SRCCOPY);
 
-	//::Patblt(); // »öÄ¥ÇÒ¶§
-	//::Bitblt(); // ±×³É ¿Å±æ¶§
-	//::TransparentBlt(); // »ö »¬‹š + ´©³¢
-	//::StretchBlt(); // È®´ë Ãà¼Ò, ¹ÝÀü(flip)
-	//::PlgBlt(); // È¸Àü + ¸¶½ºÅ©
-	//::AlphaBlend(); // ¾ËÆÄ°ª Á¶ÀýÇÒ¶§
+	//::Patblt(); // ï¿½ï¿½Ä¥ï¿½Ò¶ï¿½
+	//::Bitblt(); // ï¿½×³ï¿½ ï¿½Å±æ¶§
+	//::TransparentBlt(); // ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ + ï¿½ï¿½ï¿½ï¿½
+	//::StretchBlt(); // È®ï¿½ï¿½ ï¿½ï¿½ï¿½, ï¿½ï¿½ï¿½ï¿½(flip)
+	//::PlgBlt(); // È¸ï¿½ï¿½ + ï¿½ï¿½ï¿½ï¿½Å©
+	//::AlphaBlend(); // ï¿½ï¿½ï¿½Ä°ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ò¶ï¿½
 }
 
 

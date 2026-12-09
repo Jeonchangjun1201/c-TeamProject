@@ -32,8 +32,8 @@ bool UpgradeTree::CanBuy(UpgradeId id, const IWallet& wallet) const
 {
 	if (!IsUnlocked(id) || IsMaxed(id))
 		return false;
-	const Currency currency = GetUpgradeDef(id).currency;
-	return wallet.Get(currency) >= GetNextCost(id);
+
+	return wallet.GetMoney() >= GetNextCost(id);
 }
 
 // 살 수 있으면 돈을 깎고 레벨을 1 올린다
@@ -41,8 +41,8 @@ bool UpgradeTree::Buy(UpgradeId id, IWallet& wallet)
 {
 	if (!CanBuy(id, wallet))
 		return false;
-	const Currency currency = GetUpgradeDef(id).currency;
-	if (!wallet.TrySpend(currency, GetNextCost(id)))
+
+	if (!wallet.TrySpend(GetNextCost(id)))
 		return false;
 
 	++m_levels[ToIndex(id)];

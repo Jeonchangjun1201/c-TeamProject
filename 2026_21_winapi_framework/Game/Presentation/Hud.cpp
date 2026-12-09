@@ -113,10 +113,7 @@ void Hud::Render(HDC hdc)
 	Utils::DrawTextColorBox(hdc, { 306.f, 17.f }, { 160.f, 16.f }, fuelTxt, RGB(245, 248, 255));
 
 	// Earnings
-	const std::wstring statTxt = std::format(L"Ore:+{}  Cry:+{}  Shd:+{}",
-		m_ledger.GetEarned(Currency::Ore),
-		m_ledger.GetEarned(Currency::Crystal),
-		m_ledger.GetEarned(Currency::CoreShard));
+	const std::wstring statTxt = std::format(L"Money: +{}", m_ledger.GetMoneyEarned());
 	Utils::DrawTextColorBox(hdc, { 514.f, 17.f }, { 244.f, 20.f }, statTxt, RGB(180, 232, 255),
 		DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
 

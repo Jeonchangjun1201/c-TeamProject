@@ -7,7 +7,7 @@
 class LaserEmitter
 {
 public:
-	int Fire(
+	void Fire(
 		Vec2 origin,
 		Vec2 dir,
 		float maxDistance,

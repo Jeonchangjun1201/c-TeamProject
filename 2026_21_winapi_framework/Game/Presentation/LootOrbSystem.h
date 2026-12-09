@@ -27,7 +27,6 @@ private:
 		Vec2 pos{};
 		Vec2 vel{};
 		float age = 0.f;
-		uint8_t currencyIdx = 0;
 		bool alive = false;
 	};
 
@@ -41,5 +40,5 @@ private:
 	std::mt19937 m_rng;
 	ScopedConnection m_killConn;
 
-	std::array<HBRUSH, ToIndex(Currency::Count)> m_brushes{};
+	HBRUSH m_moneyBrush = nullptr;
 };

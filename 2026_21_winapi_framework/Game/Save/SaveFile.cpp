@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "Game/Save/SaveFile.h"
+#include <algorithm>
 #include <fstream>
+#include <limits>
 
 SaveFile::SaveFile(std::filesystem::path filePath)
 	: m_filePath(std::move(filePath))
@@ -22,7 +24,21 @@ bool SaveFile::Load(SaveData& outData) const
 	if (!file || file.gcount() != sizeof(SaveData))
 		return false;
 
-	if (loaded.magic != SAVE_DATA_MAGIC || loaded.version != SAVE_DATA_VERSION)
+	if (loaded.magic != SAVE_DATA_MAGIC)
+		return false;
+
+	if (loaded.version == 2)
+	{
+		loaded.money = std::max<int64_t>(0, loaded.money);
+		for (int64_t balance : loaded.reservedWallet)
+		{
+			const int64_t room = (std::numeric_limits<int64_t>::max)() - loaded.money;
+			loaded.money += std::clamp<int64_t>(balance, 0, room);
+		}
+		loaded.reservedWallet = {};
+		loaded.version = SAVE_DATA_VERSION;
+	}
+	if (loaded.version != SAVE_DATA_VERSION)
 		return false;
 
 	outData = loaded;

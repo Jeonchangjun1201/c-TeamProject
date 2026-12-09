@@ -26,6 +26,7 @@ void Scene::Update()
 
 void Scene::Render(HDC hdc)
 {
+	OnBeforeRender();
 	auto byZ = [](const std::unique_ptr<Object>& first,
 				const std::unique_ptr<Object>& second)
 		{
@@ -42,6 +43,7 @@ void Scene::Render(HDC hdc)
 			if (!obj->IsActive())
 				continue;
 			// todo: 선택
+
 			obj->Render(hdc);			// 자기
 			obj->ComponentRender(hdc); // 부품
 		}

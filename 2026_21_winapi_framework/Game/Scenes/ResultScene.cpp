@@ -36,8 +36,7 @@ void ResultScene::OnRender(HDC hdc)
 		L"MINING REPORT", RGB(150, 220, 255));
 
 	const std::wstring mined = std::format(L"Minerals mined: {}", rep.mineralsBroken);
-	const std::wstring earnings = std::format(L"Earned: {} Ore    {} Crystal",
-		rep.earned[ToIndex(Currency::Ore)], rep.earned[ToIndex(Currency::Crystal)]);
+	const std::wstring earnings = std::format(L"Earned: {} Money", rep.moneyEarned);
 	Utils::DrawTextColorBox(hdc, { WINDOW_WIDTH * 0.5f, 112.f }, { 520.f, 24.f }, mined, RGB(230, 235, 245));
 	Utils::DrawTextColorBox(hdc, { WINDOW_WIDTH * 0.5f, 150.f }, { 520.f, 24.f }, earnings, RGB(255, 225, 120));
 }

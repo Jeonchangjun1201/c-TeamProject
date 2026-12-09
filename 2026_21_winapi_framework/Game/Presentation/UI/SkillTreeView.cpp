@@ -1,6 +1,5 @@
 ﻿#include "pch.h"
 #include "Game/Presentation/UI/SkillTreeView.h"
-#include "Game/Data/CurrencyTable.h"
 #include "Game/Presentation/UI/SkillTreeLayout.h"
 #include "Game/Presentation/UI/UpgradeNodeView.h"
 
@@ -83,7 +82,7 @@ void SkillTreeView::RenderInfoPanel(HDC hdc) const
 	}
 	else if (m_tree.IsUnlocked(m_focusedId))
 	{
-		status = std::format(L"Cost: {} {}", m_tree.GetNextCost(m_focusedId), GetCurrencyDef(def.currency).name);
+		status = std::format(L"Cost: {} Money", m_tree.GetNextCost(m_focusedId));
 	}
 	Utils::DrawTextColor(hdc, { 16.f, 16.f }, def.name, RGB(255, 222, 95));
 	Utils::DrawTextColor(hdc, { 16.f, 34.f }, levelText, RGB(220, 230, 245));
@@ -92,9 +91,7 @@ void SkillTreeView::RenderInfoPanel(HDC hdc) const
 
 void SkillTreeView::RenderBottomWallet(HDC hdc) const
 {
-	const std::wstring resText = std::format(L"ORE: {}    CRYSTAL: {}",
-		m_wallet.Get(Currency::Ore),
-		m_wallet.Get(Currency::Crystal));
+	const std::wstring resText = std::format(L"Money: {}", m_wallet.GetMoney());
 	const Vec2 anchor = SkillTreeLayout::Anchor();
 	Utils::DrawTextColorBox(hdc, { anchor.x, 296.f }, { 340.f, 18.f }, resText, RGB(255, 225, 125));
 

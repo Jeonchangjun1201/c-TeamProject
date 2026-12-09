@@ -55,7 +55,6 @@ struct UpgradeDef
 	UpgradeId parent = UpgradeId::Count; // 선행 스킬. Count면 처음부터 열림
 
 	int maxLevel = 5;
-	Currency currency = Currency::Ore;   // 살 때 쓰는 재화
 	int64_t baseCost = 10;               // 0 -> 1 살 때 기본 가격
 	float growthRate = 1.6f;             // 레벨이 오를수록 가격이 곱해지는 비율
 
@@ -72,7 +71,7 @@ struct UpgradeDef
 constexpr std::array<UpgradeDef, UPGRADE_COUNT> UPGRADE_TABLE = {{
 	// ---------- 드릴 ----------
 	{ .id = UpgradeId::DrillPower, .name = L"Drill Head",
-	  .maxLevel = 8, .currency = Currency::Ore, .baseCost = 12, .growthRate = 1.55f,
+	  .maxLevel = 8, .baseCost = 12, .growthRate = 1.55f,
 	  .orbitRadius = SKILL_ORBIT_CRUST, .angleDeg = 169.f,
 	  .bonus1 = { StatId::Damage, 5.f, 0.08f } },
 	  // 이름 Drill Head
@@ -85,61 +84,61 @@ constexpr std::array<UpgradeDef, UPGRADE_COUNT> UPGRADE_TABLE = {{
 	  // 레벨마다 Damage flat(고정 수치) + 5, percent + 0.08
 
 	{ .id = UpgradeId::FireRate, .name = L"Mining Rate", .parent = UpgradeId::DrillPower,
-	  .maxLevel = 6, .currency = Currency::Ore, .baseCost = 16, .growthRate = 1.6f,
+	  .maxLevel = 6, .baseCost = 16, .growthRate = 1.6f,
 	  .orbitRadius = SKILL_ORBIT_CRUST, .angleDeg = 183.f,
 	  .bonus1 = { StatId::FireRate, 0.7f } },
 
 	{ .id = UpgradeId::MoveSpeed, .name = L"Thrusters", .parent = UpgradeId::DrillPower,
-	  .maxLevel = 5, .currency = Currency::Ore, .baseCost = 18, .growthRate = 1.6f,
+	  .maxLevel = 5, .baseCost = 18, .growthRate = 1.6f,
 	  .orbitRadius = SKILL_ORBIT_CRUST, .angleDeg = 197.f,
 	  .bonus1 = { StatId::MoveSpeed, 22.f } },
 
 	{ .id = UpgradeId::HeavyBit, .name = L"Heavy Bit", .parent = UpgradeId::DrillPower,
-	  .maxLevel = 6, .currency = Currency::Ore, .baseCost = 22, .growthRate = 1.6f,
+	  .maxLevel = 6, .baseCost = 22, .growthRate = 1.6f,
 	  .orbitRadius = SKILL_ORBIT_CRUST, .angleDeg = 155.f,
 	  .bonus1 = { StatId::Damage, 7.f } },
 
 	{ .id = UpgradeId::BoreTempo, .name = L"Bore Tempo", .parent = UpgradeId::HeavyBit,
-	  .maxLevel = 5, .currency = Currency::Ore, .baseCost = 24, .growthRate = 1.62f,
+	  .maxLevel = 5, .baseCost = 24, .growthRate = 1.62f,
 	  .orbitRadius = SKILL_ORBIT_MANTLE, .angleDeg = 155.f,
 	  .bonus1 = { StatId::FireRate, 0.5f } },
 
 	{ .id = UpgradeId::ImpactLens, .name = L"Impact Lens", .parent = UpgradeId::BoreTempo,
-	  .maxLevel = 5, .currency = Currency::Crystal, .baseCost = 4, .growthRate = 1.8f,
+	  .maxLevel = 5, .baseCost = 4, .growthRate = 1.8f,
 	  .orbitRadius = SKILL_ORBIT_INNER, .angleDeg = 155.f,
 	  .bonus1 = { StatId::CritChance, 0.05f } },
 
 	// ---------- 크리티컬 ----------
 	{ .id = UpgradeId::CritModule, .name = L"Crit Lens", .parent = UpgradeId::DrillPower,
-	  .maxLevel = 5, .currency = Currency::Ore, .baseCost = 26, .growthRate = 1.68f,
+	  .maxLevel = 5, .baseCost = 26, .growthRate = 1.68f,
 	  .orbitRadius = SKILL_ORBIT_CRUST, .angleDeg = 22.f,
 	  .bonus1 = { StatId::CritChance, 0.06f },
 	  .bonus2 = { StatId::CritMultiplier, 0.2f } },
 
 	{ .id = UpgradeId::OreRefinery, .name = L"Refinery", .parent = UpgradeId::CritModule,
-	  .maxLevel = 5, .currency = Currency::Ore, .baseCost = 40, .growthRate = 1.75f,
+	  .maxLevel = 5, .baseCost = 40, .growthRate = 1.75f,
 	  .orbitRadius = SKILL_ORBIT_INNER, .angleDeg = 11.2f,
 	  .bonus1 = { StatId::RewardMultiplier, 0.f, 0.18f } },
 
 	{ .id = UpgradeId::CrystalSieve, .name = L"Crystal Sieve", .parent = UpgradeId::CritModule,
-	  .maxLevel = 5, .currency = Currency::Crystal, .baseCost = 5, .growthRate = 1.8f,
+	  .maxLevel = 5, .baseCost = 5, .growthRate = 1.8f,
 	  .orbitRadius = SKILL_ORBIT_MANTLE, .angleDeg = 33.7f,
 	  .bonus1 = { StatId::CrystalYield, 0.15f } },
 
 	// ---------- 빔 ----------
 	{ .id = UpgradeId::LaserBeam, .name = L"Core Beam", .parent = UpgradeId::FireRate,
-	  .maxLevel = 1, .currency = Currency::Crystal, .baseCost = 6, .growthRate = 2.f,
+	  .maxLevel = 1, .baseCost = 6, .growthRate = 2.f,
 	  .orbitRadius = SKILL_ORBIT_MANTLE, .angleDeg = -94.2f,
 	  .bonus1 = { StatId::Range, 24.f },
 	  .feature = FeatureId::LaserBeam },
 
 	{ .id = UpgradeId::BeamFocus, .name = L"Beam Focus", .parent = UpgradeId::LaserBeam,
-	  .maxLevel = 4, .currency = Currency::Crystal, .baseCost = 5, .growthRate = 1.8f,
+	  .maxLevel = 4, .baseCost = 5, .growthRate = 1.8f,
 	  .orbitRadius = SKILL_ORBIT_MANTLE, .angleDeg = -76.3f,
 	  .bonus1 = { StatId::Range, 18.f } },
 
 	{ .id = UpgradeId::IonLens, .name = L"Ion Lens", .parent = UpgradeId::LaserBeam,
-	  .maxLevel = 4, .currency = Currency::Crystal, .baseCost = 7, .growthRate = 1.85f,
+	  .maxLevel = 4, .baseCost = 7, .growthRate = 1.85f,
 	  .orbitRadius = SKILL_ORBIT_INNER, .angleDeg = -98.8f,
 	  .bonus1 = { StatId::Range, 12.f },
 	  .bonus2 = { StatId::Damage, 4.f } },
