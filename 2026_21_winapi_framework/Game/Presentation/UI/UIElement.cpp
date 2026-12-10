@@ -34,8 +34,7 @@ void UIElement::Update()
 
 bool UIElement::HitTest(Vec2 point) const
 {
-	const Vec2 pos = GetPos();
-	const Vec2 half = GetSize() * 0.5f;
-	return point.x >= pos.x - half.x && point.x <= pos.x + half.x
-		&& point.y >= pos.y - half.y && point.y <= pos.y + half.y;
+	const RECT rt = Utils::MakeRect(GetPos(), GetSize());
+	const POINT pt{ static_cast<LONG>(point.x), static_cast<LONG>(point.y) };
+	return ::PtInRect(&rt, pt) != FALSE;
 }

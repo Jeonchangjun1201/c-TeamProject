@@ -23,7 +23,7 @@ enum class UpgradeId : uint8_t
 	LaserBeam,
 	BeamFocus,
 	IonLens,
-
+	// 스킬갯수
 	Count
 };
 
@@ -126,7 +126,7 @@ constexpr std::array<UpgradeDef, UPGRADE_COUNT> UPGRADE_TABLE = {{
 	  .orbitRadius = SKILL_ORBIT_MANTLE, .angleDeg = 33.7f,
 	  .bonus1 = { StatId::CrystalYield, 0.15f } },
 
-	// ---------- 빔 ----------
+	// ---------- 빔 ---------- 
 	{ .id = UpgradeId::LaserBeam, .name = L"Core Beam", .parent = UpgradeId::FireRate,
 	  .maxLevel = 1, .currency = Currency::Crystal, .baseCost = 6, .growthRate = 2.f,
 	  .orbitRadius = SKILL_ORBIT_MANTLE, .angleDeg = -94.2f,
