@@ -14,7 +14,6 @@ public:
 		const IWallet& wallet,
 		std::function<void(UpgradeId)> onBuy);
 
-	bool HitTest(Vec2 point) const override;
 	void Render(HDC hdc) override;
 	UpgradeId GetUpgradeId() const { return m_id; }
 
