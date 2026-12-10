@@ -35,9 +35,14 @@ void RunScene::Init()
 		*m_field,
 		m_ctx->camera);
 
+	auto* moneydropEffect = AddObject<MoneyDropEffect>(
+		Layer::Effect,
+		m_ctx->camera,
+		[this] { return m_player->GetPos(); });
 	auto* driver = AddObject<RunDriver>(Layer::Effect, *m_player, *m_field, m_ctx->hitQueue);
-	driver->SetOnMineralBroken([this](const KillEvent& event)
+	driver->SetOnMineralBroken([this , moneydropEffect](const KillEvent& event)
 	{
+		moneydropEffect->Spawn(event.pos , event.reward);
 		m_ctx->ledger.RecordKill(event);
 	});
 }

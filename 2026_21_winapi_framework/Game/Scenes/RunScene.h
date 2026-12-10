@@ -3,6 +3,7 @@
 #include "Scene.h"
 #include "Game/Domain/GameSession.h"
 #include "Game/Scenes/RunContext.h"
+#include "MoneyDropEffect.h"
 
 class Player;
 class MineralField;
@@ -27,4 +28,5 @@ private:
 	GameSession& m_session;
 	std::unique_ptr<RunContext> m_ctx;
 	MineralField* m_field = nullptr;
+
 };
