@@ -17,12 +17,11 @@ MoneyDropEffect::~MoneyDropEffect()
 }
 
 void MoneyDropEffect::Spawn(Vec2 worldPos , std::int64_t coin)
-{
-    
+{ 
+    std::uniform_real_distribution<float> angle(0.f, 2.f * PI);
+    std::uniform_real_distribution<float> speed(70.f, 140.f);
     for(int i =0; i< coin; i++)
     {
-        std::uniform_real_distribution<float> angle(0.f, 2.f * PI);
-        std::uniform_real_distribution<float> speed(70.f, 140.f);
 
         const Vec2 direction = Vec2::FromAngle(angle(m_rng));
         const Vec2 velocity = direction * speed(m_rng);
@@ -39,13 +38,12 @@ void MoneyDropEffect::Update()
     constexpr float scatterDuration = 0.30f;
     constexpr float pullStart = 0.45f;
     constexpr float collectRadius = 8.f;
-    constexpr float pullSpeed = 300.f;
 
     for(auto& particle : m_particles )
     {
         const float scatterDt = std::clamp(
             scatterDuration - particle.timer, 0.f, dt);
-
+        
         particle.pos += particle.velocity * scatterDt;
         particle.timer += dt;
 
@@ -58,12 +56,15 @@ void MoneyDropEffect::Update()
 
         if (distance > collectRadius)
         {
+            const float pullTime = particle.timer - pullStart;
+            const float pullSpeed = std::min(150.f + pullTime * 900.f, 600.f);
+
             const float step = std::min(pullSpeed * dt, distance); //distance는 남은 거리
             particle.pos += (toPlayer / distance) * step ;
         }
     }
 
-    std::erase_if(m_particles, [playerPos, collectRadius](const Particle& particle)
+    std::erase_if(m_particles, [=](const Particle& particle)
         {
             return particle.timer >= pullStart
                 && (playerPos - particle.pos).Length()
