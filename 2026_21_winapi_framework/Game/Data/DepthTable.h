@@ -15,15 +15,17 @@ struct DepthBand
 };
 
 constexpr float CORE_BURIAL_DISTANCE = 1720.f;
-constexpr float CORE_BURIAL_HP = 3600.f;
+// Mid-late climax: needs drill upgrades + fuel skills, not a first-run cakewalk
+constexpr float CORE_BURIAL_HP = 2800.f;
 
+// weights: Stone Copper Iron Silver Gold Crystal Resonance Emerald Ruby Sapphire Mythril Voidstone Starheart Core
 constexpr std::array<DepthBand, 6> DEPTH_BANDS = {{
-	{ 0.f,    L"Surface",  { 62, 28, 8, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } },
-	{ 280.f,  L"Crust",    { 26, 24, 22, 14, 4, 2, 8, 0, 0, 0, 0, 0, 0, 0 } },
-	{ 560.f,  L"Mantle",   { 6, 10, 16, 16, 14, 12, 10, 6, 4, 2, 0, 0, 0, 0 } },
-	{ 920.f,  L"Vein",     { 1, 2, 6, 8, 12, 14, 8, 12, 10, 8, 4, 1, 0, 0 } },
-	{ 1360.f, L"Rift",     { 0, 0, 1, 2, 6, 8, 5, 12, 12, 14, 12, 8, 4, 0 } },
-	{ 1860.f, L"Abyss",    { 0, 0, 0, 0, 2, 4, 3, 8, 10, 12, 16, 16, 12, 0 } },
+	{ 0.f,    L"Surface",  { 70, 22, 6, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } },
+	{ 280.f,  L"Crust",    { 34, 26, 20, 10, 3, 1, 6, 0, 0, 0, 0, 0, 0, 0 } },
+	{ 560.f,  L"Mantle",   { 10, 14, 18, 16, 12, 10, 10, 5, 3, 2, 0, 0, 0, 0 } },
+	{ 920.f,  L"Vein",     { 2, 4, 8, 10, 14, 12, 8, 12, 10, 8, 3, 1, 0, 0 } },
+	{ 1360.f, L"Rift",     { 0, 0, 2, 3, 7, 8, 5, 12, 13, 14, 12, 8, 4, 0 } },
+	{ 1860.f, L"Abyss",    { 0, 0, 0, 1, 3, 4, 3, 8, 10, 12, 16, 18, 14, 0 } },
 }};
 
 inline const wchar_t* GetDepthZoneName(float distFromOrigin)
@@ -42,13 +44,14 @@ inline const wchar_t* GetDepthZoneName(float distFromOrigin)
 
 inline float GetDepthRewardMultiplier(float distFromOrigin)
 {
-	return 1.f + std::max(0.f, distFromOrigin) / 340.f;
+	// Gentle early, stronger payoff past Vein so deep trips fund skill buys
+	return 1.f + std::max(0.f, distFromOrigin) / 380.f + std::pow(std::max(0.f, distFromOrigin) / 1400.f, 1.6f);
 }
 
 inline float GetDepthHpMultiplier(float distFromOrigin)
 {
-	const float tier = std::max(0.f, distFromOrigin) / 300.f;
-	return 1.f + tier * 0.65f + tier * tier * 0.18f;
+	const float tier = std::max(0.f, distFromOrigin) / 320.f;
+	return 1.f + tier * 0.55f + tier * tier * 0.22f;
 }
 
 // efficiency is a multiplier (base 1). shield is a 0..0.8 reduction of depth pressure.

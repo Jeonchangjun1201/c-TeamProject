@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <cstdint>
+#include <unordered_set>
 #include <vector>
 #include "Object.h"
 #include "Game/Common/ICamera.h"
@@ -19,7 +20,6 @@ public:
 	void Update() override;
 	void Render(HDC hdc) override;
 
-	// IMineralQuery
 	void QueryCircle(
 		Vec2 center,
 		float radius,
@@ -42,14 +42,18 @@ public:
 	PushOutResult ResolveBodyContact(Vec2 pos, float bodyRadius) const override;
 	std::optional<Vec2> GetCoreWorldPos() const override;
 
-	// IDamageReceiver
 	HitResult ApplyHit(const HitRequest& request) override;
 
 	uint32_t GetAliveCount() const { return m_pool.AliveCount(); }
+	bool IsCoreAlive() const { return m_coreAlive; }
 
 private:
-	void AddMineral(Vec2 pos, MineralType type);
+	MineralHandle AddMineral(Vec2 pos, MineralType type);
+	void PlaceCore();
+	void StreamAround(Vec2 center);
+	void EnsureChunk(int32_t cx, int32_t cy);
 	static MineralSample ToSample(MineralHandle handle, const MineralEntity& e);
+	static uint64_t PackChunk(int32_t cx, int32_t cy);
 
 private:
 	const IStatReader& m_stats;
@@ -59,10 +63,17 @@ private:
 	SpatialGrid<MineralHandle> m_grid;
 	float m_maxMineralRadius = 28.f;
 
-	// Cached GDI resources
+	std::unordered_set<uint64_t> m_generatedChunks;
+	Vec2 m_corePos{};
+	MineralHandle m_coreHandle{};
+	bool m_coreAlive = false;
+
 	std::array<HBRUSH, ToIndex(MineralType::Count)> m_brushes{};
 	HBRUSH m_flashBrush = nullptr;
 	HBRUSH m_hpBgBrush = nullptr;
 	HBRUSH m_hpFgBrush = nullptr;
 	HPEN m_outlinePen = nullptr;
+
+	static constexpr float kChunkSize = 180.f;
+	static constexpr int kStreamRadius = 3;
 };

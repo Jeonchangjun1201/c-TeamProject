@@ -16,7 +16,6 @@ void HangarScene::Init()
 	AddObject<Backdrop>(Layer::BackGround, RGB(11, 13, 20), false);
 	auto* treeView = AddObject<SkillTreeView>(Layer::UI, m_session.GetUpgrades(), m_session.GetWallet());
 
-	// 표에 있는 스킬마다 노드를 하나 만든다. 클릭되면 그 스킬을 산다
 	for (const UpgradeDef& def : UPGRADE_TABLE)
 	{
 		auto* node = AddObject<UpgradeNodeView>(
@@ -38,7 +37,6 @@ void HangarScene::Init()
 		});
 	launchBtn->SetColors(RGB(42, 118, 86), RGB(58, 156, 112), RGB(40, 44, 52));
 	launchBtn->SetZOrder(3);
-
 }
 
 void HangarScene::OnUpdate()

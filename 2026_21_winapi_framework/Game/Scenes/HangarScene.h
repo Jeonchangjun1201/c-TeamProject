@@ -2,8 +2,6 @@
 #include "Scene.h"
 #include "Game/Domain/GameSession.h"
 
-class UIButton;
-
 class HangarScene final : public Scene
 {
 public:

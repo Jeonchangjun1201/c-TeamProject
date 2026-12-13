@@ -26,7 +26,7 @@ void Scene::Update()
 
 void Scene::Render(HDC hdc)
 {
-	OnBeforeRender();
+	OnBeforeRender(hdc);
 	auto byZ = [](const std::unique_ptr<Object>& first,
 				const std::unique_ptr<Object>& second)
 		{
@@ -34,21 +34,19 @@ void Scene::Render(HDC hdc)
 		};
 	for (auto& layer : m_objects)
 	{
-		//for (Object* obj : layer)
-		//std::sort(); // introSort.
 		if(!std::is_sorted(layer.begin(), layer.end(), byZ))
 			std::stable_sort(layer.begin(), layer.end(), byZ);
 		for(auto& obj : layer)
 		{
 			if (!obj->IsActive())
 				continue;
-			// todo: 선택
 
-			obj->Render(hdc);			// 자기
-			obj->ComponentRender(hdc); // 부품
+			obj->Render(hdc);
+			obj->ComponentRender(hdc);
 		}
 	}
 	OnRender(hdc);
+	OnAfterRender(hdc);
 }
 
 
