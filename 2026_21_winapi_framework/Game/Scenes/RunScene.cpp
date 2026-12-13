@@ -20,7 +20,7 @@ void RunScene::Init()
 
 	m_ctx->camera.SnapTo({ 0.f, 0.f });
 
-	AddObject<Backdrop>(Layer::BackGround, RGB(14, 17, 26), true);
+	AddObject<Backdrop>(Layer::BackGround, RGB(14, 17, 26), true, &m_ctx->camera);
 
 	m_field = AddObject<MineralField>(
 		Layer::Mineral,
@@ -44,12 +44,15 @@ void RunScene::Init()
 	{
 		moneydropEffect->Spawn(event.pos , event.reward);
 		m_ctx->ledger.RecordKill(event);
+		if (event.isCore)
+			FinishRun();
 	});
 }
 
-void RunScene::OnBeforeRender()
+void RunScene::OnBeforeRender(HDC)
 {
-	m_ctx->camera.SnapTo(m_player->GetPos());
+	if (m_ctx && m_player)
+		m_ctx->camera.SnapTo(m_player->GetPos());
 }
 
 void RunScene::OnUpdate()
@@ -58,16 +61,17 @@ void RunScene::OnUpdate()
 		return;
 
 	m_ctx->ledger.Tick(fDT);
+	if (m_player)
+		m_ctx->ledger.NoteDistance(m_player->GetPos().Length());
 
-	if (GET_KEYDOWN(Key::ESC) || m_field->GetAliveCount() == 0)
-	{
+	if (GET_KEYDOWN(Key::ESC))
 		FinishRun();
-	}
 }
 
 void RunScene::OnRelease()
 {
 	m_field = nullptr;
+	m_player = nullptr;
 }
 
 void RunScene::FinishRun()

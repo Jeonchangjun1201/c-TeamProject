@@ -23,7 +23,8 @@ public:
 	void Release();
 	void RemoveDeadObjects();
 	void FixedUpdate(float dt);
-	virtual void OnBeforeRender() {}
+	virtual void OnBeforeRender(HDC hdc) {}
+	virtual void OnAfterRender(HDC hdc) {}
 protected:
 	virtual void OnUpdate() {}
 	virtual void OnRender(HDC hdc) {}

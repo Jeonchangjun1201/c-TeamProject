@@ -1,7 +1,9 @@
 #include "pch.h"
 #include "Game/World/MineralField.h"
+#include "Game/Data/DepthTable.h"
 #include "Game/Data/MineralTable.h"
 #include "Game/Domain/Formulas.h"
+#include <random>
 
 MineralField::MineralField(const IStatReader& stats, const ICamera& camera)
 	: m_stats(stats)
@@ -12,25 +14,15 @@ MineralField::MineralField(const IStatReader& stats, const ICamera& camera)
 	{
 		const auto& def = MINERAL_TABLE[i];
 		m_brushes[i] = ::CreateSolidBrush(RGB(def.r, def.g, def.b));
+		m_maxMineralRadius = std::max(m_maxMineralRadius, def.radius);
 	}
 	m_flashBrush = ::CreateSolidBrush(RGB(255, 255, 255));
 	m_hpBgBrush = ::CreateSolidBrush(RGB(28, 30, 40));
 	m_hpFgBrush = ::CreateSolidBrush(RGB(245, 95, 90));
 	m_outlinePen = ::CreatePen(PS_SOLID, 1, RGB(22, 24, 34));
-	constexpr MineralType layout[][6] = {
-		{ MineralType::Stone, MineralType::Copper, MineralType::Iron, MineralType::Copper, MineralType::Crystal, MineralType::Stone },
-		{ MineralType::Gold, MineralType::Stone, MineralType::Copper, MineralType::Stone, MineralType::Iron, MineralType::Crystal },
-		{ MineralType::Crystal, MineralType::Silver, MineralType::Stone, MineralType::Copper, MineralType::Iron, MineralType::Gold },
-	};
-	for (int row = 0; row < 3; ++row)
-	{
-		for (int col = 0; col < 6; ++col)
-		{
-			if (row == 1 && (col == 2 || col == 3))
-				continue;
-			AddMineral({ -230.f + col * 92.f, -100.f + row * 100.f }, layout[row][col]);
-		}
-	}
+
+	PlaceCore();
+	StreamAround({ 0.f, 0.f });
 }
 
 MineralField::~MineralField()
@@ -45,20 +37,88 @@ MineralField::~MineralField()
 	if (m_outlinePen) ::DeleteObject(m_outlinePen);
 }
 
-void MineralField::AddMineral(Vec2 pos, MineralType type)
+uint64_t MineralField::PackChunk(int32_t cx, int32_t cy)
+{
+	return (static_cast<uint64_t>(static_cast<uint32_t>(cx)) << 32)
+		| static_cast<uint64_t>(static_cast<uint32_t>(cy));
+}
+
+void MineralField::PlaceCore()
+{
+	m_corePos = Vec2::FromAngle(DegToRad(-35.f)) * CORE_BURIAL_DISTANCE;
+	m_coreHandle = AddMineral(m_corePos, MineralType::Core);
+	m_coreAlive = m_coreHandle.IsValid();
+}
+
+MineralHandle MineralField::AddMineral(Vec2 pos, MineralType type)
 {
 	MineralEntity* entity = nullptr;
 	const MineralHandle handle = m_pool.Alloc(entity);
 	if (!handle.IsValid())
-		return;
+		return {};
 
 	const MineralDef& def = GetMineralDef(type);
+	const float dist = pos.Length();
 	entity->pos = pos;
 	entity->radius = def.radius;
-	entity->maxHp = 15.f * def.hpMultiplier;
+	if (def.isCore)
+		entity->maxHp = CORE_BURIAL_HP;
+	else
+		entity->maxHp = 15.f * def.hpMultiplier * GetDepthHpMultiplier(dist);
 	entity->hp = entity->maxHp;
 	entity->type = type;
 	m_grid.Insert(handle, pos);
+	return handle;
+}
+
+void MineralField::EnsureChunk(int32_t cx, int32_t cy)
+{
+	const uint64_t key = PackChunk(cx, cy);
+	if (m_generatedChunks.contains(key))
+		return;
+	m_generatedChunks.insert(key);
+
+	if (m_pool.AliveCount() + 8 >= MineralPool::CAPACITY)
+		return;
+
+	std::mt19937 rng(static_cast<uint32_t>(cx * 73856093) ^ static_cast<uint32_t>(cy * 19349663) ^ 0xC0FFEEU);
+	std::uniform_real_distribution<float> u01(0.f, 1.f);
+	std::uniform_real_distribution<float> uOff(0.12f, 0.88f);
+
+	const int slots = 2 + static_cast<int>(rng() % 3);
+	const float luck = m_stats.Get(StatId::RareLuck);
+
+	for (int i = 0; i < slots; ++i)
+	{
+		const Vec2 pos{
+			(static_cast<float>(cx) + uOff(rng)) * kChunkSize,
+			(static_cast<float>(cy) + uOff(rng)) * kChunkSize,
+		};
+
+		// Keep a clear start pocket around the origin
+		if (pos.LengthSquared() < 70.f * 70.f)
+			continue;
+
+		// Don't stack on top of the buried core
+		if ((pos - m_corePos).LengthSquared() < 90.f * 90.f)
+			continue;
+
+		const float dist = pos.Length();
+		const MineralType type = RollMineralAtDistance(dist, luck, u01(rng));
+		AddMineral(pos, type);
+	}
+}
+
+void MineralField::StreamAround(Vec2 center)
+{
+	const int32_t cx = static_cast<int32_t>(std::floor(center.x / kChunkSize));
+	const int32_t cy = static_cast<int32_t>(std::floor(center.y / kChunkSize));
+
+	for (int32_t y = cy - kStreamRadius; y <= cy + kStreamRadius; ++y)
+	{
+		for (int32_t x = cx - kStreamRadius; x <= cx + kStreamRadius; ++x)
+			EnsureChunk(x, y);
+	}
 }
 
 void MineralField::Update()
@@ -69,6 +129,8 @@ void MineralField::Update()
 		if (e.flashTimer > 0.f)
 			e.flashTimer = std::max(0.f, e.flashTimer - dt);
 	});
+
+	StreamAround(m_camera.GetPos());
 }
 
 void MineralField::Render(HDC hdc)
@@ -86,10 +148,10 @@ void MineralField::Render(HDC hdc)
 		HBRUSH useBrush = (e.flashTimer > 0.f) ? m_flashBrush : m_brushes[ToIndex(e.type)];
 		::SelectObject(hdc, useBrush);
 
-		const int l = (sc.x - e.radius);
-		const int t = (sc.y - e.radius);
-		const int r = (sc.x + e.radius);
-		const int b = (sc.y + e.radius);
+		const int l = static_cast<int>(sc.x - e.radius);
+		const int t = static_cast<int>(sc.y - e.radius);
+		const int r = static_cast<int>(sc.x + e.radius);
+		const int b = static_cast<int>(sc.y + e.radius);
 		::Ellipse(hdc, l, t, r, b);
 
 		if (e.hp < e.maxHp)
@@ -133,9 +195,7 @@ void MineralField::QueryCircle(
 			continue;
 		const float sumR = radius + e->radius;
 		if ((e->pos - center).LengthSquared() <= sumR * sumR)
-		{
 			out.push_back(ToSample(h, *e));
-		}
 	}
 }
 
@@ -168,9 +228,7 @@ void MineralField::QueryRay(
 		const Vec2 closest = origin + unitDir * proj;
 		const float maxR = thickness + e->radius;
 		if ((e->pos - closest).LengthSquared() <= maxR * maxR)
-		{
 			out.push_back(ToSample(h, *e));
-		}
 	}
 }
 
@@ -246,7 +304,9 @@ PushOutResult MineralField::ResolveBodyContact(Vec2 pos, float bodyRadius) const
 
 std::optional<Vec2> MineralField::GetCoreWorldPos() const
 {
-	return std::nullopt;
+	if (!m_coreAlive)
+		return std::nullopt;
+	return m_corePos;
 }
 
 HitResult MineralField::ApplyHit(const HitRequest& request)
@@ -276,8 +336,11 @@ HitResult MineralField::ApplyHit(const HitRequest& request)
 	if (entity->hp <= 0.f)
 	{
 		const MineralDef& def = GetMineralDef(entity->type);
+		const float dist = entity->pos.Length();
 		const float yieldBonus = 1.f + std::max(0.f, m_stats.Get(StatId::CrystalYield));
-		const float totalMult = m_stats.Get(StatId::RewardMultiplier) * yieldBonus;
+		const float totalMult = m_stats.Get(StatId::RewardMultiplier)
+			* yieldBonus
+			* GetDepthRewardMultiplier(dist);
 		const int64_t reward = Formulas::MineralReward(def.baseReward, totalMult);
 
 		KillEvent ev{};
@@ -289,6 +352,9 @@ HitResult MineralField::ApplyHit(const HitRequest& request)
 		ev.source = request.source;
 		ev.depth = request.depth;
 		ev.isCore = def.isCore;
+
+		if (def.isCore)
+			m_coreAlive = false;
 
 		const Vec2 removedPos = entity->pos;
 		m_grid.Remove(target, removedPos);

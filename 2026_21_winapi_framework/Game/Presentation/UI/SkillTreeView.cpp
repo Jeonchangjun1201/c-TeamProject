@@ -21,7 +21,6 @@ const UpgradeNodeView* SkillTreeView::FindHovered() const
 	return nullptr;
 }
 
-// 마우스가 올라간 노드가 왼쪽 정보창에 표시된다. 없으면 직전 스킬을 유지한다
 void SkillTreeView::Update()
 {
 	if (const UpgradeNodeView* hovered = FindHovered())
@@ -42,7 +41,7 @@ void SkillTreeView::RenderOrbits(HDC hdc) const
 		SKILL_ORBIT_RIM,
 	};
 	for (float radius : radii)
-		Utils::DrawEllipse(hdc, center, { radius * 2.f, radius * 2.f }); // size는 지름이라 반지름의 2배
+		Utils::DrawEllipse(hdc, center, { radius * 2.f, radius * 2.f });
 
 	::SelectObject(hdc, oldPen);
 	::SelectObject(hdc, oldBrush);
@@ -54,7 +53,6 @@ void SkillTreeView::RenderConnections(HDC hdc) const
 	HPEN pen = ::CreatePen(PS_SOLID, 1, RGB(95, 110, 135));
 	HPEN oldPen = (HPEN)::SelectObject(hdc, pen);
 
-	// 선행 스킬이 있는 노드만, 부모 위치에서 자식 위치로 선을 긋는다
 	for (const UpgradeDef& child : UPGRADE_TABLE)
 	{
 		if (!HasParent(child))
@@ -74,7 +72,6 @@ void SkillTreeView::RenderInfoPanel(HDC hdc) const
 	const int level = m_tree.GetLevel(m_focusedId);
 	const auto levelText = std::format(L"Level {}/{}", level, def.maxLevel);
 
-	// 만렙이면 Max level, 열렸으면 다음 비용, 아니면 Locked
 	std::wstring status = L"Locked";
 	if (m_tree.IsMaxed(m_focusedId))
 	{
@@ -84,6 +81,7 @@ void SkillTreeView::RenderInfoPanel(HDC hdc) const
 	{
 		status = std::format(L"Cost: {} Money", m_tree.GetNextCost(m_focusedId));
 	}
+
 	Utils::DrawTextColor(hdc, { 16.f, 16.f }, def.name, RGB(255, 222, 95));
 	Utils::DrawTextColor(hdc, { 16.f, 34.f }, levelText, RGB(220, 230, 245));
 	Utils::DrawTextColor(hdc, { 16.f, 52.f }, status, RGB(220, 230, 245));
@@ -94,7 +92,6 @@ void SkillTreeView::RenderBottomWallet(HDC hdc) const
 	const std::wstring resText = std::format(L"Money: {}", m_wallet.GetMoney());
 	const Vec2 anchor = SkillTreeLayout::Anchor();
 	Utils::DrawTextColorBox(hdc, { anchor.x, 296.f }, { 340.f, 18.f }, resText, RGB(255, 225, 125));
-
 }
 
 void SkillTreeView::Render(HDC hdc)
