@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <array>
 #include <cstdint>
 #include <unordered_set>
@@ -63,7 +63,7 @@ private:
 	SpatialGrid<MineralHandle> m_grid;
 	float m_maxMineralRadius = 28.f;
 
-	std::unordered_set<uint64_t> m_generatedChunks;
+	std::unordered_set<uint64_t> m_generatedChunks; // 이미 광물을 심은 청크
 	Vec2 m_corePos{};
 	MineralHandle m_coreHandle{};
 	bool m_coreAlive = false;
@@ -74,6 +74,6 @@ private:
 	HBRUSH m_hpFgBrush = nullptr;
 	HPEN m_outlinePen = nullptr;
 
-	static constexpr float kChunkSize = 180.f;
-	static constexpr int kStreamRadius = 3;
+	static constexpr float kChunkSize = 180.f; // 한 칸 크기 (월드 단위)
+	static constexpr int kStreamRadius = 3;    // 카메라 주변 몇 청크까지 생성할지
 };

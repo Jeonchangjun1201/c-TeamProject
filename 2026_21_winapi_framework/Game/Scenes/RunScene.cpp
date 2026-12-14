@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "Game/Scenes/RunScene.h"
 #include "SceneManager.h"
 #include "Game/Presentation/Backdrop.h"
@@ -20,6 +20,7 @@ void RunScene::Init()
 
 	m_ctx->camera.SnapTo({ 0.f, 0.f });
 
+	// true + camera: DEPTH_BANDS 동심원 계층을 배경에 그림
 	AddObject<Backdrop>(Layer::BackGround, RGB(14, 17, 26), true, &m_ctx->camera);
 
 	m_field = AddObject<MineralField>(

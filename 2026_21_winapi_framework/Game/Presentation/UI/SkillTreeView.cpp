@@ -32,7 +32,7 @@ void SkillTreeView::RenderOrbits(HDC hdc) const
 	const Vec2 center = SkillTreeLayout::Anchor();
 	HPEN pen = ::CreatePen(PS_SOLID, 1, RGB(52, 64, 86));
 	HPEN oldPen = (HPEN)::SelectObject(hdc, pen);
-	HBRUSH oldBrush = (HBRUSH)::SelectObject(hdc, ::GetStockObject(HOLLOW_BRUSH));
+	GDISelector hollow(hdc, BrushType::Hollow); // 프레임워크 Hollow 브러시
 
 	const float radii[] = {
 		SKILL_ORBIT_INNER,
@@ -44,7 +44,6 @@ void SkillTreeView::RenderOrbits(HDC hdc) const
 		Utils::DrawEllipse(hdc, center, { radius * 2.f, radius * 2.f });
 
 	::SelectObject(hdc, oldPen);
-	::SelectObject(hdc, oldBrush);
 	::DeleteObject(pen);
 }
 
