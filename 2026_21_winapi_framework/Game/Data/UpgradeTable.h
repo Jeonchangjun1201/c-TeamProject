@@ -4,7 +4,9 @@
 #include <cstdint>
 #include "Game/Common/GameTypes.h"
 
-// 새 스킬 추가: 1) 여기 enum에 이름 추가  2) 아래 UPGRADE_TABLE에 같은 순서로 한 줄 추가
+// <새 스킬 추가>
+// 1) 여기 enum에 이름 추가  
+// 2) 아래 UPGRADE_TABLE에 같은 순서로 한 줄 추가
 // Count는 실제 스킬이 아니라 개수를 세기 위한 값이다. DrillPower = 0부터 자동으로 1씩 증가한다.
 enum class UpgradeId : uint8_t
 {
@@ -29,8 +31,8 @@ enum class UpgradeId : uint8_t
 
 constexpr size_t UPGRADE_COUNT = static_cast<size_t>(UpgradeId::Count);
 constexpr size_t ToIndex(UpgradeId id) { return static_cast<size_t>(id); } // enum 값을 배열 첨자로 바꾼다
-
-// 스킬트리의 중심을 기준으로 계층에 따른 거리
+#pragma region Depth
+//스킬트리의 중심을 기준으로 계층에 따른 거리
 // 각도 0은 오른쪽, 양수는 시계 방향이다. 화면의 Y가 아래로 커지기 때문이다.
 constexpr float SKILL_TREE_ANCHOR_X = 340.f;
 constexpr float SKILL_TREE_ANCHOR_Y = 184.f;
@@ -39,7 +41,7 @@ constexpr float SKILL_ORBIT_MANTLE = 90.f;
 constexpr float SKILL_ORBIT_CRUST = 124.f;
 constexpr float SKILL_ORBIT_RIM = 142.f;
 constexpr float SKILL_NODE_RADIUS = 10.f;
-
+#pragma endregion
 // 레벨 1당 붙는 스탯 보너스. stat이 Count면 보너스 없음
 struct StatBonus
 {
@@ -52,22 +54,20 @@ struct UpgradeDef
 {
 	UpgradeId id = UpgradeId::DrillPower;
 	const wchar_t* name = L"";           // 왼쪽 정보창에 뜨는 이름
-	UpgradeId parent = UpgradeId::Count; // 선행 스킬. Count면 처음부터 열림
+	UpgradeId parent = UpgradeId::Count; // Count면 처음부터 열림
 
 	int maxLevel = 5;
-	int64_t baseCost = 10;               // 0 -> 1 살 때 기본 가격
+	int64_t baseCost = 10;               // 기본 가격
 	float growthRate = 1.6f;             // 레벨이 오를수록 가격이 곱해지는 비율
 
-	float orbitRadius = 0.f;             // 중심에서 떨어진 거리
-	float angleDeg = 0.f;                // 그 궤도 위에서의 각도
+	float orbitRadius = 0.f;             // 스킬트리의 중심에서 떨어진 거리
+	float angleDeg = 0.f;                // 그 궤도 위에서의 각도 (원점을 기준으로 계산)
 
 	StatBonus bonus1{};
 	StatBonus bonus2{};
-	FeatureId feature = FeatureId::Count; // 해금 기능. Count면 없음
+	FeatureId feature = FeatureId::Count; // 스킬 해금을 담당하는 스위치 개념. (값이 Count면 없음) (구매시 해당 스킬을 해금해주는 기능을 함)
 };
 
-// 안 적은 항목은 위 기본값이 들어감.
-// 예: parent를 안 적으면 Count(처음부터 열림), bonus2를 안 적으면 두 번째 스탯 없음
 constexpr std::array<UpgradeDef, UPGRADE_COUNT> UPGRADE_TABLE = {{
 	// ---------- 드릴 ----------
 	{ .id = UpgradeId::DrillPower, .name = L"Drill Head",
@@ -144,7 +144,7 @@ constexpr std::array<UpgradeDef, UPGRADE_COUNT> UPGRADE_TABLE = {{
 	  .bonus2 = { StatId::Damage, 4.f } },
 }};
 
-// 표의 순서가 enum 순서와 다르면 컴파일 에러로 알려줌
+// UpgradeId enum 순서랑 UPGRADE_TABLE 행 순서가 같은지 체크용 함수
 constexpr bool IsUpgradeTableInOrder()
 {
 	for (size_t i = 0; i < UPGRADE_COUNT; ++i)

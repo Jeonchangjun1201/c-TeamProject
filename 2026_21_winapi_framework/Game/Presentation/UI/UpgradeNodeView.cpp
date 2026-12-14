@@ -2,18 +2,6 @@
 #include "Game/Presentation/UI/UpgradeNodeView.h"
 #include "Game/Presentation/UI/SkillTreeLayout.h"
 
-namespace
-{
-	COLORREF FadeRgb(COLORREF color, float alpha)
-	{
-		const float a = (alpha < 0.f) ? 0.f : (alpha > 1.f ? 1.f : alpha);
-		return RGB(
-			static_cast<int>(GetRValue(color) * a),
-			static_cast<int>(GetGValue(color) * a),
-			static_cast<int>(GetBValue(color) * a));
-	}
-}
-
 UpgradeNodeView::UpgradeNodeView(
 	UpgradeId id,
 	const UpgradeTree& tree,
@@ -31,28 +19,28 @@ UpgradeNodeView::UpgradeNodeView(
 
 COLORREF UpgradeNodeView::GetFillColor() const
 {
+	const COLORREF canBuyColor = RGB(42, 118, 86);   // 초록 — 구매 가능
+	const COLORREF unlockedColor = RGB(55, 91, 130); // 파란 — 해금됨 (돈 부족·만렙 등)
+	const COLORREF lockedColor = RGB(48, 54, 66);    // 회색 — 잠김
+
 	if (m_tree.CanBuy(m_id, m_wallet))
-		return RGB(42, 118, 86);
+		return canBuyColor;
 	if (m_tree.IsUnlocked(m_id))
-		return RGB(55, 91, 130);
-	return RGB(48, 54, 66);
+		return unlockedColor;
+	return lockedColor;
 }
 
 void UpgradeNodeView::OnClick()
 {
 	if (m_onBuy)
-		m_onBuy(m_id);
+		m_onBuy(m_id);//무명함수로 현재 id의 노드를 구매했음을 전달
 }
 
 void UpgradeNodeView::Render(HDC hdc)
 {
-	const float alpha = GetAlpha();
-	if (alpha <= 0.02f)
-		return;
-
-	const COLORREF border = IsHovered() ? RGB(255, 222, 95) : RGB(155, 169, 190);
-	HBRUSH brush = ::CreateSolidBrush(FadeRgb(GetFillColor(), alpha));
-	HPEN pen = ::CreatePen(PS_SOLID, 1, FadeRgb(border, alpha));
+	const COLORREF border = IsHovered() ? RGB(255, 222, 95) : RGB(155, 169, 190); //호버 여부에 따라서 테두리 색 변경
+	HBRUSH brush = ::CreateSolidBrush(GetFillColor());
+	HPEN pen = ::CreatePen(PS_SOLID, 1, border);
 	HBRUSH oldBrush = (HBRUSH)::SelectObject(hdc, brush);
 	HPEN oldPen = (HPEN)::SelectObject(hdc, pen);
 	Utils::DrawEllipse(hdc, GetPos(), GetSize());
@@ -62,5 +50,5 @@ void UpgradeNodeView::Render(HDC hdc)
 	::DeleteObject(brush);
 
 	const auto label = std::format(L"{}/{}", m_tree.GetLevel(m_id), GetUpgradeDef(m_id).maxLevel);
-	Utils::DrawTextColorBox(hdc, GetPos(), GetSize(), label, FadeRgb(RGB(255, 255, 255), alpha));
+	Utils::DrawTextColorBox(hdc, GetPos(), GetSize(), label, RGB(255, 255, 255));
 }
