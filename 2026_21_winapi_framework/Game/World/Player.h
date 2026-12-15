@@ -1,11 +1,7 @@
 #pragma once
 #include <array>
 #include <random>
-<<<<<<< Updated upstream
 #include <vector>
-=======
-#include <string>
->>>>>>> Stashed changes
 #include "Object.h"
 #include "Game/Common/Signal.h"
 #include "Game/Mining/Effects/LaserEmitter.h"
@@ -33,10 +29,6 @@ public:
 		Signal<const KillEvent&>& onKill);
 	~Player() override;
 
-	void SetDepthGate(float maxDistance, const wchar_t* unlockHint);
-	const wchar_t* GetGateMessage() const;
-	bool WasGateBlocked() const { return m_gateFlash > 0.f; }
-
 	void Update() override;
 	void FixedUpdate(float dt) override;
 	void Render(HDC hdc) override;
@@ -50,15 +42,11 @@ private:
 	void StartDash();
 	void TickDash(float dt);
 	void TickContactDrill(float dt);
-<<<<<<< Updated upstream
 
 private:
 	static constexpr float DASH_DURATION = 0.20f;
 	static constexpr float DASH_COOLDOWN = 2.2f;
 	static constexpr float DASH_SPEED = 460.f;
-=======
-	void ClampToDepthGate();
->>>>>>> Stashed changes
 
 	const IStatReader& m_stats;
 	const IFeatureFlags& m_features;
@@ -87,10 +75,6 @@ private:
 	struct Afterimage { Vec2 pos{}; float life = 0.f; };
 	std::array<Afterimage, 12> m_afterimages{};
 	size_t m_afterCursor = 0;
-
-	float m_maxDepth = 99999.f;
-	std::wstring m_gateHint;
-	float m_gateFlash = 0.f;
 
 	HBRUSH m_bodyBrush = nullptr;
 	HBRUSH m_overdriveBrush = nullptr;

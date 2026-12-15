@@ -7,7 +7,6 @@
 class Backdrop final : public Object
 {
 public:
-<<<<<<< Updated upstream
 	explicit Backdrop(COLORREF bgColor = RGB(16, 19, 28), bool drawGrid = false, const ICamera* camera = nullptr)
 		: m_bgColor(bgColor)
 		, m_bgBrush(::CreateSolidBrush(bgColor))
@@ -15,20 +14,7 @@ public:
 		, m_ringPen(camera ? ::CreatePen(PS_DASH, 1, RGB(58, 72, 98)) : nullptr)
 		, m_originPen(camera ? ::CreatePen(PS_SOLID, 1, RGB(70, 155, 140)) : nullptr)
 		, m_drawGrid(drawGrid)
-=======
-	explicit Backdrop(
-		COLORREF bgColor = RGB(16, 19, 28),
-		bool drawDepthRings = false,
-		const ICamera* camera = nullptr,
-		float gateDistance = 99999.f)
-		: m_bgBrush(::CreateSolidBrush(bgColor))
-		, m_ringPen(::CreatePen(PS_SOLID, 1, RGB(38, 52, 74)))
-		, m_ringHotPen(::CreatePen(PS_SOLID, 2, RGB(70, 105, 145)))
-		, m_lockedPen(::CreatePen(PS_SOLID, 2, RGB(220, 55, 55)))
-		, m_drawDepthRings(drawDepthRings)
->>>>>>> Stashed changes
 		, m_camera(camera)
-		, m_gateDistance(gateDistance)
 	{
 	}
 
@@ -37,20 +23,12 @@ public:
 		if (m_bgBrush) ::DeleteObject(m_bgBrush);
 		if (m_gridPen) ::DeleteObject(m_gridPen);
 		if (m_ringPen) ::DeleteObject(m_ringPen);
-<<<<<<< Updated upstream
 		if (m_originPen) ::DeleteObject(m_originPen);
-=======
-		if (m_ringHotPen) ::DeleteObject(m_ringHotPen);
-		if (m_lockedPen) ::DeleteObject(m_lockedPen);
->>>>>>> Stashed changes
 	}
-
-	void SetGateDistance(float dist) { m_gateDistance = dist; }
 
 	void Render(HDC hdc) override
 	{
 		RECT full{ 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT };
-<<<<<<< Updated upstream
 		if (m_camera)
 		{
 			// Shift ambient tint deeper/warmer as camera descends farther from origin
@@ -119,30 +97,6 @@ public:
 
 			::SelectObject(hdc, oldPen);
 			::SelectObject(hdc, oldBrush);
-=======
-		::FillRect(hdc, &full, m_bgBrush);
-
-		if (!m_drawDepthRings || !m_camera)
-			return;
-
-		const wchar_t* zone = GetDepthZoneName(m_camera->GetPos().Length());
-		GDISelector hollow(hdc, BrushType::Hollow);
-		HPEN oldPen = (HPEN)::SelectObject(hdc, m_ringPen);
-
-		for (const DepthBand& band : DEPTH_BANDS)
-		{
-			if (band.distance <= 1.f)
-				continue;
-
-			const bool locked = band.distance >= m_gateDistance - 0.5f;
-			if (locked)
-				::SelectObject(hdc, m_lockedPen);
-			else
-				::SelectObject(hdc, band.zoneName == zone ? m_ringHotPen : m_ringPen);
-
-			const Vec2 screen = m_camera->WorldToScreen({ 0.f, 0.f });
-			Utils::DrawEllipse(hdc, screen, { band.distance * 2.f, band.distance * 2.f });
->>>>>>> Stashed changes
 		}
 	}
 
@@ -151,14 +105,7 @@ private:
 	HBRUSH m_bgBrush = nullptr;
 	HPEN m_gridPen = nullptr;
 	HPEN m_ringPen = nullptr;
-<<<<<<< Updated upstream
 	HPEN m_originPen = nullptr;
 	bool m_drawGrid = false;
-=======
-	HPEN m_ringHotPen = nullptr;
-	HPEN m_lockedPen = nullptr;
-	bool m_drawDepthRings = false;
->>>>>>> Stashed changes
 	const ICamera* m_camera = nullptr;
-	float m_gateDistance = 99999.f;
 };

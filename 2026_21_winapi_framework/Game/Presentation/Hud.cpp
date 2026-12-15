@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Game/Data/RarityTable.h"
 #include "Game/Presentation/Hud.h"
 #include "Game/Data/DepthTable.h"
 
@@ -57,11 +58,7 @@ void Hud::RenderCoreCompass(HDC hdc, Vec2 playerPos) const
 	const Vec2 playerSc = m_camera.WorldToScreen(playerPos);
 
 	if (m_camera.IsVisible(corePos, -24.f))
-	{
-		const Vec2 coreSc = m_camera.WorldToScreen(corePos);
-		Utils::DrawTextColorBox(hdc, { coreSc.x, coreSc.y - 42.f }, { 90.f, 14.f }, L"DEEP CORE", RGB(255, 130, 95));
 		return;
-	}
 
 	// Arrow orbiting player on screen pointing toward buried Core
 	const Vec2 anchor = playerSc + dir * 52.f;
@@ -120,6 +117,24 @@ void Hud::Render(HDC hdc)
 	Utils::DrawTextColorBox(hdc, { 514.f, 17.f }, { 244.f, 20.f }, statTxt, RGB(180, 232, 255),
 		DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
 
+	const auto& cores = m_ledger.cores;
+	Utils::DrawTextColorBox(hdc, { 81.f, 44.f }, { 152.f, 20.f },
+		std::format(L"CORES  {} / 24", std::popcount(cores.known | cores.found)), RGB(154, 242, 214));
+	if (m_ledger.lastDiscovery && m_ledger.GetElapsed() < m_ledger.discoveryUntil)
+	{
+		const size_t index = std::countr_zero(m_ledger.lastDiscovery);
+		const size_t tier = index / CoreCollection::Names.size();
+		const auto& grade = RARITY_TABLE[tier];
+		const auto count = std::popcount((cores.known | cores.found) & (15u * CoreCollection::Bit(tier, 0)));
+		RECT banner{ 162, 32, 478, 80 };
+		::FillRect(hdc, &banner, m_barBrush);
+		Utils::DrawTextColorBox(hdc, { 320.f, 66.f }, { 312.f, 20.f },
+			count == 4 ? L"SET COMPLETE   4 / 4" : std::format(L"SET   {} / 4", count), RGB(232, 238, 252));
+		Utils::DrawTextColorBox(hdc, { 320.f, 45.f }, { 312.f, 20.f },
+			std::format(L"NEW   {}  /  {}", grade.name, CoreCollection::Names[index % CoreCollection::Names.size()]),
+			RGB(grade.r, grade.g, grade.b));
+	}
+
 	// Bottom tactical strip (Dash + Combo/Heat + Controls)
 	RECT botBar{ 0, WINDOW_HEIGHT - 26, WINDOW_WIDTH, WINDOW_HEIGHT };
 	::FillRect(hdc, &botBar, m_barBrush);
@@ -153,6 +168,6 @@ void Hud::Render(HDC hdc)
 
 	// Controls hint
 	Utils::DrawTextColorBox(hdc, { 500.f, WINDOW_HEIGHT - 13.f }, { 265.f, 14.f },
-		L"[WASD] Move  [LClick] Mine  [RClick/Shift] Dash  [ESC] End",
+		L"AUTO  [LMB] Aim  [RMB] Dash  [ESC] End",
 		RGB(150, 165, 185), DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
 }

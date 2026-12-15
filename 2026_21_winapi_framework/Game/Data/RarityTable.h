@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include <array>
 #include <cstdint>
 #include "Game/Common/GameTypes.h"
@@ -20,12 +20,12 @@ struct RarityDef
 };
 
 constexpr std::array<RarityDef, RARITY_COUNT> RARITY_TABLE = {{
-	{ Rarity::Common,    L"일반",   160, 168, 180,  1.0f,  2,  9, 0.f,  0.f,   false },
-	{ Rarity::Uncommon,  L"고급",   110, 220, 130,  1.5f,  3, 11, 0.f,  0.f,   false },
-	{ Rarity::Rare,      L"희귀",    90, 170, 255,  2.5f,  5, 16, 2.f,  0.f,   true  },
-	{ Rarity::Epic,      L"영웅",   190, 110, 255,  4.0f,  8, 24, 4.f,  0.03f, true  },
-	{ Rarity::Legendary, L"전설",   255, 170,  60,  7.0f, 12, 36, 6.f,  0.08f, true  },
-	{ Rarity::Mythic,    L"신화",   255,  90,  90, 12.0f, 18, 56, 8.f,  0.14f, true  },
+	{ Rarity::Common,    L"COMMON",    160, 168, 180,  1.0f,  2,  9, 0.f,  0.f,   false },
+	{ Rarity::Uncommon,  L"UNCOMMON",  110, 220, 130,  1.5f,  3, 11, 0.f,  0.f,   false },
+	{ Rarity::Rare,      L"RARE",       90, 170, 255,  2.5f,  5, 16, 2.f,  0.f,   true  },
+	{ Rarity::Epic,      L"EPIC",      190, 110, 255,  4.0f,  8, 24, 4.f,  0.03f, true  },
+	{ Rarity::Legendary, L"LEGENDARY", 255, 170,  60,  7.0f, 12, 36, 6.f,  0.08f, true  },
+	{ Rarity::Mythic,    L"MYTHIC",    255,  90,  90, 12.0f, 18, 56, 8.f,  0.14f, true  },
 }};
 
 constexpr const RarityDef& GetRarityDef(Rarity rarity)

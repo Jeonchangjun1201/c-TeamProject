@@ -2,7 +2,6 @@
 //class Scene; // 클래스 전방선언
 #include "Scene.h"
 #include "Game/Domain/GameSession.h"
-#include "Game/Save/ISaveStorage.h"
 
 template<typename T>
 concept SceneType = std::is_convertible_v<T*, Scene*>;
@@ -30,7 +29,6 @@ private:
 		m_scenes[sceneName] = std::make_unique<T>(std::forward<Args>(args)...);
 	}
 private:
-	std::unique_ptr<ISaveStorage> m_saveStorage;
 	std::unique_ptr<GameSession>  m_session;
 	Scene* m_curScene = nullptr;
 	Scene* m_nextScene = nullptr;

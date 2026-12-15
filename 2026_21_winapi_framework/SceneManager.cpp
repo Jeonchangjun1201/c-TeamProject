@@ -4,7 +4,6 @@
 #include "ResourceManager.h"
 #include "TitleScene.h"
 #include "Game/Domain/GameSession.h"
-#include "Game/Save/SaveFile.h"
 #include "Game/Scenes/ClearScene.h"
 #include "Game/Scenes/HangarScene.h"
 #include "Game/Scenes/ResultScene.h"
@@ -14,14 +13,13 @@ SceneManager::~SceneManager() = default;
 
 void SceneManager::Init()
 {
-	fs::path savePath = GET_SINGLE(ResourceManager)->GetResPath().parent_path() / L"core_breaker.sav";
-	m_saveStorage = std::make_unique<SaveFile>(savePath);
-	m_session = std::make_unique<GameSession>(m_saveStorage.get());
+	m_session = std::make_unique<GameSession>();
 
 	RegisterScene<TitleScene>(L"Title");
 	RegisterScene<HangarScene>(L"Hangar", *m_session);
 	RegisterScene<RunScene>(L"Run", *m_session);
 	RegisterScene<ResultScene>(L"Result", *m_session);
+	RegisterScene<ClearScene>(L"Codex", *m_session, true);
 	RegisterScene<ClearScene>(L"Clear", *m_session);
 
 	LoadScene(L"Title");
@@ -44,7 +42,6 @@ void SceneManager::Release()
 	m_curScene = nullptr;
 	m_nextScene = nullptr;
 	m_session.reset();
-	m_saveStorage.reset();
 }
 
 void SceneManager::Update()

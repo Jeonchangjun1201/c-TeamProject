@@ -30,8 +30,7 @@ enum class StatId : uint8_t
 	CrystalYield,
 	ShardYield,
 	OrbitBladeCount,
-	OrbitRadius,
-	SerpentLength,
+	RicochetCount,
 	Count
 };
 
@@ -44,8 +43,6 @@ enum class FeatureId : uint8_t
 	Syn_ChainDrone,
 	Syn_AreaChain,
 	RareScanner,
-	OrbitBlades,
-	SerpentDrill,
 	Count
 };
 
@@ -74,7 +71,6 @@ enum class MineralType : uint8_t
 	Voidstone,
 	Starheart,
 	Core,
-	FragmentCore,
 	Count
 };
 
@@ -97,8 +93,7 @@ enum class HitSource : uint8_t
 	Chain,
 	Resonance,
 	Laser,
-	Orbit,
-	Serpent
+	Orbit
 };
 
 struct MineralHandle

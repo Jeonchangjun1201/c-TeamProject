@@ -169,6 +169,8 @@
     <ClInclude Include="Game\Scenes\RunScene.h"><Filter>Game\Scenes</Filter></ClInclude>
     <ClInclude Include="Game\World\ComboOverdrive.h"><Filter>Game\World</Filter></ClInclude>
     <ClInclude Include="Game\World\Drone.h"><Filter>Game\World</Filter></ClInclude>
+    <ClInclude Include="Game\World\OrbitBlades.h"><Filter>Game\World</Filter></ClInclude>
+    <ClInclude Include="Game\World\AutoVolley.h"><Filter>Game\World</Filter></ClInclude>
     <ClInclude Include="Game\World\DroneBrain.h"><Filter>Game\World</Filter></ClInclude>
     <ClInclude Include="Game\World\DroneSwarm.h"><Filter>Game\World</Filter></ClInclude>
     <ClInclude Include="Game\World\FollowCamera.h"><Filter>Game\World</Filter></ClInclude>
@@ -180,7 +182,7 @@
     <ClInclude Include="Game\World\SpatialGrid.h"><Filter>Game\World</Filter></ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="2026_21_winapi_framework.rc"><Filter>리소스 파일</Filter></ClInclude>
+    <ResourceCompile Include="2026_21_winapi_framework.rc"><Filter>리소스 파일</Filter></ResourceCompile>
   </ItemGroup>
   <ItemGroup>
     <Image Include="small.ico"><Filter>리소스 파일</Filter></Image>
@@ -241,6 +243,8 @@
     <ClCompile Include="Game\Scenes\ResultScene.cpp"><Filter>Game\Scenes</Filter></ClCompile>
     <ClCompile Include="Game\Scenes\RunScene.cpp"><Filter>Game\Scenes</Filter></ClCompile>
     <ClCompile Include="Game\World\Drone.cpp"><Filter>Game\World</Filter></ClCompile>
+    <ClCompile Include="Game\World\OrbitBlades.cpp"><Filter>Game\World</Filter></ClCompile>
+    <ClCompile Include="Game\World\AutoVolley.cpp"><Filter>Game\World</Filter></ClCompile>
     <ClCompile Include="Game\World\DroneBrain.cpp"><Filter>Game\World</Filter></ClCompile>
     <ClCompile Include="Game\World\DroneSwarm.cpp"><Filter>Game\World</Filter></ClCompile>
     <ClCompile Include="Game\World\FollowCamera.cpp"><Filter>Game\World</Filter></ClCompile>

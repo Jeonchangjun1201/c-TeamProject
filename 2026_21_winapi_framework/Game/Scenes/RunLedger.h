@@ -1,5 +1,7 @@
 #pragma once
 #include <algorithm>
+#include "Game/Domain/CoreCollection.h"
+#include "Game/Data/MineralTable.h"
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -10,9 +12,17 @@
 class RunLedger
 {
 public:
+	CoreCollection cores;
+	uint32_t lastDiscovery = 0;
+	float discoveryUntil = 0.f;
 	void RecordKill(const KillEvent& ev, float comboRewardMultiplier = 1.f)
 	{
 		++m_mineralsBroken;
+		if (ev.isCore && cores.Record(ev.coreBit))
+		{
+			lastDiscovery = ev.coreBit;
+			discoveryUntil = m_elapsed + 2.f;
+		}
 		if (ev.depth > m_maxChainDepth)
 			m_maxChainDepth = ev.depth;
 		NoteDistance(ev.pos.Length());
@@ -45,7 +55,7 @@ public:
 		return static_cast<float>(m_earned[ToIndex(Currency::Ore)]) / m_elapsed;
 	}
 
-	RunReport ToReport(float coreHpAfter) const
+	RunReport ToReport() const
 	{
 		RunReport rep{};
 		rep.elapsedSeconds = m_elapsed;
@@ -53,8 +63,8 @@ public:
 		rep.mineralsBroken = m_mineralsBroken;
 		rep.maxChainDepth = m_maxChainDepth;
 		rep.earned = m_earned;
-		rep.coreHpAfter = coreHpAfter;
 		rep.coreBroken = m_coreBroken;
+		rep.newCores = cores.found;
 		return rep;
 	}
 

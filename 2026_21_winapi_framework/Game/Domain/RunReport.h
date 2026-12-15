@@ -10,6 +10,7 @@ struct RunReport
 	int mineralsBroken = 0;
 	int maxChainDepth = 0;
 	std::array<int64_t, ToIndex(Currency::Count)> earned{};
-	float coreHpAfter = 0.f;
 	bool coreBroken = false;
+	uint32_t newCores = 0;
+	bool completedCollection = false;
 };

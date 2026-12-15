@@ -1,9 +1,10 @@
 #include "pch.h"
 #include "Game/World/MineralField.h"
 #include <random>
+#include "Game/Domain/CoreCollection.h"
+#include "Game/Data/RarityTable.h"
 #include "Game/Data/DepthTable.h"
 #include "Game/Data/MineralTable.h"
-<<<<<<< Updated upstream
 #include "Game/Domain/Formulas.h"
 
 namespace
@@ -25,22 +26,15 @@ namespace
 		return static_cast<float>(NextRand(state) & 0x00FFFFFF) / static_cast<float>(0x01000000);
 	}
 }
-=======
-#include "Game/Data/RarityTable.h"
-#include <random>
->>>>>>> Stashed changes
 
-MineralField::MineralField(const IStatReader& stats, const ICamera& camera)
+MineralField::MineralField(const IStatReader& stats, const ICamera& camera, uint32_t collected)
 	: m_stats(stats)
 	, m_camera(camera)
 	, m_grid(40.f)
 {
-<<<<<<< Updated upstream
 	std::random_device rd;
 	m_runSeed = (static_cast<uint64_t>(rd()) << 32) ^ static_cast<uint64_t>(rd()) ^ 0x9E3779B97F4A7C15ULL;
 
-=======
->>>>>>> Stashed changes
 	for (size_t i = 0; i < ToIndex(MineralType::Count); ++i)
 	{
 		const auto& def = MINERAL_TABLE[i];
@@ -50,26 +44,12 @@ MineralField::MineralField(const IStatReader& stats, const ICamera& camera)
 	m_hpBgBrush = ::CreateSolidBrush(RGB(28, 30, 40));
 	m_hpFgBrush = ::CreateSolidBrush(RGB(245, 95, 90));
 	m_outlinePen = ::CreatePen(PS_SOLID, 1, RGB(22, 24, 34));
-<<<<<<< Updated upstream
 	m_coreRingPen = ::CreatePen(PS_SOLID, 2, RGB(255, 130, 80));
 	m_resonancePen = ::CreatePen(PS_SOLID, 1, RGB(255, 165, 255));
 
-	uint32_t rng = static_cast<uint32_t>(m_runSeed ^ (m_runSeed >> 32));
-	if (rng == 0) rng = 1337;
-	const float coreAngle = Rand01(rng) * 2.f * PI;
-	m_corePos = Vec2::FromAngle(coreAngle) * CORE_BURIAL_DISTANCE;
-	SpawnCoreCluster(m_corePos, CORE_BURIAL_HP);
+	SpawnCores(collected);
 
 	UpdateChunksAround(m_camera.GetPos());
-=======
-	m_flashBrush = ::CreateSolidBrush(RGB(255, 255, 255));
-
-	PlaceCore();
-	PlaceFragmentCores();
-	for (int32_t y = -kGenRadius; y <= kGenRadius; ++y)
-		for (int32_t x = -kGenRadius; x <= kGenRadius; ++x)
-			EnsureChunk(x, y);
->>>>>>> Stashed changes
 }
 
 MineralField::~MineralField()
@@ -82,23 +62,15 @@ MineralField::~MineralField()
 	if (m_hpBgBrush) ::DeleteObject(m_hpBgBrush);
 	if (m_hpFgBrush) ::DeleteObject(m_hpFgBrush);
 	if (m_outlinePen) ::DeleteObject(m_outlinePen);
-<<<<<<< Updated upstream
 	if (m_coreRingPen) ::DeleteObject(m_coreRingPen);
 	if (m_resonancePen) ::DeleteObject(m_resonancePen);
 }
 
 int64_t MineralField::PackChunk(int32_t cx, int32_t cy)
-=======
-	if (m_flashBrush) ::DeleteObject(m_flashBrush);
-}
-
-uint64_t MineralField::PackChunk(int32_t cx, int32_t cy)
->>>>>>> Stashed changes
 {
 	return (static_cast<int64_t>(cx) << 32) | static_cast<uint32_t>(cy);
 }
 
-<<<<<<< Updated upstream
 uint64_t MineralField::HashU64(uint64_t a, uint64_t b)
 {
 	uint64_t h = a ^ (b + 0x9E3779B97F4A7C15ULL + (a << 6) + (a >> 2));
@@ -110,111 +82,23 @@ uint64_t MineralField::HashU64(uint64_t a, uint64_t b)
 	return h;
 }
 
-void MineralField::SpawnCoreCluster(Vec2 corePos, float coreHp)
+void MineralField::SpawnCores(uint32_t collected)
 {
-	const uint64_t coreId = HashU64(m_runSeed, 0xC0DE0000ULL);
-	if (TryAddMineral(corePos, MineralType::Core, coreHp, INT64_MIN, coreId, true, nullptr))
+	constexpr float distances[] = { 540.f, 950.f, 1390.f, 1860.f, 2380.f, CORE_BURIAL_DISTANCE };
+	constexpr float hp[] = { 75.f, 180.f, 390.f, 780.f, 1550.f, CORE_BURIAL_HP };
+	static_assert(std::size(distances) == RARITY_COUNT && std::size(hp) == RARITY_COUNT);
+	for (size_t tier = 0; tier < RARITY_COUNT; ++tier)
 	{
-		// Find the newly allocated core handle
-		m_pool.ForEachAlive([this](MineralHandle h, const MineralEntity& e)
+		for (size_t family = 0; family < CoreCollection::Names.size(); ++family)
 		{
-			if (e.isPersistentCore)
-				m_coreHandle = h;
-		});
-=======
-void MineralField::PlaceCore()
-{
-	m_corePos = Vec2::FromAngle(DegToRad(-35.f)) * CORE_BURIAL_DISTANCE;
-	m_coreHandle = AddMineral(m_corePos, MineralType::Core);
-	m_coreAlive = m_coreHandle.IsValid();
-}
-
-MineralHandle MineralField::AddMineral(Vec2 pos, MineralType type)
-{
-	MineralEntity* e = nullptr;
-	const MineralHandle h = m_pool.Alloc(e);
-	if (!h.IsValid())
-		return {};
-
-	const MineralDef& def = GetMineralDef(type);
-	const float dist = pos.Length();
-	const float sizeScale = (def.isCore || def.isSpecialCore)
-		? 1.f
-		: GetDistanceSizeScale(dist);
-	e->pos = pos;
-	e->radius = def.radius * sizeScale;
-	e->maxHp = def.isCore
-		? CORE_BURIAL_HP
-		: 15.f * def.hpMultiplier * GetDepthHpMultiplier(dist) * (0.85f + 0.15f * sizeScale);
-	e->hp = e->maxHp;
-	e->type = type;
-	m_grid.Insert(h, pos);
-
-	if (m_onMineralSeen)
-		m_onMineralSeen(type, e->radius);
-	return h;
-}
-
-void MineralField::PlaceFragmentCores()
-{
-	const Vec2 spots[] = {
-		Vec2::FromAngle(DegToRad(15.f)) * 400.f,
-		Vec2::FromAngle(DegToRad(40.f)) * 640.f,
-		Vec2::FromAngle(DegToRad(160.f)) * 980.f,
-		Vec2::FromAngle(DegToRad(-110.f)) * 1240.f,
-	};
-	for (const Vec2& pos : spots)
-		AddMineral(pos, MineralType::FragmentCore);
-}
-
-void MineralField::EnsureChunk(int32_t cx, int32_t cy)
-{
-	const uint64_t key = PackChunk(cx, cy);
-	if (!m_generatedChunks.insert(key).second)
-		return;
-	if (m_pool.AliveCount() + 8 >= MineralPool::CAPACITY)
-		return;
-
-	std::mt19937 rng{ std::random_device{}() };
-	std::uniform_real_distribution<float> u01(0.f, 1.f);
-	std::uniform_real_distribution<float> uOff(0.12f, 0.88f);
-	const int count = 2 + static_cast<int>(rng() % 3);
-
-	for (int i = 0; i < count; ++i)
-	{
-		bool placed = false;
-		for (int attempt = 0; attempt < 8 && !placed; ++attempt)
-		{
-			const Vec2 pos{
-				(static_cast<float>(cx) + uOff(rng)) * kChunkSize,
-				(static_cast<float>(cy) + uOff(rng)) * kChunkSize,
-			};
-			if (pos.LengthSquared() < 70.f * 70.f)
-				continue;
-			if ((pos - m_corePos).LengthSquared() < 90.f * 90.f)
-				continue;
-
-			const MineralType type = RollMineralAtDistance(pos.Length(), u01(rng));
-			const float radius = GetMineralDef(type).radius;
-			if (OverlapsExisting(pos, radius))
-				continue;
-
-			AddMineral(pos, type);
-			placed = true;
+			const auto bit = CoreCollection::Bit(tier, family);
+			if (collected & bit) continue;
+			const float angle = PI * (0.25f + 0.5f * family + 0.07f * tier);
+			const Vec2 pos = Vec2::FromAngle(angle) * distances[tier];
+			const auto id = HashU64(m_runSeed, 0xC0DE0000ULL + bit);
+			if (TryAddMineral(pos, MineralType::Core, hp[tier], INT64_MIN, id, true, &m_coreHandles))
+				m_pool.Get(m_coreHandles.back())->coreBit = bit;
 		}
->>>>>>> Stashed changes
-	}
-
-	// Protective crust shell ring around the Core (feels like cracking open a planetary core)
-	constexpr int SHELL_COUNT = 12;
-	for (int i = 0; i < SHELL_COUNT; ++i)
-	{
-		const float angle = (2.f * PI * static_cast<float>(i)) / static_cast<float>(SHELL_COUNT);
-		const Vec2 p = corePos + Vec2::FromAngle(angle) * 46.f;
-		const MineralType shellType = (i % 3 == 0) ? MineralType::Resonance
-			: ((i % 2 == 0) ? MineralType::Crystal : MineralType::Iron);
-		const uint64_t pid = HashU64(m_runSeed, 0xC0DE0100ULL + static_cast<uint64_t>(i));
-		TryAddMineral(p, shellType, 0.f, INT64_MIN, pid, false, nullptr);
 	}
 }
 
@@ -400,26 +284,6 @@ void MineralField::Update()
 	});
 }
 
-void MineralField::StreamChunksAround(Vec2 worldPos)
-{
-	const int32_t cx = static_cast<int32_t>(std::floor(worldPos.x / kChunkSize));
-	const int32_t cy = static_cast<int32_t>(std::floor(worldPos.y / kChunkSize));
-	for (int32_t y = cy - kStreamRadius; y <= cy + kStreamRadius; ++y)
-		for (int32_t x = cx - kStreamRadius; x <= cx + kStreamRadius; ++x)
-			EnsureChunk(x, y);
-}
-
-void MineralField::Update()
-{
-	StreamChunksAround(m_camera.GetPos());
-
-	m_pool.ForEachAlive([&](MineralHandle, MineralEntity& e)
-	{
-		if (e.flashTimer > 0.f)
-			e.flashTimer = std::max(0.f, e.flashTimer - fDT);
-	});
-}
-
 void MineralField::Render(HDC hdc)
 {
 	HPEN oldPen = (HPEN)::SelectObject(hdc, m_outlinePen);
@@ -433,7 +297,6 @@ void MineralField::Render(HDC hdc)
 			return;
 
 		const Vec2 sc = m_camera.WorldToScreen(e.pos);
-<<<<<<< Updated upstream
 
 		if (e.type == MineralType::Core)
 		{
@@ -462,6 +325,16 @@ void MineralField::Render(HDC hdc)
 		const int t = static_cast<int>(sc.y - e.radius);
 		const int r = static_cast<int>(sc.x + e.radius);
 		const int b = static_cast<int>(sc.y + e.radius);
+		if (e.coreBit)
+		{
+			const size_t index = std::countr_zero(e.coreBit);
+			const auto& grade = RARITY_TABLE[index / CoreCollection::Names.size()];
+			const auto color = RGB(grade.r, grade.g, grade.b);
+			::SetDCBrushColor(hdc, e.flashTimer > 0.f ? RGB(255,255,255) : color);
+			::SelectObject(hdc, ::GetStockObject(DC_BRUSH));
+			Utils::DrawTextColorBox(hdc, { sc.x, sc.y - 43.f }, { 174.f, 18.f },
+				std::format(L"{} {}", grade.name, CoreCollection::Names[index % CoreCollection::Names.size()]), color);
+		}
 		::Ellipse(hdc, l, t, r, b);
 
 		if (e.hp < e.maxHp || e.type == MineralType::Core)
@@ -477,36 +350,6 @@ void MineralField::Render(HDC hdc)
 			RECT fg{ bx, by, bx + static_cast<int>(barW * ratio), by + static_cast<int>(barH) };
 			::FillRect(hdc, &fg, m_hpFgBrush);
 		}
-=======
-		const Rarity rarity = GetMineralDef(e.type).rarity;
-		const int penW = 1 + static_cast<int>(ToIndex(rarity) / 2);
-		HPEN rarityPen = ::CreatePen(PS_SOLID, penW, RGB(
-			GetRarityDef(rarity).r, GetRarityDef(rarity).g, GetRarityDef(rarity).b));
-		::SelectObject(hdc, rarityPen);
-		::SelectObject(hdc, e.flashTimer > 0.f ? m_flashBrush : m_brushes[ToIndex(e.type)]);
-
-		const float punch = e.flashTimer > 0.f ? 1.12f : 1.f;
-		const float drawR = e.radius * punch;
-		Utils::DrawEllipse(hdc, sc, { drawR * 2.f, drawR * 2.f });
-
-		// 간단한 HP 균열: 70%↓ 대각 1줄, 35%↓ 십자 2줄
-		const float hpRatio = e.hp / std::max(1.f, e.maxHp);
-		if (hpRatio < 0.70f)
-		{
-			const bool isCore = GetMineralDef(e.type).isCore;
-			HPEN crackPen = ::CreatePen(PS_SOLID, isCore ? 2 : 1, RGB(55, 30, 30));
-			HPEN prev = (HPEN)::SelectObject(hdc, crackPen);
-			const float r = drawR * 0.72f;
-			Utils::DrawLine(hdc, sc + Vec2{ -r, -r * 0.35f }, sc + Vec2{ r, r * 0.35f });
-			if (hpRatio < 0.35f)
-				Utils::DrawLine(hdc, sc + Vec2{ -r * 0.2f, r }, sc + Vec2{ r * 0.2f, -r });
-			::SelectObject(hdc, prev);
-			::DeleteObject(crackPen);
-		}
-
-		::SelectObject(hdc, oldPen);
-		::DeleteObject(rarityPen);
->>>>>>> Stashed changes
 	});
 
 	::SelectObject(hdc, oldBrush);
@@ -648,9 +491,20 @@ PushOutResult MineralField::ResolveBodyContact(Vec2 pos, float bodyRadius) const
 
 std::optional<Vec2> MineralField::GetCoreWorldPos() const
 {
-	if (!HasAliveCore())
-		return std::nullopt;
-	return m_corePos;
+	std::optional<Vec2> closest;
+	float best = FLT_MAX;
+	for (auto handle : m_coreHandles)
+	{
+		const auto* core = m_pool.Get(handle);
+		if (!core) continue;
+		const float distance = (core->pos - m_camera.GetPos()).LengthSquared();
+		if (distance < best)
+		{
+			best = distance;
+			closest = core->pos;
+		}
+	}
+	return closest;
 }
 
 HitResult MineralField::ApplyHit(const HitRequest& request)
@@ -698,23 +552,14 @@ HitResult MineralField::ApplyHit(const HitRequest& request)
 		ev.source = request.source;
 		ev.depth = request.depth;
 		ev.isCore = def.isCore;
+		ev.coreBit = entity->coreBit;
 
 		const Vec2 removedPos = entity->pos;
 		m_brokenIds.insert(entity->persistentId);
 		m_grid.Remove(target, removedPos);
 		m_pool.Free(target);
-		if (target == m_coreHandle)
-			m_coreHandle = MineralHandle{};
 
 		result.kill = ev;
 	}
 	return result;
-}
-
-float MineralField::GetCoreHpRemaining() const
-{
-	if (!m_coreHandle.IsValid())
-		return 0.f;
-	const MineralEntity* core = m_pool.Get(m_coreHandle);
-	return core ? std::max(0.f, core->hp) : 0.f;
 }

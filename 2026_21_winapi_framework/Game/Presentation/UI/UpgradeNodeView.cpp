@@ -5,10 +5,7 @@
 
 namespace
 {
-<<<<<<< Updated upstream
 	// fraction 0 draws nothing, 1 draws a full circle. Partial fill starts at 12 o'clock and runs clockwise.
-=======
->>>>>>> Stashed changes
 	void DrawLevelRing(HDC hdc, Vec2 center, float radius, float fraction, int width, COLORREF color)
 	{
 		if (radius <= 0.5f || width <= 0 || fraction <= 0.f)
@@ -17,14 +14,10 @@ namespace
 		LOGBRUSH brush{ BS_SOLID, color, 0 };
 		HPEN pen = ::ExtCreatePen(
 			PS_GEOMETRIC | PS_SOLID | PS_ENDCAP_FLAT | PS_JOIN_ROUND,
-<<<<<<< Updated upstream
 			static_cast<DWORD>(width),
 			&brush,
 			0,
 			nullptr);
-=======
-			static_cast<DWORD>(width), &brush, 0, nullptr);
->>>>>>> Stashed changes
 		HPEN oldPen = (HPEN)::SelectObject(hdc, pen);
 		HBRUSH oldBrush = (HBRUSH)::SelectObject(hdc, ::GetStockObject(HOLLOW_BRUSH));
 
@@ -60,28 +53,21 @@ UpgradeNodeView::UpgradeNodeView(
 	UpgradeId id,
 	const UpgradeTree& tree,
 	const IWallet& wallet,
-	std::function<bool(UpgradeId)> onBuy)
+	std::function<void(UpgradeId)> onBuy)
 	: m_id(id)
 	, m_tree(tree)
 	, m_wallet(wallet)
 	, m_onBuy(std::move(onBuy))
 {
-<<<<<<< Updated upstream
 	const UpgradeDef& def = GetUpgradeDef(id);
 	m_radius = def.nodeRadius;
 	SetPos(SkillTreeLayout::NodePos(def));
 	SetSize({ m_radius * 2.f, m_radius * 2.f });
-=======
-	SetPos(SkillTreeLayout::NodePos(GetUpgradeDef(id)));
-	m_baseSize = { SKILL_NODE_RADIUS * 2.f, SKILL_NODE_RADIUS * 2.f };
-	SetSize(m_baseSize);
->>>>>>> Stashed changes
 	SetZOrder(2);
 }
 
 bool UpgradeNodeView::HitTest(Vec2 point) const
 {
-<<<<<<< Updated upstream
 	const float hitR = m_radius + 6.f;
 	return (point - GetPos()).LengthSquared() <= hitR * hitR;
 }
@@ -90,38 +76,12 @@ void UpgradeNodeView::Update()
 {
 	m_animTime += fDT;
 	UIElement::Update();
-=======
-	if (m_buyFlash > 0.f)
-		return RGB(255, 230, 120);
-	if (m_tree.CanBuy(m_id, m_wallet))
-		return RGB(42, 118, 86);
-	if (m_tree.IsUnlocked(m_id))
-		return RGB(55, 91, 130);
-	return RGB(40, 46, 58);
->>>>>>> Stashed changes
 }
 
 void UpgradeNodeView::OnClick()
 {
-<<<<<<< Updated upstream
 	if (m_onBuy)
 		m_onBuy(m_id);
-=======
-	if (m_onBuy && m_onBuy(m_id))
-		m_buyFlash = 0.28f;
-}
-
-void UpgradeNodeView::Update()
-{
-	UIElement::Update();
-	if (m_buyFlash > 0.f)
-		m_buyFlash = std::max(0.f, m_buyFlash - fDT);
-
-	const float hoverScale = IsHovered() ? 1.16f : 1.f;
-	const float flashScale = m_buyFlash > 0.f ? 1.22f : 1.f;
-	SetSize({ m_baseSize.x * std::max(hoverScale, flashScale),
-		m_baseSize.y * std::max(hoverScale, flashScale) });
->>>>>>> Stashed changes
 }
 
 void UpgradeNodeView::Render(HDC hdc)
@@ -129,7 +89,6 @@ void UpgradeNodeView::Render(HDC hdc)
 	const UpgradeDef& def = GetUpgradeDef(m_id);
 	const int lv = m_tree.GetLevel(m_id);
 	const bool unlocked = m_tree.IsUnlocked(m_id);
-<<<<<<< Updated upstream
 	const bool canBuy = m_tree.CanBuy(m_id, m_wallet);
 	const bool invested = (lv > 0);
 	const bool hub = def.hub;
@@ -213,31 +172,4 @@ void UpgradeNodeView::Render(HDC hdc)
 
 	const float iconScale = hub ? 1.15f : (def.nodeRadius / 14.f);
 	SkillIconDrawer::Draw(hdc, def.icon, p, iconScale, iconColor);
-=======
-	const Vec2 pos = GetPos();
-	const float radius = GetSize().x * 0.5f;
-
-	const COLORREF border = IsHovered() || m_buyFlash > 0.f
-		? RGB(255, 222, 95)
-		: (unlocked ? RGB(155, 169, 190) : RGB(80, 90, 105));
-
-	HBRUSH brush = ::CreateSolidBrush(GetFillColor());
-	HPEN pen = ::CreatePen(PS_SOLID, IsHovered() ? 2 : 1, border);
-	HBRUSH oldBrush = (HBRUSH)::SelectObject(hdc, brush);
-	HPEN oldPen = (HPEN)::SelectObject(hdc, pen);
-	Utils::DrawEllipse(hdc, pos, GetSize());
-	::SelectObject(hdc, oldPen);
-	::SelectObject(hdc, oldBrush);
-	::DeleteObject(pen);
-	::DeleteObject(brush);
-
-	const COLORREF iconColor = unlocked ? RGB(235, 240, 250) : RGB(120, 128, 140);
-	SkillIconDrawer::Draw(hdc, def.icon, pos, radius / 7.f, iconColor);
-
-	const float frac = def.maxLevel > 0
-		? static_cast<float>(lv) / static_cast<float>(def.maxLevel)
-		: 0.f;
-	if (frac > 0.f)
-		DrawLevelRing(hdc, pos, radius + 3.f, frac, 2, RGB(255, 210, 90));
->>>>>>> Stashed changes
 }

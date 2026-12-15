@@ -12,12 +12,9 @@ public:
 		UpgradeId id,
 		const UpgradeTree& tree,
 		const IWallet& wallet,
-		std::function<bool(UpgradeId)> onBuy);
+		std::function<void(UpgradeId)> onBuy);
 
-<<<<<<< Updated upstream
 	bool HitTest(Vec2 point) const override;
-=======
->>>>>>> Stashed changes
 	void Update() override;
 	void Render(HDC hdc) override;
 	UpgradeId GetUpgradeId() const { return m_id; }
@@ -30,13 +27,7 @@ private:
 	UpgradeId m_id;
 	const UpgradeTree& m_tree;
 	const IWallet& m_wallet;
-<<<<<<< Updated upstream
 	std::function<void(UpgradeId)> m_onBuy;
 	float m_radius = 14.f;
 	float m_animTime = 0.f;
-=======
-	std::function<bool(UpgradeId)> m_onBuy;
-	float m_buyFlash = 0.f;
-	Vec2 m_baseSize{};
->>>>>>> Stashed changes
 };

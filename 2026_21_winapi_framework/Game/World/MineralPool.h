@@ -18,6 +18,7 @@ struct MineralEntity
 	MineralType type = MineralType::Stone;
 	bool alive = false;
 	bool isPersistentCore = false;
+	uint32_t coreBit = 0;
 };
 
 class MineralPool

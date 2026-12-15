@@ -10,7 +10,6 @@ class DamageTextSystem final : public Object
 {
 public:
 	static constexpr size_t POOL_SIZE = 192;
-	static constexpr float BIG_DAMAGE_THRESHOLD = 25.f;
 
 	DamageTextSystem(Signal<const DamageEvent&>& onDamage, const ICamera& camera);
 
@@ -22,15 +21,14 @@ private:
 	{
 		Vec2 pos{};
 		float life = 0.f;
-		float scale = 1.f;
 		std::wstring text;
 		COLORREF color = RGB(255, 255, 255);
-		bool big = false;
 		bool alive = false;
 	};
 
 	void Spawn(const DamageEvent& ev);
 
+private:
 	const ICamera& m_camera;
 	std::array<Entry, POOL_SIZE> m_pool{};
 	size_t m_cursor = 0;

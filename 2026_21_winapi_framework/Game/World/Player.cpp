@@ -59,36 +59,11 @@ Player::~Player()
 	if (m_drillPen) ::DeleteObject(m_drillPen);
 }
 
-<<<<<<< Updated upstream
 float Player::GetDashReadyRatio() const
 {
 	if (m_dashCooldown <= 0.f)
 		return 1.f;
 	return std::clamp(1.f - (m_dashCooldown / DASH_COOLDOWN), 0.f, 1.f);
-=======
-void Player::SetDepthGate(float maxDistance, const wchar_t* unlockHint)
-{
-	m_maxDepth = std::max(40.f, maxDistance);
-	m_gateHint = unlockHint ? unlockHint : L"";
-}
-
-const wchar_t* Player::GetGateMessage() const
-{
-	if (m_gateFlash <= 0.f || m_gateHint.empty())
-		return L"";
-	return m_gateHint.c_str();
-}
-
-void Player::ClampToDepthGate()
-{
-	const float len = GetPos().Length();
-	if (len <= m_maxDepth || len < 0.001f)
-		return;
-	SetPos(GetPos() * (m_maxDepth / len));
-	if (m_rb)
-		m_rb->SetVelocity(m_rb->GetVelocity() * 0.2f);
-	m_gateFlash = 1.2f;
->>>>>>> Stashed changes
 }
 
 void Player::Update()
@@ -106,7 +81,6 @@ void Player::Update()
 
 	if (m_beamFlashTimer > 0.f)
 		m_beamFlashTimer = std::max(0.f, m_beamFlashTimer - dt);
-<<<<<<< Updated upstream
 
 	for (auto& a : m_afterimages)
 	{
@@ -173,12 +147,6 @@ void Player::TickDash(float dt)
 			m_hitQueue.Push(req);
 		}
 	}
-=======
-	if (m_gateFlash > 0.f)
-		m_gateFlash = std::max(0.f, m_gateFlash - dt);
-
-	ClampToDepthGate();
->>>>>>> Stashed changes
 }
 
 void Player::TickContactDrill(float dt)
@@ -239,13 +207,10 @@ void Player::FixedUpdate(float dt)
 	if (m_fireCooldown > 0.f)
 		m_fireCooldown -= dt;
 
-	const bool wantFire = GET_KEY(Key::LBUTTON) || GET_KEY(Key::SPACE);
-	if (wantFire && m_fireCooldown <= 0.f)
+	if (m_fireCooldown <= 0.f)
 	{
 		TryFire();
 	}
-
-	ClampToDepthGate();
 }
 
 void Player::TryFire()
@@ -262,10 +227,17 @@ void Player::TryFire()
 	const Vec2 origin = GetPos();
 	if (m_features.Has(FeatureId::LaserBeam))
 	{
-		const int hits = m_laser.Fire(origin, m_aimDir, range * 1.45f, 8.f, damage * 0.85f, isCrit, m_hitQueue, m_query);
+		Vec2 direction = m_aimDir;
+		if (!GET_KEY(Key::LBUTTON) && !GET_KEY(Key::SPACE))
+		{
+			const auto target = m_query.Nearest(origin, range * 1.45f);
+			if (!target) return;
+			direction = (target->pos - origin).Normalized();
+		}
+		const int hits = m_laser.Fire(origin, direction, range * 1.45f, 8.f, damage * 0.85f, isCrit, m_hitQueue, m_query);
 		if (hits > 0 || GET_KEY(Key::LBUTTON))
 		{
-			m_beamEnd = origin + m_aimDir * (range * 1.45f);
+			m_beamEnd = origin + direction * (range * 1.45f);
 			m_beamFlashTimer = 0.08f;
 			m_beamIsLaser = true;
 			m_fireCooldown = 1.f / fireRate;
@@ -275,7 +247,7 @@ void Player::TryFire()
 
 	const Vec2 mouseWorld = m_camera.ScreenToWorld(Input::GetMousePos());
 	std::optional<MineralSample> target;
-	auto nearMouse = m_query.Nearest(mouseWorld, 36.f);
+	auto nearMouse = GET_KEY(Key::LBUTTON) || GET_KEY(Key::SPACE) ? m_query.Nearest(mouseWorld, 36.f) : std::nullopt;
 	if (nearMouse.has_value() && (nearMouse->pos - origin).Length() <= range + nearMouse->radius)
 	{
 		target = nearMouse;
@@ -285,7 +257,6 @@ void Player::TryFire()
 		target = m_query.Nearest(origin, range);
 	}
 
-<<<<<<< Updated upstream
 	if (!target.has_value())
 		return;
 
@@ -301,11 +272,6 @@ void Player::TryFire()
 	m_beamEnd = target->pos;
 	m_beamFlashTimer = 0.06f;
 	m_beamIsLaser = false;
-=======
-	m_beamEnd = origin + direction * shotRange;
-	m_beamFlashTimer = laser ? 0.14f : 0.11f; // 타격 피드백이 보이게 조금 길게
-	m_beamIsLaser = laser;
->>>>>>> Stashed changes
 	m_fireCooldown = 1.f / fireRate;
 }
 

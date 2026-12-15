@@ -34,9 +34,9 @@ void OrbitBlades::FixedUpdate(float dt)
 	const Vec2 anchor = m_getAnchorPos();
 	SetPos(anchor);
 
-	const int blades = std::max(1, static_cast<int>(m_stats.Get(StatId::OrbitBladeCount)));
-	const float radius = std::max(24.f, m_stats.Get(StatId::OrbitRadius));
-	m_angle += DegToRad(240.f) * dt;
+	const int blades = static_cast<int>(m_stats.Get(StatId::OrbitBladeCount));
+	const float radius = 54.f;
+	m_angle += DegToRad(300.f + 18.f * blades) * dt;
 	if (m_angle > 6.2831853f)
 		m_angle -= 6.2831853f;
 
@@ -74,8 +74,8 @@ void OrbitBlades::Render(HDC hdc)
 		return;
 
 	const Vec2 anchor = m_getAnchorPos();
-	const int blades = std::max(1, static_cast<int>(m_stats.Get(StatId::OrbitBladeCount)));
-	const float radius = std::max(24.f, m_stats.Get(StatId::OrbitRadius));
+	const int blades = static_cast<int>(m_stats.Get(StatId::OrbitBladeCount));
+	const float radius = 54.f;
 	const Vec2 scAnchor = m_camera.WorldToScreen(anchor);
 
 	HPEN oldPen = (HPEN)::SelectObject(hdc, m_orbitPen);
@@ -91,11 +91,21 @@ void OrbitBlades::Render(HDC hdc)
 		if (!m_camera.IsVisible(world, 20.f))
 			continue;
 		const Vec2 sc = m_camera.WorldToScreen(world);
-		const Vec2 tip = sc + Vec2::FromAngle(a) * 10.f;
-		const Vec2 perp{ -std::sin(a), std::cos(a) };
-		Utils::DrawLine(hdc, tip, sc + perp * 5.f);
-		Utils::DrawLine(hdc, tip, sc - perp * 5.f);
-		Utils::DrawEllipse(hdc, sc, { 9.f, 9.f });
+		for (int j = 1; j <= 5; ++j)
+		{
+			const Vec2 trail = scAnchor + Vec2::FromAngle(a - j * 0.095f) * radius;
+			const float size = 7.f - j;
+			Utils::DrawEllipse(hdc, trail, { size, size });
+		}
+		for (int j = 0; j < 3; ++j)
+		{
+			const float spin = 5.f * m_angle + j * 2.f * PI / 3.f;
+			const Vec2 tip = sc + Vec2::FromAngle(spin) * 12.f;
+			const Vec2 edge = sc + Vec2::FromAngle(spin + 0.85f) * 6.f;
+			POINT points[] = { { LONG(sc.x), LONG(sc.y) }, { LONG(tip.x), LONG(tip.y) }, { LONG(edge.x), LONG(edge.y) } };
+			::Polygon(hdc, points, 3);
+		}
+		Utils::DrawEllipse(hdc, sc, { 6.f, 6.f });
 	}
 	::SelectObject(hdc, oldBrush);
 	::SelectObject(hdc, oldPen);

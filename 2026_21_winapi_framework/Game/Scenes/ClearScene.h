@@ -5,7 +5,7 @@
 class ClearScene final : public Scene
 {
 public:
-	explicit ClearScene(GameSession& session);
+	explicit ClearScene(GameSession& session, bool codex = false);
 	void Init() override;
 
 protected:
@@ -14,4 +14,5 @@ protected:
 
 private:
 	GameSession& m_session;
+	bool m_codex;
 };
