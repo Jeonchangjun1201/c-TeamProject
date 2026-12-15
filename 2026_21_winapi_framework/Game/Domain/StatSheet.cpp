@@ -28,6 +28,10 @@ StatSheet::StatSheet()
 	SetBase(StatId::ComboWindow, 0.f);
 	SetBase(StatId::CrystalYield, 0.f);
 	SetBase(StatId::ShardYield, 0.f);
+	SetBase(StatId::OrbitCount, 0.f);
+	SetBase(StatId::OrbitRadius, 36.f);
+	SetBase(StatId::FieldRadius, 48.f);
+	SetBase(StatId::ProjectileCount, 0.f);
 	Bake();
 }
 

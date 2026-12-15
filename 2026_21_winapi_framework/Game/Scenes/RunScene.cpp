@@ -12,9 +12,14 @@
 #include "Game/Presentation/Hud.h"
 #include "Game/Presentation/LootOrbSystem.h"
 #include "Game/Presentation/ParticleSystem.h"
+#include "Game/World/BoomerangWeapon.h"
 #include "Game/World/Drone.h"
 #include "Game/World/DroneSwarm.h"
+#include "Game/World/FlameField.h"
+#include "Game/World/MineLayer.h"
 #include "Game/World/MineralField.h"
+#include "Game/World/OrbitGuardian.h"
+#include "Game/World/OreRocket.h"
 #include "Game/World/Player.h"
 #include "Game/World/RunDriver.h"
 
@@ -77,6 +82,58 @@ void RunScene::Init()
 			return drone;
 		});
 
+	if (m_ctx->built.features.Has(FeatureId::OrbitGuardian))
+	{
+		AddObject<OrbitGuardian>(
+			Layer::Drone,
+			m_ctx->built.stats,
+			m_ctx->hitQueue,
+			*m_field,
+			m_ctx->camera,
+			getPlayerPos);
+	}
+	if (m_ctx->built.features.Has(FeatureId::FlameField))
+	{
+		AddObject<FlameField>(
+			Layer::Effect,
+			m_ctx->built.stats,
+			m_ctx->hitQueue,
+			*m_field,
+			m_ctx->camera,
+			getPlayerPos);
+	}
+	if (m_ctx->built.features.Has(FeatureId::Boomerang))
+	{
+		AddObject<BoomerangWeapon>(
+			Layer::Drone,
+			m_ctx->built.stats,
+			m_ctx->hitQueue,
+			*m_field,
+			m_ctx->camera,
+			getPlayerPos,
+			getPlayerAim);
+	}
+	if (m_ctx->built.features.Has(FeatureId::OreRocket))
+	{
+		AddObject<OreRocket>(
+			Layer::Drone,
+			m_ctx->built.stats,
+			m_ctx->hitQueue,
+			*m_field,
+			m_ctx->camera,
+			getPlayerPos);
+	}
+	if (m_ctx->built.features.Has(FeatureId::MineField))
+	{
+		AddObject<MineLayer>(
+			Layer::Effect,
+			m_ctx->built.stats,
+			m_ctx->hitQueue,
+			*m_field,
+			m_ctx->camera,
+			getPlayerPos);
+	}
+
 	// RunDriver on Effect layer processes hits, overdrive, fuel, and follow camera each FixedUpdate
 	AddObject<RunDriver>(
 		Layer::Effect,
@@ -102,6 +159,7 @@ void RunScene::Init()
 		m_ctx->overdrive,
 		m_ctx->camera,
 		*m_field,
+		m_ctx->built.features,
 		getPlayerPos,
 		getDashRatio);
 

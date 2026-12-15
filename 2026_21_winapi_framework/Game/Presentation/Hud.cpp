@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "Game/Presentation/Hud.h"
 #include "Game/Data/DepthTable.h"
 
@@ -8,6 +8,7 @@ Hud::Hud(
 	const ComboOverdrive& overdrive,
 	const ICamera& camera,
 	const IMineralQuery& query,
+	const IFeatureFlags& features,
 	std::function<Vec2()> getPlayerPos,
 	std::function<float()> getDashRatio)
 	: m_fuel(fuel)
@@ -15,6 +16,7 @@ Hud::Hud(
 	, m_overdrive(overdrive)
 	, m_camera(camera)
 	, m_query(query)
+	, m_features(features)
 	, m_getPlayerPos(std::move(getPlayerPos))
 	, m_getDashRatio(std::move(getDashRatio))
 {
@@ -80,6 +82,22 @@ void Hud::RenderCoreCompass(HDC hdc, Vec2 playerPos) const
 	Utils::DrawTextColorBox(hdc, anchor + dir * 20.f, { 84.f, 14.f }, distTxt, RGB(255, 140, 100));
 }
 
+void Hud::RenderBuildSummary(HDC hdc) const
+{
+	std::wstring tags;
+	if (m_features.Has(FeatureId::AreaBlast)) tags += L"[충격파] ";
+	if (m_features.Has(FeatureId::ChainLightning)) tags += L"[체인] ";
+	if (m_features.Has(FeatureId::LaserBeam)) tags += L"[레이저] ";
+	if (m_features.Has(FeatureId::OrbitGuardian)) tags += L"[궤도] ";
+	if (m_features.Has(FeatureId::FlameField)) tags += L"[화염] ";
+	if (m_features.Has(FeatureId::Boomerang)) tags += L"[부메랑] ";
+	if (m_features.Has(FeatureId::OreRocket)) tags += L"[로켓] ";
+	if (m_features.Has(FeatureId::MineField)) tags += L"[지뢰] ";
+	if (tags.empty())
+		return;
+	Utils::DrawTextColor(hdc, { 8.f, 36.f }, tags, RGB(170, 200, 230));
+}
+
 void Hud::Render(HDC hdc)
 {
 	const Vec2 playerPos = m_getPlayerPos ? m_getPlayerPos() : Vec2{};
@@ -119,6 +137,8 @@ void Hud::Render(HDC hdc)
 		m_ledger.GetEarned(Currency::CoreShard));
 	Utils::DrawTextColorBox(hdc, { 514.f, 17.f }, { 244.f, 20.f }, statTxt, RGB(180, 232, 255),
 		DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
+
+	RenderBuildSummary(hdc);
 
 	// Bottom tactical strip (Dash + Combo/Heat + Controls)
 	RECT botBar{ 0, WINDOW_HEIGHT - 26, WINDOW_WIDTH, WINDOW_HEIGHT };

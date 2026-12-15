@@ -29,6 +29,10 @@ enum class StatId : uint8_t
 	ComboWindow,
 	CrystalYield,
 	ShardYield,
+	OrbitCount,
+	OrbitRadius,
+	FieldRadius,
+	ProjectileCount,
 	Count
 };
 
@@ -41,6 +45,11 @@ enum class FeatureId : uint8_t
 	Syn_ChainDrone,
 	Syn_AreaChain,
 	RareScanner,
+	OrbitGuardian,
+	FlameField,
+	Boomerang,
+	OreRocket,
+	MineField,
 	Count
 };
 
@@ -90,7 +99,12 @@ enum class HitSource : uint8_t
 	Area,
 	Chain,
 	Resonance,
-	Laser
+	Laser,
+	Orbit,
+	Flame,
+	Boomerang,
+	Rocket,
+	Mine
 };
 
 struct MineralHandle

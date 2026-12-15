@@ -26,6 +26,22 @@ void DamageTextSystem::Spawn(const DamageEvent& ev)
 		e.color = RGB(120, 230, 255);
 	else if (ev.source == HitSource::Resonance)
 		e.color = RGB(245, 130, 255);
+	else if (ev.source == HitSource::Orbit)
+		e.color = RGB(140, 210, 255);
+	else if (ev.source == HitSource::Flame)
+		e.color = RGB(255, 150, 70);
+	else if (ev.source == HitSource::Boomerang)
+		e.color = RGB(255, 210, 90);
+	else if (ev.source == HitSource::Rocket)
+		e.color = RGB(255, 110, 90);
+	else if (ev.source == HitSource::Mine)
+		e.color = RGB(120, 255, 150);
+	else if (ev.source == HitSource::Laser)
+		e.color = RGB(180, 255, 220);
+	else if (ev.source == HitSource::Drone)
+		e.color = RGB(255, 195, 90);
+	else if (ev.source == HitSource::Area)
+		e.color = RGB(255, 170, 120);
 	else
 		e.color = RGB(235, 240, 248);
 	e.alive = true;

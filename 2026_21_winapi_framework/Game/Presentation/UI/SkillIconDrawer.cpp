@@ -128,6 +128,43 @@ namespace SkillIconDrawer
 			Utils::DrawEllipse(hdc, c, { 5.f * s, 5.f * s });
 			break;
 		}
+		case SkillIcon::Guardian:
+		{
+			Utils::DrawEllipse(hdc, c, { 10.f * s, 10.f * s });
+			Utils::DrawEllipse(hdc, { c.x + 7.f * s, c.y }, { 3.f * s, 3.f * s });
+			Utils::DrawEllipse(hdc, { c.x - 5.f * s, c.y - 5.f * s }, { 3.f * s, 3.f * s });
+			Utils::DrawEllipse(hdc, { c.x - 5.f * s, c.y + 5.f * s }, { 3.f * s, 3.f * s });
+			break;
+		}
+		case SkillIcon::Flame:
+		{
+			POINT flame[4] = { pt(0.f, -7.f), pt(4.5f, 1.f), pt(0.f, 6.f), pt(-4.5f, 1.f) };
+			::Polygon(hdc, flame, 4);
+			break;
+		}
+		case SkillIcon::Boomerang:
+		{
+			POINT boom[4] = { pt(-6.f, -4.f), pt(6.f, -2.f), pt(5.f, 3.f), pt(-5.f, 1.f) };
+			::Polyline(hdc, boom, 4);
+			Utils::DrawLine(hdc, { c.x - 6.f * s, c.y - 4.f * s }, { c.x - 5.f * s, c.y + 1.f * s });
+			break;
+		}
+		case SkillIcon::Rocket:
+		{
+			POINT nose[3] = { pt(6.f, 0.f), pt(-2.f, -4.f), pt(-2.f, 4.f) };
+			::Polygon(hdc, nose, 3);
+			Utils::DrawLine(hdc, { c.x - 6.f * s, c.y - 3.f * s }, { c.x - 2.f * s, c.y });
+			Utils::DrawLine(hdc, { c.x - 6.f * s, c.y + 3.f * s }, { c.x - 2.f * s, c.y });
+			break;
+		}
+		case SkillIcon::Mine:
+		{
+			Utils::DrawEllipse(hdc, c, { 7.f * s, 7.f * s });
+			Utils::DrawLine(hdc, { c.x - 5.f * s, c.y }, { c.x + 5.f * s, c.y });
+			Utils::DrawLine(hdc, { c.x, c.y - 5.f * s }, { c.x, c.y + 5.f * s });
+			Utils::DrawLine(hdc, { c.x - 3.5f * s, c.y - 3.5f * s }, { c.x + 3.5f * s, c.y + 3.5f * s });
+			break;
+		}
 		default:
 			Utils::DrawEllipse(hdc, c, { 8.f * s, 8.f * s });
 			break;

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -46,6 +46,16 @@ enum class UpgradeId : uint8_t
 	Overload,
 	IonLens,
 	NovaWell,
+	OrbitGuardian,
+	OrbitWiden,
+	FlameVial,
+	FlameWiden,
+	BoomerangSkill,
+	BoomerangWiden,
+	OreRocket,
+	RocketWiden,
+	MineLayer,
+	MineWiden,
 	Count
 };
 
@@ -75,6 +85,11 @@ enum class SkillIcon : uint8_t
 	Crosshair,
 	Hex,
 	Core,
+	Guardian,
+	Flame,
+	Boomerang,
+	Rocket,
+	Mine,
 	Count
 };
 
@@ -352,6 +367,57 @@ constexpr std::array<UpgradeDef, UPGRADE_COUNT> UPGRADE_TABLE = {{
 	  { SkillLink(UpgradeId::SynAreaChain), kNoSkillLink, kNoSkillLink }, 4, Currency::Crystal, 6, 1.8f,
 	  52.f, -67.5f, 10.f, false, SkillIcon::Nova,
 	  true, StatId::AreaDamageRatio, 0.10f, 0.f, false, StatId::Damage, 0.f, 0.f, false, FeatureId::AreaBlast },
+
+	// Survivors-style mining weapons (TangTang-inspired)
+	{ UpgradeId::OrbitGuardian, SkillBranch::Energy, L"궤도 수호", L"주위를 도는 칼날이 광물을 채굴한다",
+	  { SkillLink(UpgradeId::AreaBlast), kNoSkillLink, kNoSkillLink }, 1, Currency::Ore, 40, 2.f,
+	  124.f, -48.f, 10.f, false, SkillIcon::Guardian,
+	  true, StatId::OrbitCount, 3.f, 0.f, false, StatId::Damage, 0.f, 0.f, true, FeatureId::OrbitGuardian },
+
+	{ UpgradeId::OrbitWiden, SkillBranch::Energy, L"궤도 확장", L"칼날 +1, 궤도 반경 +8",
+	  { SkillLink(UpgradeId::OrbitGuardian), kNoSkillLink, kNoSkillLink }, 4, Currency::Ore, 28, 1.7f,
+	  90.f, -48.f, 10.f, false, SkillIcon::Guardian,
+	  true, StatId::OrbitCount, 1.f, 0.f, true, StatId::OrbitRadius, 8.f, 0.f, false, FeatureId::AreaBlast },
+
+	{ UpgradeId::FlameVial, SkillBranch::Energy, L"화염 장판", L"발밑 원형 장판이 주기적으로 광물을 태운다",
+	  { SkillLink(UpgradeId::AreaBlast), kNoSkillLink, kNoSkillLink }, 1, Currency::Ore, 38, 2.f,
+	  124.f, -32.f, 10.f, false, SkillIcon::Flame,
+	  true, StatId::FieldRadius, 10.f, 0.f, false, StatId::Damage, 0.f, 0.f, true, FeatureId::FlameField },
+
+	{ UpgradeId::FlameWiden, SkillBranch::Energy, L"화염 확산", L"장판 반경 +12",
+	  { SkillLink(UpgradeId::FlameVial), kNoSkillLink, kNoSkillLink }, 4, Currency::Ore, 26, 1.7f,
+	  90.f, -32.f, 10.f, false, SkillIcon::Flame,
+	  true, StatId::FieldRadius, 12.f, 0.f, false, StatId::Damage, 0.f, 0.f, false, FeatureId::AreaBlast },
+
+	{ UpgradeId::BoomerangSkill, SkillBranch::Energy, L"부메랑", L"전방으로 던져 돌아오며 경로상 광물을 친다",
+	  { SkillLink(UpgradeId::PulseCoil), kNoSkillLink, kNoSkillLink }, 1, Currency::Ore, 36, 2.f,
+	  124.f, -18.f, 10.f, false, SkillIcon::Boomerang,
+	  true, StatId::ProjectileCount, 1.f, 0.f, false, StatId::Damage, 0.f, 0.f, true, FeatureId::Boomerang },
+
+	{ UpgradeId::BoomerangWiden, SkillBranch::Energy, L"다중 부메랑", L"부메랑 개수 +1",
+	  { SkillLink(UpgradeId::BoomerangSkill), kNoSkillLink, kNoSkillLink }, 3, Currency::Ore, 30, 1.75f,
+	  90.f, -18.f, 10.f, false, SkillIcon::Boomerang,
+	  true, StatId::ProjectileCount, 1.f, 0.f, false, StatId::Damage, 0.f, 0.f, false, FeatureId::AreaBlast },
+
+	{ UpgradeId::OreRocket, SkillBranch::Energy, L"광석 로켓", L"가까운 광물로 유도 후 착탄 스플래시",
+	  { SkillLink(UpgradeId::StormCell), kNoSkillLink, kNoSkillLink }, 1, Currency::Ore, 42, 2.f,
+	  124.f, -145.f, 10.f, false, SkillIcon::Rocket,
+	  true, StatId::AreaDamageRatio, 0.08f, 0.f, false, StatId::Damage, 0.f, 0.f, true, FeatureId::OreRocket },
+
+	{ UpgradeId::RocketWiden, SkillBranch::Energy, L"로켓 연사", L"착탄 반경 +8, 스플래시 +8%",
+	  { SkillLink(UpgradeId::OreRocket), kNoSkillLink, kNoSkillLink }, 3, Currency::Ore, 32, 1.75f,
+	  90.f, -145.f, 10.f, false, SkillIcon::Rocket,
+	  true, StatId::AreaRadius, 8.f, 0.f, true, StatId::AreaDamageRatio, 0.08f, 0.f, false, FeatureId::AreaBlast },
+
+	{ UpgradeId::MineLayer, SkillBranch::Energy, L"채굴 지뢰", L"발밑에 지뢰를 설치해 폭발 채굴한다",
+	  { SkillLink(UpgradeId::AreaBlast), kNoSkillLink, kNoSkillLink }, 1, Currency::Ore, 34, 2.f,
+	  124.f, -160.f, 10.f, false, SkillIcon::Mine,
+	  true, StatId::FieldRadius, 8.f, 0.f, false, StatId::Damage, 0.f, 0.f, true, FeatureId::MineField },
+
+	{ UpgradeId::MineWiden, SkillBranch::Energy, L"지뢰 팩", L"지뢰 폭발 반경 +10",
+	  { SkillLink(UpgradeId::MineLayer), kNoSkillLink, kNoSkillLink }, 4, Currency::Ore, 24, 1.7f,
+	  90.f, -160.f, 10.f, false, SkillIcon::Mine,
+	  true, StatId::FieldRadius, 10.f, 0.f, true, StatId::AreaRadius, 6.f, 0.f, false, FeatureId::AreaBlast },
 }};
 
 constexpr const UpgradeDef& GetUpgradeDef(UpgradeId id)

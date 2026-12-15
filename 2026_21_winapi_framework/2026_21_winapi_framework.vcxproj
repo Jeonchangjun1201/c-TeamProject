@@ -171,14 +171,19 @@
     <ClInclude Include="Game\Scenes\RunContext.h" />
     <ClInclude Include="Game\Scenes\RunLedger.h" />
     <ClInclude Include="Game\Scenes\RunScene.h" />
+    <ClInclude Include="Game\World\BoomerangWeapon.h" />
     <ClInclude Include="Game\World\ComboOverdrive.h" />
     <ClInclude Include="Game\World\Drone.h" />
     <ClInclude Include="Game\World\DroneBrain.h" />
     <ClInclude Include="Game\World\DroneSwarm.h" />
+    <ClInclude Include="Game\World\FlameField.h" />
     <ClInclude Include="Game\World\FollowCamera.h" />
     <ClInclude Include="Game\World\FuelTank.h" />
+    <ClInclude Include="Game\World\MineLayer.h" />
     <ClInclude Include="Game\World\MineralField.h" />
     <ClInclude Include="Game\World\MineralPool.h" />
+    <ClInclude Include="Game\World\OrbitGuardian.h" />
+    <ClInclude Include="Game\World\OreRocket.h" />
     <ClInclude Include="Game\World\Player.h" />
     <ClInclude Include="Game\World\RunDriver.h" />
     <ClInclude Include="Game\World\SpatialGrid.h" />
@@ -249,12 +254,17 @@
     <ClCompile Include="Game\Scenes\HangarScene.cpp" />
     <ClCompile Include="Game\Scenes\ResultScene.cpp" />
     <ClCompile Include="Game\Scenes\RunScene.cpp" />
+    <ClCompile Include="Game\World\BoomerangWeapon.cpp" />
     <ClCompile Include="Game\World\Drone.cpp" />
     <ClCompile Include="Game\World\DroneBrain.cpp" />
     <ClCompile Include="Game\World\DroneSwarm.cpp" />
+    <ClCompile Include="Game\World\FlameField.cpp" />
     <ClCompile Include="Game\World\FollowCamera.cpp" />
     <ClCompile Include="Game\World\FuelTank.cpp" />
+    <ClCompile Include="Game\World\MineLayer.cpp" />
     <ClCompile Include="Game\World\MineralField.cpp" />
+    <ClCompile Include="Game\World\OrbitGuardian.cpp" />
+    <ClCompile Include="Game\World\OreRocket.cpp" />
     <ClCompile Include="Game\World\Player.cpp" />
     <ClCompile Include="Game\World\RunDriver.cpp" />
   </ItemGroup>

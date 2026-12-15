@@ -42,6 +42,10 @@ constexpr std::array<StatDef, ToIndex(StatId::Count)> STAT_TABLE = {{
 	{ StatId::ComboWindow,       L"Combo Window",      StatFormat::Seconds },
 	{ StatId::CrystalYield,      L"Crystal Yield",     StatFormat::Percent },
 	{ StatId::ShardYield,        L"Shard Yield",       StatFormat::Percent },
+	{ StatId::OrbitCount,        L"Orbit Blades",      StatFormat::Number },
+	{ StatId::OrbitRadius,       L"Orbit Radius",      StatFormat::Number },
+	{ StatId::FieldRadius,       L"Field Radius",      StatFormat::Number },
+	{ StatId::ProjectileCount,   L"Projectiles",       StatFormat::Number },
 }};
 
 constexpr bool ValidateStatTable()
