@@ -6,7 +6,10 @@ namespace SkillIconDrawer
 	void Draw(HDC hdc, SkillIcon icon, Vec2 c, float s, COLORREF color)
 	{
 		HPEN pen = ::CreatePen(PS_SOLID, 2, color);
+<<<<<<< Updated upstream
 		HBRUSH brush = ::CreateSolidBrush(color);
+=======
+>>>>>>> Stashed changes
 		HPEN oldPen = (HPEN)::SelectObject(hdc, pen);
 		HBRUSH oldBrush = (HBRUSH)::SelectObject(hdc, ::GetStockObject(HOLLOW_BRUSH));
 
@@ -20,6 +23,7 @@ namespace SkillIconDrawer
 		case SkillIcon::DrillHead:
 		{
 			POINT tri[3] = { pt(6.5f, 0.f), pt(-4.5f, -5.f), pt(-4.5f, 5.f) };
+<<<<<<< Updated upstream
 			::Polygon(hdc, tri, 3);
 			Utils::DrawLine(hdc, { c.x - 1.5f * s, c.y - 3.5f * s }, { c.x - 1.5f * s, c.y + 3.5f * s });
 			break;
@@ -128,6 +132,78 @@ namespace SkillIconDrawer
 			Utils::DrawEllipse(hdc, c, { 5.f * s, 5.f * s });
 			break;
 		}
+=======
+			HBRUSH fill = ::CreateSolidBrush(color);
+			HBRUSH prev = (HBRUSH)::SelectObject(hdc, fill);
+			::Polygon(hdc, tri, 3);
+			::SelectObject(hdc, prev);
+			::DeleteObject(fill);
+			break;
+		}
+		case SkillIcon::Chevrons:
+			Utils::DrawLine(hdc, { c.x - 5.f * s, c.y - 4.f * s }, { c.x, c.y });
+			Utils::DrawLine(hdc, { c.x, c.y }, { c.x - 5.f * s, c.y + 4.f * s });
+			Utils::DrawLine(hdc, { c.x, c.y - 4.f * s }, { c.x + 5.f * s, c.y });
+			Utils::DrawLine(hdc, { c.x + 5.f * s, c.y }, { c.x, c.y + 4.f * s });
+			break;
+		case SkillIcon::Thruster:
+			Utils::DrawLine(hdc, { c.x + 5.f * s, c.y }, { c.x - 4.f * s, c.y - 5.f * s });
+			Utils::DrawLine(hdc, { c.x + 5.f * s, c.y }, { c.x - 4.f * s, c.y + 5.f * s });
+			Utils::DrawLine(hdc, { c.x - 6.f * s, c.y }, { c.x - 2.f * s, c.y });
+			break;
+		case SkillIcon::Heavy:
+			Utils::DrawRect(hdc, c, { 9.f * s, 9.f * s });
+			break;
+		case SkillIcon::Tempo:
+			Utils::DrawEllipse(hdc, c, { 10.f * s, 10.f * s });
+			Utils::DrawLine(hdc, c, { c.x, c.y - 4.f * s });
+			Utils::DrawLine(hdc, c, { c.x + 3.f * s, c.y + 2.f * s });
+			break;
+		case SkillIcon::Lens:
+		case SkillIcon::Crit:
+			Utils::DrawEllipse(hdc, c, { 10.f * s, 10.f * s });
+			Utils::DrawEllipse(hdc, c, { 4.f * s, 4.f * s });
+			break;
+		case SkillIcon::Refinery:
+			Utils::DrawRect(hdc, c, { 8.f * s, 11.f * s });
+			Utils::DrawLine(hdc, { c.x - 3.f * s, c.y }, { c.x + 3.f * s, c.y });
+			break;
+		case SkillIcon::Sieve:
+		{
+			POINT dia[4] = { pt(0.f, -6.f), pt(6.f, 0.f), pt(0.f, 6.f), pt(-6.f, 0.f) };
+			::Polygon(hdc, dia, 4);
+			break;
+		}
+		case SkillIcon::Laser:
+			Utils::DrawLine(hdc, { c.x - 6.f * s, c.y + 5.f * s }, { c.x + 6.f * s, c.y - 5.f * s });
+			Utils::DrawEllipse(hdc, { c.x + 4.f * s, c.y - 3.f * s }, { 4.f * s, 4.f * s });
+			break;
+		case SkillIcon::Focus:
+			Utils::DrawEllipse(hdc, c, { 11.f * s, 11.f * s });
+			Utils::DrawLine(hdc, { c.x - 5.f * s, c.y }, { c.x + 5.f * s, c.y });
+			break;
+		case SkillIcon::Ion:
+			Utils::DrawRect(hdc, c, { 7.f * s, 7.f * s });
+			Utils::DrawLine(hdc, { c.x - 5.f * s, c.y - 5.f * s }, { c.x - 2.f * s, c.y - 2.f * s });
+			Utils::DrawLine(hdc, { c.x + 5.f * s, c.y - 5.f * s }, { c.x + 2.f * s, c.y - 2.f * s });
+			break;
+		case SkillIcon::Orbit:
+		case SkillIcon::OrbitWide:
+			Utils::DrawEllipse(hdc, c, { 12.f * s, 12.f * s });
+			Utils::DrawEllipse(hdc, { c.x + 5.f * s, c.y }, { 3.f * s, 3.f * s });
+			break;
+		case SkillIcon::Serpent:
+		case SkillIcon::SerpentGrow:
+			Utils::DrawLine(hdc, { c.x - 6.f * s, c.y + 3.f * s }, { c.x - 1.f * s, c.y - 2.f * s });
+			Utils::DrawLine(hdc, { c.x - 1.f * s, c.y - 2.f * s }, { c.x + 3.f * s, c.y + 2.f * s });
+			Utils::DrawLine(hdc, { c.x + 3.f * s, c.y + 2.f * s }, { c.x + 6.f * s, c.y - 3.f * s });
+			Utils::DrawEllipse(hdc, { c.x + 6.f * s, c.y - 3.f * s }, { 3.f * s, 3.f * s });
+			break;
+		case SkillIcon::Shockwave:
+			Utils::DrawEllipse(hdc, c, { 12.f * s, 12.f * s });
+			Utils::DrawEllipse(hdc, c, { 5.f * s, 5.f * s });
+			break;
+>>>>>>> Stashed changes
 		default:
 			Utils::DrawEllipse(hdc, c, { 8.f * s, 8.f * s });
 			break;
@@ -136,6 +212,9 @@ namespace SkillIconDrawer
 		::SelectObject(hdc, oldBrush);
 		::SelectObject(hdc, oldPen);
 		::DeleteObject(pen);
+<<<<<<< Updated upstream
 		::DeleteObject(brush);
+=======
+>>>>>>> Stashed changes
 	}
 }

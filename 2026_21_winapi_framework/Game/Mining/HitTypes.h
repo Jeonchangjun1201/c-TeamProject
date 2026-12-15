@@ -21,6 +21,7 @@ struct KillEvent
 	Currency currency = Currency::Ore;
 	int64_t reward = 0;
 	float damage = 0.f;
+	float radius = 0.f;
 	HitSource source = HitSource::Player;
 	int depth = 0;
 	bool isCore = false;

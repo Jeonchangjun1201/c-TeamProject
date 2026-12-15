@@ -10,6 +10,7 @@ int UpgradeTree::GetLevel(UpgradeId id) const
 bool UpgradeTree::IsUnlocked(UpgradeId id) const
 {
 	const UpgradeDef& def = GetUpgradeDef(id);
+<<<<<<< Updated upstream
 	bool hasAnyParent = false;
 	for (int p : def.parents)
 	{
@@ -20,6 +21,13 @@ bool UpgradeTree::IsUnlocked(UpgradeId id) const
 			return true;
 	}
 	return !hasAnyParent;
+=======
+	if (HasParent(def) && GetLevel(def.parent) < 1)
+		return false;
+	if (def.requiredCores > 0 && m_specialCores < def.requiredCores)
+		return false;
+	return true;
+>>>>>>> Stashed changes
 }
 
 bool UpgradeTree::IsMaxed(UpgradeId id) const

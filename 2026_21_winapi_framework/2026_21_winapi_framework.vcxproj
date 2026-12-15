@@ -150,11 +150,30 @@
     <ClInclude Include="Game\Presentation\Backdrop.h" />
     <ClInclude Include="Game\Presentation\DamageTextSystem.h" />
     <ClInclude Include="Game\Presentation\Feedback.h" />
+<<<<<<< Updated upstream
     <ClInclude Include="Game\Presentation\Hud.h" />
     <ClInclude Include="Game\Presentation\LootOrbSystem.h" />
     <ClInclude Include="Game\Presentation\ParticleSystem.h" />
     <ClInclude Include="Game\Presentation\UI\SkillIconDrawer.h" />
     <ClInclude Include="Game\Presentation\UI\SkillTooltipView.h" />
+=======
+    <ClInclude Include="Game\Presentation\ParticleSystem.h" />
+    <ClInclude Include="Game\Presentation\RunHud.h" />
+    <ClInclude Include="Game\Mining\EffectFactory.h" />
+    <ClInclude Include="Game\Mining\HitResolver.h" />
+    <ClInclude Include="Game\Mining\IHitEffect.h" />
+    <ClInclude Include="Game\Mining\Effects\AreaEffect.h" />
+    <ClInclude Include="Game\Mining\Effects\ChainEffect.h" />
+    <ClInclude Include="Game\Mining\Effects\ResonanceEffect.h" />
+    <ClInclude Include="Game\World\Drone.h" />
+    <ClInclude Include="Game\World\DroneBrain.h" />
+    <ClInclude Include="Game\World\DroneSwarm.h" />
+    <ClInclude Include="Game\Data\DepthTable.h" />
+    <ClInclude Include="Game\Data\RarityTable.h" />
+    <ClInclude Include="Game\Data\StatTable.h" />
+    <ClInclude Include="Game\Presentation\UI\CodexPanel.h" />
+    <ClInclude Include="Game\Presentation\UI\SkillIconDrawer.h" />
+>>>>>>> Stashed changes
     <ClInclude Include="Game\Presentation\UI\SkillTreeLayout.h" />
     <ClInclude Include="Game\Presentation\UI\SkillTreeView.h" />
     <ClInclude Include="Game\Presentation\UI\UIButton.h" />
@@ -179,8 +198,10 @@
     <ClInclude Include="Game\World\FuelTank.h" />
     <ClInclude Include="Game\World\MineralField.h" />
     <ClInclude Include="Game\World\MineralPool.h" />
+    <ClInclude Include="Game\World\OrbitBlades.h" />
     <ClInclude Include="Game\World\Player.h" />
     <ClInclude Include="Game\World\RunDriver.h" />
+    <ClInclude Include="Game\World\SerpentDrill.h" />
     <ClInclude Include="Game\World\SpatialGrid.h" />
   </ItemGroup>
   <ItemGroup>
@@ -229,6 +250,7 @@
     <ClCompile Include="Game\Mining\Effects\AreaEffect.cpp" />
     <ClCompile Include="Game\Mining\Effects\ChainEffect.cpp" />
     <ClCompile Include="Game\Mining\Effects\LaserEmitter.cpp" />
+<<<<<<< Updated upstream
     <ClCompile Include="Game\Mining\Effects\ResonanceEffect.cpp" />
     <ClCompile Include="Game\Mining\HitResolver.cpp" />
     <ClCompile Include="Game\Presentation\DamageTextSystem.cpp" />
@@ -238,6 +260,19 @@
     <ClCompile Include="Game\Presentation\ParticleSystem.cpp" />
     <ClCompile Include="Game\Presentation\UI\SkillIconDrawer.cpp" />
     <ClCompile Include="Game\Presentation\UI\SkillTooltipView.cpp" />
+=======
+    <ClCompile Include="Game\Mining\Effects\AreaEffect.cpp" />
+    <ClCompile Include="Game\Mining\Effects\ChainEffect.cpp" />
+    <ClCompile Include="Game\Mining\Effects\ResonanceEffect.cpp" />
+    <ClCompile Include="Game\Mining\EffectFactory.cpp" />
+    <ClCompile Include="Game\Mining\HitResolver.cpp" />
+    <ClCompile Include="Game\Presentation\DamageTextSystem.cpp" />
+    <ClCompile Include="Game\Presentation\Feedback.cpp" />
+    <ClCompile Include="Game\Presentation\ParticleSystem.cpp" />
+    <ClCompile Include="Game\Presentation\RunHud.cpp" />
+    <ClCompile Include="Game\Presentation\UI\CodexPanel.cpp" />
+    <ClCompile Include="Game\Presentation\UI\SkillIconDrawer.cpp" />
+>>>>>>> Stashed changes
     <ClCompile Include="Game\Presentation\UI\SkillTreeView.cpp" />
     <ClCompile Include="Game\Presentation\UI\UIButton.cpp" />
     <ClCompile Include="Game\Presentation\UI\UIElement.cpp" />
@@ -255,8 +290,14 @@
     <ClCompile Include="Game\World\FollowCamera.cpp" />
     <ClCompile Include="Game\World\FuelTank.cpp" />
     <ClCompile Include="Game\World\MineralField.cpp" />
+<<<<<<< Updated upstream
+=======
+    <ClCompile Include="Game\World\MineralField_Combat.cpp" />
+    <ClCompile Include="Game\World\OrbitBlades.cpp" />
+>>>>>>> Stashed changes
     <ClCompile Include="Game\World\Player.cpp" />
     <ClCompile Include="Game\World\RunDriver.cpp" />
+    <ClCompile Include="Game\World\SerpentDrill.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="2026_21_winapi_framework.rc" />

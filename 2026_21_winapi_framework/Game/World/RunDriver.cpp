@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Game/World/RunDriver.h"
+<<<<<<< Updated upstream
 #include "Game/Data/DepthTable.h"
 
 RunDriver::RunDriver(
@@ -39,4 +40,16 @@ void RunDriver::FixedUpdate(float dt)
 	{
 		m_camera.Follow(m_getTargetPos(), m_getLookDir(), dt);
 	}
+=======
+#include "Game/Mining/HitResolver.h"
+
+RunDriver::RunDriver(HitResolver& resolver)
+	: m_resolver(resolver)
+{
+}
+
+void RunDriver::FixedUpdate(float)
+{
+	m_resolver.Process();
+>>>>>>> Stashed changes
 }

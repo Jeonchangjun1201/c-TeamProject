@@ -22,9 +22,9 @@ private:
 	void RenderSectorLabels(HDC hdc) const;
 	void RenderConnections(HDC hdc) const;
 	void RenderInfoPanel(HDC hdc) const;
+	void RenderDock(HDC hdc) const;
 	void RenderBottomWallet(HDC hdc) const;
 
-private:
 	const UpgradeTree& m_tree;
 	const IWallet& m_wallet;
 	std::vector<const UpgradeNodeView*> m_nodes;

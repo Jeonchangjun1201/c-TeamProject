@@ -46,7 +46,8 @@ void ParticleSystem::SpawnBurst(const KillEvent& ev)
 		p.vel = Vec2::FromAngle(angleDist(m_rng)) * speedDist(m_rng);
 		p.maxLife = lifeDist(m_rng);
 		p.life = p.maxLife;
-		p.size = ev.isCore ? 3.8f : 2.3f;
+		const float rarityBoost = 1.f + 0.25f * static_cast<float>(ToIndex(GetMineralDef(ev.type).rarity));
+		p.size = (ev.isCore ? 3.8f : 2.0f) * rarityBoost;
 		p.typeIndex = typeIdx;
 		p.alive = true;
 	}

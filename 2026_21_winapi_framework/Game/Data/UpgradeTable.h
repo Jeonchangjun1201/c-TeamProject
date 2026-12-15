@@ -4,12 +4,16 @@
 #include <cstdint>
 #include "Game/Common/GameTypes.h"
 
+<<<<<<< Updated upstream
 // Append new ids BEFORE Count. Save slots are the enum ordinal, so never insert or reorder.
+=======
+>>>>>>> Stashed changes
 enum class UpgradeId : uint8_t
 {
 	DrillPower = 0,
 	FireRate,
 	MoveSpeed,
+<<<<<<< Updated upstream
 	FuelTank,
 	AreaBlast,
 	ChainLightning,
@@ -19,6 +23,11 @@ enum class UpgradeId : uint8_t
 	DroneBay,
 	DroneOverclock,
 	SynChainDrone,
+=======
+	HeavyBit,
+	BoreTempo,
+	ImpactLens,
+>>>>>>> Stashed changes
 	CritModule,
 	OreRefinery,
 	CoreSingularity,
@@ -35,9 +44,13 @@ enum class UpgradeId : uint8_t
 	SwarmLink,
 	HaulDrone,
 	CrystalSieve,
+<<<<<<< Updated upstream
 	Escort,
 	BayExpansion,
 	Capacitor,
+=======
+	LaserBeam,
+>>>>>>> Stashed changes
 	BeamFocus,
 	StormCell,
 	PulseCoil,
@@ -45,17 +58,32 @@ enum class UpgradeId : uint8_t
 	ArcRange,
 	Overload,
 	IonLens,
+<<<<<<< Updated upstream
 	NovaWell,
+=======
+	OrbitBlades,
+	OrbitWiden,
+	SerpentDrill,
+	SerpentGrow,
+	Shockwave,
+>>>>>>> Stashed changes
 	Count
 };
 
 enum class SkillBranch : uint8_t
 {
 	Drill = 0,
+<<<<<<< Updated upstream
 	Energy,
 	Drone,
 	Survey,
 	Core
+=======
+	Crit,
+	Beam,
+	Orbit,
+	Count
+>>>>>>> Stashed changes
 };
 
 enum class SkillIcon : uint8_t
@@ -63,6 +91,7 @@ enum class SkillIcon : uint8_t
 	DrillHead = 0,
 	Chevrons,
 	Thruster,
+<<<<<<< Updated upstream
 	FuelCell,
 	Shockwave,
 	Bolt,
@@ -75,10 +104,27 @@ enum class SkillIcon : uint8_t
 	Crosshair,
 	Hex,
 	Core,
+=======
+	Heavy,
+	Tempo,
+	Lens,
+	Crit,
+	Refinery,
+	Sieve,
+	Laser,
+	Focus,
+	Ion,
+	Orbit,
+	OrbitWide,
+	Serpent,
+	SerpentGrow,
+	Shockwave,
+>>>>>>> Stashed changes
 	Count
 };
 
 constexpr size_t UPGRADE_COUNT = static_cast<size_t>(UpgradeId::Count);
+<<<<<<< Updated upstream
 constexpr int kNoSkillLink = -1;
 
 constexpr int SkillLink(UpgradeId id)
@@ -102,6 +148,44 @@ struct SkillBranchDef
 	float sectorAngleDeg = 0.f;
 	bool hasDivider = false;
 	float dividerAngleDeg = 0.f;
+=======
+constexpr size_t ToIndex(UpgradeId id) { return static_cast<size_t>(id); }
+
+#pragma region Depth
+constexpr float SKILL_TREE_ANCHOR_X = 360.f;
+constexpr float SKILL_TREE_ANCHOR_Y = 168.f;
+constexpr float SKILL_ORBIT_INNER = 48.f;
+constexpr float SKILL_ORBIT_MANTLE = 84.f;
+constexpr float SKILL_ORBIT_CRUST = 116.f;
+constexpr float SKILL_ORBIT_RIM = 132.f;
+constexpr float SKILL_NODE_RADIUS = 12.f;
+
+constexpr float HANGAR_DOCK_Y = 338.f;
+constexpr float HANGAR_DOCK_H = 44.f;
+#pragma endregion
+
+struct SkillBranchDef
+{
+	SkillBranch id = SkillBranch::Drill;
+	const wchar_t* sectorTitle = L"";
+	float sectorAngleDeg = 0.f;
+	float dividerAngleDeg = 0.f;
+	bool hasDivider = true;
+};
+
+constexpr std::array<SkillBranchDef, 4> SKILL_BRANCHES = {{
+	{ SkillBranch::Drill, L"드릴", 170.f, 130.f, true },
+	{ SkillBranch::Crit,  L"치명", 25.f,  350.f, true },
+	{ SkillBranch::Beam,  L"빔",  -90.f, -50.f, true },
+	{ SkillBranch::Orbit, L"궤도", 280.f, 230.f, true },
+}};
+
+struct StatBonus
+{
+	StatId stat = StatId::Count;
+	float flat = 0.f;
+	float percent = 0.f;
+>>>>>>> Stashed changes
 };
 
 constexpr std::array<SkillBranchDef, 5> SKILL_BRANCHES = {{
@@ -130,6 +214,7 @@ constexpr const wchar_t* GetBranchName(SkillBranch branch)
 struct UpgradeDef
 {
 	UpgradeId id = UpgradeId::DrillPower;
+<<<<<<< Updated upstream
 	SkillBranch branch = SkillBranch::Drill;
 	const wchar_t* name = L"";
 	const wchar_t* desc = L"";
@@ -153,10 +238,30 @@ struct UpgradeDef
 	float addPctPerLevel2 = 0.f;
 	bool unlocksFeature = false;
 	FeatureId feature = FeatureId::AreaBlast;
+=======
+	const wchar_t* name = L"";
+	const wchar_t* desc = L"";
+	UpgradeId parent = UpgradeId::Count;
+	SkillBranch branch = SkillBranch::Drill;
+	SkillIcon icon = SkillIcon::DrillHead;
+
+	int maxLevel = 5;
+	int64_t baseCost = 10;
+	float growthRate = 1.6f;
+
+	float orbitRadius = 0.f;
+	float angleDeg = 0.f;
+
+	StatBonus bonus1{};
+	StatBonus bonus2{};
+	FeatureId feature = FeatureId::Count;
+	int requiredCores = 0;
+>>>>>>> Stashed changes
 };
 
 // Outer crust roots have no parents. Paths step inward. Any inner shell opens the Core.
 constexpr std::array<UpgradeDef, UPGRADE_COUNT> UPGRADE_TABLE = {{
+<<<<<<< Updated upstream
 	{ UpgradeId::DrillPower, SkillBranch::Drill, L"Drill Head", L"+5 Damage and +8% damage per level",
 	  { kNoSkillLink, kNoSkillLink, kNoSkillLink }, 8, Currency::Ore, 12, 1.55f,
 	  124.f, 169.f, 10.f, false, SkillIcon::DrillHead,
@@ -354,6 +459,136 @@ constexpr std::array<UpgradeDef, UPGRADE_COUNT> UPGRADE_TABLE = {{
 	  true, StatId::AreaDamageRatio, 0.10f, 0.f, false, StatId::Damage, 0.f, 0.f, false, FeatureId::AreaBlast },
 }};
 
+=======
+	{ .id = UpgradeId::DrillPower, .name = L"드릴 헤드", .desc = L"기본 채굴 피해를 올립니다.",
+	  .branch = SkillBranch::Drill, .icon = SkillIcon::DrillHead,
+	  .maxLevel = 8, .baseCost = 12, .growthRate = 1.55f,
+	  .orbitRadius = SKILL_ORBIT_CRUST, .angleDeg = 170.f,
+	  .bonus1 = { StatId::Damage, 5.f, 0.08f } },
+
+	{ .id = UpgradeId::FireRate, .name = L"채굴 속도", .desc = L"초당 채굴 횟수를 늘립니다.",
+	  .parent = UpgradeId::DrillPower, .branch = SkillBranch::Drill, .icon = SkillIcon::Chevrons,
+	  .maxLevel = 6, .baseCost = 16, .growthRate = 1.6f,
+	  .orbitRadius = SKILL_ORBIT_CRUST, .angleDeg = 190.f,
+	  .bonus1 = { StatId::FireRate, 0.7f } },
+
+	{ .id = UpgradeId::MoveSpeed, .name = L"추진기", .desc = L"이동 속도를 올립니다.",
+	  .parent = UpgradeId::DrillPower, .branch = SkillBranch::Drill, .icon = SkillIcon::Thruster,
+	  .maxLevel = 5, .baseCost = 18, .growthRate = 1.6f,
+	  .orbitRadius = SKILL_ORBIT_CRUST, .angleDeg = 150.f,
+	  .bonus1 = { StatId::MoveSpeed, 22.f } },
+
+	{ .id = UpgradeId::HeavyBit, .name = L"중드릴", .desc = L"한 타 피해를 크게 올립니다.",
+	  .parent = UpgradeId::DrillPower, .branch = SkillBranch::Drill, .icon = SkillIcon::Heavy,
+	  .maxLevel = 6, .baseCost = 22, .growthRate = 1.6f,
+	  .orbitRadius = SKILL_ORBIT_CRUST, .angleDeg = 210.f,
+	  .bonus1 = { StatId::Damage, 7.f } },
+
+	{ .id = UpgradeId::BoreTempo, .name = L"천공 템포", .desc = L"채굴 리듬을 빠르게 만듭니다.",
+	  .parent = UpgradeId::HeavyBit, .branch = SkillBranch::Drill, .icon = SkillIcon::Tempo,
+	  .maxLevel = 5, .baseCost = 24, .growthRate = 1.62f,
+	  .orbitRadius = SKILL_ORBIT_MANTLE, .angleDeg = 210.f,
+	  .bonus1 = { StatId::FireRate, 0.5f } },
+
+	{ .id = UpgradeId::ImpactLens, .name = L"충격 렌즈", .desc = L"치명타 확률을 올립니다.",
+	  .parent = UpgradeId::BoreTempo, .branch = SkillBranch::Drill, .icon = SkillIcon::Lens,
+	  .maxLevel = 5, .baseCost = 4, .growthRate = 1.8f,
+	  .orbitRadius = SKILL_ORBIT_INNER, .angleDeg = 210.f,
+	  .bonus1 = { StatId::CritChance, 0.05f } },
+
+	{ .id = UpgradeId::CritModule, .name = L"치명 렌즈", .desc = L"치명타 확률과 배율을 올립니다. 광맥 입장 조건.",
+	  .parent = UpgradeId::DrillPower, .branch = SkillBranch::Crit, .icon = SkillIcon::Crit,
+	  .maxLevel = 5, .baseCost = 26, .growthRate = 1.68f,
+	  .orbitRadius = SKILL_ORBIT_CRUST, .angleDeg = 20.f,
+	  .bonus1 = { StatId::CritChance, 0.06f },
+	  .bonus2 = { StatId::CritMultiplier, 0.2f } },
+
+	{ .id = UpgradeId::OreRefinery, .name = L"정제소", .desc = L"채굴 보상 배율을 올립니다.",
+	  .parent = UpgradeId::CritModule, .branch = SkillBranch::Crit, .icon = SkillIcon::Refinery,
+	  .maxLevel = 5, .baseCost = 40, .growthRate = 1.75f,
+	  .orbitRadius = SKILL_ORBIT_INNER, .angleDeg = 8.f,
+	  .bonus1 = { StatId::RewardMultiplier, 0.f, 0.18f } },
+
+	{ .id = UpgradeId::CrystalSieve, .name = L"수정 체", .desc = L"수정 관련 추가 수익을 올립니다.",
+	  .parent = UpgradeId::CritModule, .branch = SkillBranch::Crit, .icon = SkillIcon::Sieve,
+	  .maxLevel = 5, .baseCost = 5, .growthRate = 1.8f,
+	  .orbitRadius = SKILL_ORBIT_MANTLE, .angleDeg = 35.f,
+	  .bonus1 = { StatId::CrystalYield, 0.15f } },
+
+	{ .id = UpgradeId::LaserBeam, .name = L"코어 빔", .desc = L"레이저 채굴을 해금합니다. 균열 입장 조건.",
+	  .parent = UpgradeId::FireRate, .branch = SkillBranch::Beam, .icon = SkillIcon::Laser,
+	  .maxLevel = 1, .baseCost = 6, .growthRate = 2.f,
+	  .orbitRadius = SKILL_ORBIT_MANTLE, .angleDeg = -95.f,
+	  .bonus1 = { StatId::Range, 10.f },
+	  .feature = FeatureId::LaserBeam },
+
+	{ .id = UpgradeId::BeamFocus, .name = L"빔 집속", .desc = L"연쇄 채굴을 해금합니다. 심연 입장 조건.",
+	  .parent = UpgradeId::LaserBeam, .branch = SkillBranch::Beam, .icon = SkillIcon::Focus,
+	  .maxLevel = 4, .baseCost = 5, .growthRate = 1.8f,
+	  .orbitRadius = SKILL_ORBIT_MANTLE, .angleDeg = -75.f,
+	  .bonus1 = { StatId::Range, 8.f },
+	  .feature = FeatureId::ChainLightning },
+
+	{ .id = UpgradeId::IonLens, .name = L"이온 렌즈", .desc = L"사거리와 드론을 늘립니다.",
+	  .parent = UpgradeId::LaserBeam, .branch = SkillBranch::Beam, .icon = SkillIcon::Ion,
+	  .maxLevel = 4, .baseCost = 7, .growthRate = 1.85f,
+	  .orbitRadius = SKILL_ORBIT_INNER, .angleDeg = -100.f,
+	  .bonus1 = { StatId::Range, 6.f },
+	  .bonus2 = { StatId::DroneCount, 1.f } },
+
+	{ .id = UpgradeId::OrbitBlades, .name = L"궤도 칼날", .desc = L"주위를 도는 칼날이 광물을 자동 타격합니다.",
+	  .parent = UpgradeId::DrillPower, .branch = SkillBranch::Orbit, .icon = SkillIcon::Orbit,
+	  .maxLevel = 1, .baseCost = 35, .growthRate = 2.f,
+	  .orbitRadius = SKILL_ORBIT_CRUST, .angleDeg = 290.f,
+	  .bonus1 = { StatId::OrbitBladeCount, 3.f },
+	  .feature = FeatureId::OrbitBlades,
+	  .requiredCores = 0 },
+
+	{ .id = UpgradeId::OrbitWiden, .name = L"궤도 확장", .desc = L"칼날 수와 궤도 반경을 늘립니다.",
+	  .parent = UpgradeId::OrbitBlades, .branch = SkillBranch::Orbit, .icon = SkillIcon::OrbitWide,
+	  .maxLevel = 4, .baseCost = 28, .growthRate = 1.7f,
+	  .orbitRadius = SKILL_ORBIT_MANTLE, .angleDeg = 290.f,
+	  .bonus1 = { StatId::OrbitRadius, 8.f },
+	  .bonus2 = { StatId::OrbitBladeCount, 1.f },
+	  .requiredCores = 0 },
+
+	{ .id = UpgradeId::SerpentDrill, .name = L"뱀 드릴", .desc = L"몸을 따라오는 뱀이 스치며 채굴합니다.",
+	  .parent = UpgradeId::MoveSpeed, .branch = SkillBranch::Orbit, .icon = SkillIcon::Serpent,
+	  .maxLevel = 1, .baseCost = 45, .growthRate = 2.f,
+	  .orbitRadius = SKILL_ORBIT_CRUST, .angleDeg = 255.f,
+	  .bonus1 = { StatId::SerpentLength, 5.f },
+	  .feature = FeatureId::SerpentDrill,
+	  .requiredCores = 1 },
+
+	{ .id = UpgradeId::SerpentGrow, .name = L"뱀 성장", .desc = L"뱀 마디 길이를 늘립니다.",
+	  .parent = UpgradeId::SerpentDrill, .branch = SkillBranch::Orbit, .icon = SkillIcon::SerpentGrow,
+	  .maxLevel = 4, .baseCost = 32, .growthRate = 1.72f,
+	  .orbitRadius = SKILL_ORBIT_MANTLE, .angleDeg = 255.f,
+	  .bonus1 = { StatId::SerpentLength, 2.f },
+	  .requiredCores = 1 },
+
+	{ .id = UpgradeId::Shockwave, .name = L"충격파", .desc = L"광물 파괴 시 주변에 장판형 피해를 줍니다.",
+	  .parent = UpgradeId::HeavyBit, .branch = SkillBranch::Drill, .icon = SkillIcon::Shockwave,
+	  .maxLevel = 1, .baseCost = 40, .growthRate = 2.f,
+	  .orbitRadius = SKILL_ORBIT_MANTLE, .angleDeg = 225.f,
+	  .bonus1 = { StatId::AreaRadius, 12.f },
+	  .bonus2 = { StatId::AreaDamageRatio, 0.15f },
+	  .feature = FeatureId::AreaBlast,
+	  .requiredCores = 0 },
+}};
+
+constexpr bool IsUpgradeTableInOrder()
+{
+	for (size_t i = 0; i < UPGRADE_COUNT; ++i)
+	{
+		if (ToIndex(UPGRADE_TABLE[i].id) != i)
+			return false;
+	}
+	return true;
+}
+static_assert(IsUpgradeTableInOrder(), "UPGRADE_TABLE rows must follow UpgradeId order");
+
+>>>>>>> Stashed changes
 constexpr const UpgradeDef& GetUpgradeDef(UpgradeId id)
 {
 	return UPGRADE_TABLE[static_cast<size_t>(id)];
@@ -361,5 +596,21 @@ constexpr const UpgradeDef& GetUpgradeDef(UpgradeId id)
 
 constexpr const UpgradeDef& GetUpgradeDefByIndex(size_t index)
 {
+<<<<<<< Updated upstream
 	return UPGRADE_TABLE[index];
+=======
+	return def.parent != UpgradeId::Count;
+}
+
+constexpr const wchar_t* GetBranchName(SkillBranch b)
+{
+	switch (b)
+	{
+	case SkillBranch::Drill: return L"드릴";
+	case SkillBranch::Crit:  return L"치명";
+	case SkillBranch::Beam:  return L"빔";
+	case SkillBranch::Orbit: return L"궤도";
+	default: return L"";
+	}
+>>>>>>> Stashed changes
 }

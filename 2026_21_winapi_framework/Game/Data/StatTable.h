@@ -1,12 +1,12 @@
-#pragma once
+﻿#pragma once
 #include <array>
 #include "Game/Common/GameTypes.h"
 
 enum class StatFormat : uint8_t
 {
-	Number = 0,   // +5 Damage
-	Percent,      // flat 0.04 shown as +4% Crit Chance
-	Seconds,      // +6.0s Fuel
+	Number = 0,
+	Percent,
+	Seconds,
 };
 
 struct StatDef
@@ -17,31 +17,34 @@ struct StatDef
 };
 
 constexpr std::array<StatDef, ToIndex(StatId::Count)> STAT_TABLE = {{
-	{ StatId::Damage,            L"Damage",            StatFormat::Number },
-	{ StatId::FireRate,          L"Mining Rate/s",     StatFormat::Number },
-	{ StatId::MoveSpeed,         L"Move Speed",        StatFormat::Number },
-	{ StatId::Range,             L"Mining Range",      StatFormat::Number },
-	{ StatId::CritChance,        L"Crit Chance",       StatFormat::Percent },
-	{ StatId::CritMultiplier,    L"Crit Damage",       StatFormat::Percent },
-	{ StatId::AreaRadius,        L"Blast Radius",      StatFormat::Number },
-	{ StatId::AreaDamageRatio,   L"Blast Damage",      StatFormat::Percent },
-	{ StatId::ChainCount,        L"Chain Targets",     StatFormat::Number },
-	{ StatId::ChainRange,        L"Chain Range",       StatFormat::Number },
-	{ StatId::ChainDecay,        L"Chain Retention",   StatFormat::Percent },
-	{ StatId::DroneCount,        L"Drones",            StatFormat::Number },
-	{ StatId::DroneDamageRatio,  L"Drone Damage",      StatFormat::Percent },
-	{ StatId::DroneSpeed,        L"Drone Speed",       StatFormat::Number },
-	{ StatId::FuelCapacity,      L"Fuel",              StatFormat::Seconds },
-	{ StatId::RewardMultiplier,  L"Yield",             StatFormat::Percent },
-	{ StatId::FuelEfficiency,    L"Fuel Efficiency",   StatFormat::Percent },
-	{ StatId::PressureShield,    L"Pressure Shield",   StatFormat::Percent },
-	{ StatId::FuelRefill,        L"Fuel per Break",    StatFormat::Seconds },
-	{ StatId::RareLuck,          L"Rare Luck",         StatFormat::Percent },
-	{ StatId::DashCooldown,      L"Dash Cooldown",     StatFormat::Seconds },
-	{ StatId::OverdriveDuration, L"Overdrive Time",    StatFormat::Seconds },
-	{ StatId::ComboWindow,       L"Combo Window",      StatFormat::Seconds },
-	{ StatId::CrystalYield,      L"Crystal Yield",     StatFormat::Percent },
-	{ StatId::ShardYield,        L"Shard Yield",       StatFormat::Percent },
+	{ StatId::Damage,            L"피해",           StatFormat::Number },
+	{ StatId::FireRate,          L"채굴/초",        StatFormat::Number },
+	{ StatId::MoveSpeed,         L"이동속도",       StatFormat::Number },
+	{ StatId::Range,             L"채굴 사거리",    StatFormat::Number },
+	{ StatId::CritChance,        L"치명 확률",      StatFormat::Percent },
+	{ StatId::CritMultiplier,    L"치명 피해",      StatFormat::Percent },
+	{ StatId::AreaRadius,        L"장판 반경",      StatFormat::Number },
+	{ StatId::AreaDamageRatio,   L"장판 피해",      StatFormat::Percent },
+	{ StatId::ChainCount,        L"연쇄 대상",      StatFormat::Number },
+	{ StatId::ChainRange,        L"연쇄 거리",      StatFormat::Number },
+	{ StatId::ChainDecay,        L"연쇄 유지",      StatFormat::Percent },
+	{ StatId::DroneCount,        L"드론",           StatFormat::Number },
+	{ StatId::DroneDamageRatio,  L"드론 피해",      StatFormat::Percent },
+	{ StatId::DroneSpeed,        L"드론 속도",      StatFormat::Number },
+	{ StatId::FuelCapacity,      L"연료",           StatFormat::Seconds },
+	{ StatId::RewardMultiplier,  L"수익",           StatFormat::Percent },
+	{ StatId::FuelEfficiency,    L"연료 효율",      StatFormat::Percent },
+	{ StatId::PressureShield,    L"압력 보호",      StatFormat::Percent },
+	{ StatId::FuelRefill,        L"파괴 시 연료",   StatFormat::Seconds },
+	{ StatId::RareLuck,          L"희귀 운",        StatFormat::Percent },
+	{ StatId::DashCooldown,      L"대시 쿨",        StatFormat::Seconds },
+	{ StatId::OverdriveDuration, L"오버드라이브",   StatFormat::Seconds },
+	{ StatId::ComboWindow,       L"콤보 창",        StatFormat::Seconds },
+	{ StatId::CrystalYield,      L"수정 수익",      StatFormat::Percent },
+	{ StatId::ShardYield,        L"파편 수익",      StatFormat::Percent },
+	{ StatId::OrbitBladeCount,   L"궤도 칼날",      StatFormat::Number },
+	{ StatId::OrbitRadius,       L"궤도 반경",      StatFormat::Number },
+	{ StatId::SerpentLength,     L"뱀 길이",        StatFormat::Number },
 }};
 
 constexpr bool ValidateStatTable()

@@ -1,7 +1,10 @@
 #pragma once
 #include <memory>
+<<<<<<< Updated upstream
 #include <vector>
 #include "Game/Common/Signal.h"
+=======
+>>>>>>> Stashed changes
 #include "Game/Domain/StatBuilder.h"
 #include "Game/Mining/HitQueue.h"
 #include "Game/Mining/HitResolver.h"
@@ -19,7 +22,10 @@ struct RunContext
 	FuelTank fuel;
 	RunLedger ledger;
 	std::unique_ptr<HitResolver> resolver;
+<<<<<<< Updated upstream
 	std::vector<ScopedConnection> connections;
+=======
+>>>>>>> Stashed changes
 	bool finished = false;
 
 	RunContext(BuiltStats stats, float viewW, float viewH)

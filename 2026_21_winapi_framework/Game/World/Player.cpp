@@ -59,11 +59,36 @@ Player::~Player()
 	if (m_drillPen) ::DeleteObject(m_drillPen);
 }
 
+<<<<<<< Updated upstream
 float Player::GetDashReadyRatio() const
 {
 	if (m_dashCooldown <= 0.f)
 		return 1.f;
 	return std::clamp(1.f - (m_dashCooldown / DASH_COOLDOWN), 0.f, 1.f);
+=======
+void Player::SetDepthGate(float maxDistance, const wchar_t* unlockHint)
+{
+	m_maxDepth = std::max(40.f, maxDistance);
+	m_gateHint = unlockHint ? unlockHint : L"";
+}
+
+const wchar_t* Player::GetGateMessage() const
+{
+	if (m_gateFlash <= 0.f || m_gateHint.empty())
+		return L"";
+	return m_gateHint.c_str();
+}
+
+void Player::ClampToDepthGate()
+{
+	const float len = GetPos().Length();
+	if (len <= m_maxDepth || len < 0.001f)
+		return;
+	SetPos(GetPos() * (m_maxDepth / len));
+	if (m_rb)
+		m_rb->SetVelocity(m_rb->GetVelocity() * 0.2f);
+	m_gateFlash = 1.2f;
+>>>>>>> Stashed changes
 }
 
 void Player::Update()
@@ -81,6 +106,7 @@ void Player::Update()
 
 	if (m_beamFlashTimer > 0.f)
 		m_beamFlashTimer = std::max(0.f, m_beamFlashTimer - dt);
+<<<<<<< Updated upstream
 
 	for (auto& a : m_afterimages)
 	{
@@ -147,6 +173,12 @@ void Player::TickDash(float dt)
 			m_hitQueue.Push(req);
 		}
 	}
+=======
+	if (m_gateFlash > 0.f)
+		m_gateFlash = std::max(0.f, m_gateFlash - dt);
+
+	ClampToDepthGate();
+>>>>>>> Stashed changes
 }
 
 void Player::TickContactDrill(float dt)
@@ -212,6 +244,8 @@ void Player::FixedUpdate(float dt)
 	{
 		TryFire();
 	}
+
+	ClampToDepthGate();
 }
 
 void Player::TryFire()
@@ -251,6 +285,7 @@ void Player::TryFire()
 		target = m_query.Nearest(origin, range);
 	}
 
+<<<<<<< Updated upstream
 	if (!target.has_value())
 		return;
 
@@ -266,6 +301,11 @@ void Player::TryFire()
 	m_beamEnd = target->pos;
 	m_beamFlashTimer = 0.06f;
 	m_beamIsLaser = false;
+=======
+	m_beamEnd = origin + direction * shotRange;
+	m_beamFlashTimer = laser ? 0.14f : 0.11f; // 타격 피드백이 보이게 조금 길게
+	m_beamIsLaser = laser;
+>>>>>>> Stashed changes
 	m_fireCooldown = 1.f / fireRate;
 }
 

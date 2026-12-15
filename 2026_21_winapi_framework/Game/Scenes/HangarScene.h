@@ -2,7 +2,11 @@
 #include "Scene.h"
 #include "Game/Domain/GameSession.h"
 
+<<<<<<< Updated upstream
 class UIButton;
+=======
+class CodexPanel;
+>>>>>>> Stashed changes
 
 class HangarScene final : public Scene
 {
@@ -16,4 +20,5 @@ protected:
 
 private:
 	GameSession& m_session;
+	CodexPanel* m_codex = nullptr;
 };
