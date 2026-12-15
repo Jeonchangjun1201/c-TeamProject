@@ -1,11 +1,7 @@
 #pragma once
 #include <array>
 #include <cstdint>
-<<<<<<< Updated upstream
 #include <unordered_map>
-=======
-#include <functional>
->>>>>>> Stashed changes
 #include <unordered_set>
 #include <vector>
 #include "Object.h"
@@ -24,11 +20,6 @@ public:
 	MineralField(const IStatReader& stats, const ICamera& camera);
 	~MineralField() override;
 
-<<<<<<< Updated upstream
-=======
-	void SetOnMineralSeen(std::function<void(MineralType, float)> cb) { m_onMineralSeen = std::move(cb); }
-
->>>>>>> Stashed changes
 	void Update() override;
 	void Render(HDC hdc) override;
 
@@ -63,19 +54,8 @@ public:
 	uint32_t GetAliveCount() const { return m_pool.AliveCount(); }
 
 private:
-<<<<<<< Updated upstream
 	static int64_t PackChunk(int32_t cx, int32_t cy);
 	static uint64_t HashU64(uint64_t a, uint64_t b);
-=======
-	MineralHandle AddMineral(Vec2 pos, MineralType type);
-	void PlaceCore();
-	void PlaceFragmentCores();
-	void EnsureChunk(int32_t cx, int32_t cy);
-	void StreamChunksAround(Vec2 worldPos);
-	bool OverlapsExisting(Vec2 pos, float radius) const;
-	static MineralSample ToSample(MineralHandle handle, const MineralEntity& e);
-	static uint64_t PackChunk(int32_t cx, int32_t cy);
->>>>>>> Stashed changes
 
 	void UpdateChunksAround(Vec2 centerPos);
 	void LoadChunk(int32_t cx, int32_t cy);
@@ -97,11 +77,7 @@ private:
 	uint64_t m_runSeed = 1;
 	const IStatReader& m_stats;
 	const ICamera& m_camera;
-<<<<<<< Updated upstream
 
-=======
-	std::function<void(MineralType, float)> m_onMineralSeen;
->>>>>>> Stashed changes
 	MineralPool m_pool;
 	SpatialGrid<MineralHandle> m_grid;
 	MineralHandle m_coreHandle{};
@@ -118,17 +94,9 @@ private:
 	// Cached GDI resources
 	std::array<HBRUSH, ToIndex(MineralType::Count)> m_brushes{};
 	HBRUSH m_flashBrush = nullptr;
-<<<<<<< Updated upstream
 	HBRUSH m_hpBgBrush = nullptr;
 	HBRUSH m_hpFgBrush = nullptr;
 	HPEN m_outlinePen = nullptr;
 	HPEN m_coreRingPen = nullptr;
 	HPEN m_resonancePen = nullptr;
-=======
-	HPEN m_outlinePen = nullptr;
-
-	static constexpr float kChunkSize = 180.f;
-	static constexpr int kGenRadius = 14;      // 초기 원점 반경 (코어 2100 포함)
-	static constexpr int kStreamRadius = 3;    // 플레이어 주변 스트리밍
->>>>>>> Stashed changes
 };

@@ -11,7 +11,7 @@ Feedback::Feedback(Signal<const KillEvent&>& onKill)
 		++m_frameKills;
 		if (ev.isCore)
 			m_frameCoreKill = true;
-		GET_SINGLE(SoundManager)->Play("break", 0.35f);
+		GET_SINGLE(SoundManager)->Play("break", 0.5f);
 	});
 }
 
@@ -22,13 +22,16 @@ Feedback::~Feedback()
 
 void Feedback::Update()
 {
-	// 약한 쾌감용 흔들림 (스트레스용이 아님)
 	if (m_frameKills > 0)
 	{
-		const float addShake = m_frameCoreKill ? 4.f : std::min(2.2f, 0.4f + m_frameKills * 0.25f);
-		m_shakePower = std::min(4.5f, std::max(m_shakePower, addShake));
+		const float addShake = m_frameCoreKill ? 8.f : std::min(5.f, 0.9f + m_frameKills * 0.45f);
+		m_shakePower = std::min(9.f, std::max(m_shakePower, addShake));
+
 		if (m_frameCoreKill)
-			Time::HitStop(0.08f);
+			Time::HitStop(0.14f);
+		else if (m_frameKills >= 4)
+			Time::HitStop(0.035f);
+
 		m_frameKills = 0;
 		m_frameCoreKill = false;
 	}
@@ -38,7 +41,7 @@ void Feedback::Update()
 	{
 		std::uniform_real_distribution<float> dist(-m_shakePower, m_shakePower);
 		GET_SINGLE(Core)->SetShakeOffset({ dist(m_rng), dist(m_rng) });
-		m_shakePower = std::max(0.f, m_shakePower - 32.f * dt);
+		m_shakePower = std::max(0.f, m_shakePower - 28.f * dt);
 	}
 	else
 	{

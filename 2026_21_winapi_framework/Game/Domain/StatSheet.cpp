@@ -6,7 +6,7 @@ StatSheet::StatSheet()
 	SetBase(StatId::Damage, 10.f);
 	SetBase(StatId::FireRate, 3.5f);
 	SetBase(StatId::MoveSpeed, 145.f);
-	SetBase(StatId::Range, 58.f);
+	SetBase(StatId::Range, 95.f);
 	SetBase(StatId::CritChance, 0.05f);
 	SetBase(StatId::CritMultiplier, 1.75f);
 	SetBase(StatId::AreaRadius, 28.f);
@@ -28,9 +28,6 @@ StatSheet::StatSheet()
 	SetBase(StatId::ComboWindow, 0.f);
 	SetBase(StatId::CrystalYield, 0.f);
 	SetBase(StatId::ShardYield, 0.f);
-	SetBase(StatId::OrbitBladeCount, 0.f);
-	SetBase(StatId::OrbitRadius, 36.f);
-	SetBase(StatId::SerpentLength, 0.f);
 	Bake();
 }
 
