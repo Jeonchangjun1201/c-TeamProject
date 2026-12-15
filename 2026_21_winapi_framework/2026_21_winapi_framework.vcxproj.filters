@@ -412,6 +412,9 @@
     <ClCompile Include="Game\World\MineralField.cpp">
       <Filter>Game\World</Filter>
     </ClCompile>
+    <ClCompile Include="Game\World\MineralField_Combat.cpp">
+      <Filter>Game\World</Filter>
+    </ClCompile>
     <ClCompile Include="Game\World\Player.cpp">
       <Filter>Game\World</Filter>
     </ClCompile>

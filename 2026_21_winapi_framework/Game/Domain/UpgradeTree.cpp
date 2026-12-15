@@ -6,7 +6,7 @@ int UpgradeTree::GetLevel(UpgradeId id) const
 	return m_levels[ToIndex(id)];
 }
 
-// 부모 없으면 처음부터 열림. 있으면 부모를 1레벨 이상 찍어야 열린다
+// 부모 없으면 처음부터 열림. 있으면 부모를 1레벨 이상 찍어야 열림
 bool UpgradeTree::IsUnlocked(UpgradeId id) const
 {
 	const UpgradeDef& def = GetUpgradeDef(id);

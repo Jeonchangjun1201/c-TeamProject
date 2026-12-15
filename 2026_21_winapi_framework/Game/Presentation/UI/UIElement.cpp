@@ -13,7 +13,7 @@ void UIElement::Update()
 	const Vec2 mouse = Input::GetMousePos();
 	m_hovered = HitTest(mouse);
 
-	// 누른 순간이 아니라, 뗄 때도 여전히 안쪽이면 클릭으로 처리한다
+	// 누른 순간뿐이 아니라, 뗄 때도 여전히 안쪽이여야만 클릭으로 처리함
 	if (m_hovered && GET_KEYDOWN(Key::LBUTTON))
 	{
 		m_pressed = true;
@@ -34,7 +34,7 @@ void UIElement::Update()
 
 bool UIElement::HitTest(Vec2 point) const
 {
-	const RECT rt = Utils::MakeRect(GetPos(), GetSize()); // 렉트 계산을 통해서 현재 감지 범위를 구함
-	const POINT pt{ static_cast<LONG>(point.x), static_cast<LONG>(point.y) }; // 현재 커서의 위치를 구함
-	return ::PtInRect(&rt, pt) != FALSE; // 커서가 렉트 내부에 있는지에 대한 결과값을 반환함(PtInRect는 BOOL(int)을 반환해서 해당값을 int로 치환하기 위해서 != FALSE 를 활용함)
+	const RECT rt = Utils::MakeRect(GetPos(), GetSize());
+	const POINT pt{ static_cast<LONG>(point.x), static_cast<LONG>(point.y) };
+	return ::PtInRect(&rt, pt) != FALSE;
 }

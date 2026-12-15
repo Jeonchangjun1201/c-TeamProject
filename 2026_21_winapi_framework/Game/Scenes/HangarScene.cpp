@@ -27,7 +27,7 @@ void HangarScene::Init()
 			def.id,
 			m_session.GetUpgrades(),
 			m_session.GetWallet(),
-			// 클릭 시 이 람다로 "어떤 스킬을 살지"만 전달 → 세션이 돈·레벨 처리
+			// 클릭 시 이 람다로 "어떤 스킬을 살지"만 전달 -> 세션이 돈·레벨 처리
 			[this](UpgradeId target)
 			{
 				m_session.BuyUpgrade(target);
@@ -35,7 +35,7 @@ void HangarScene::Init()
 		treeView->TrackNode(node); // 호버 시 정보창에 쓸 수 있게 포인터 등록
 	}
 
-	// DIVE 버튼: Run 씬으로 전환
+	// DIVE(Start) 버튼: Run 씬으로 전환
 	auto* launchBtn = AddObject<UIButton>(Layer::UI, Vec2{ 544.f, 336.f }, Vec2{ 164.f, 28.f }, L"DIVE [ENTER]",
 		[]()
 		{
@@ -47,7 +47,7 @@ void HangarScene::Init()
 
 void HangarScene::OnUpdate()
 {
-	// 키보드 단축: Enter = DIVE, Esc = 타이틀
+	// 키보드 단축: Enter = Start, Esc = 타이틀
 	if (GET_KEYDOWN(Key::ENTER))
 		GET_SINGLE(SceneManager)->LoadScene(L"Run");
 	else if (GET_KEYDOWN(Key::ESC))

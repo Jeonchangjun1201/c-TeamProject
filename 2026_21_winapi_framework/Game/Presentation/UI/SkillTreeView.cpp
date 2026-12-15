@@ -10,7 +10,7 @@ SkillTreeView::SkillTreeView(const UpgradeTree& tree, const IWallet& wallet)
 	SetZOrder(0); // 노드(2)·버튼(3)보다 아래 — 궤도/선이 노드 밑에 깔림
 }
 
-// TrackNode로 등록된 노드를 돌며, 마우스가 올라간(HitTest) 활성 노드를 찾는다
+// TrackNode로 등록된 노드를 돌며, 호버된 활성 노드를 찾는다
 const UpgradeNodeView* SkillTreeView::FindHovered() const
 {
 	const Vec2 mouse = Input::GetMousePos();
@@ -25,7 +25,6 @@ const UpgradeNodeView* SkillTreeView::FindHovered() const
 void SkillTreeView::Update()
 {
 	// 호버 중인 노드가 있으면 정보창(m_focusedId)만 그 스킬 ID로 바꿈
-	// 눌렀는지와 무관 — 올리기만 해도 왼쪽 설명이 바뀜
 	if (const UpgradeNodeView* hovered = FindHovered())
 		m_focusedId = hovered->GetUpgradeId();
 }

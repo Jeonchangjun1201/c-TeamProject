@@ -5,7 +5,7 @@ namespace StatBuilder
 	static void AddBonus(StatSheet& stats, const StatBonus& bonus, float level)
 	{
 		
-		if (bonus.stat == StatId::Count)// Count면 이 칸은 비어 있음 -> 스탯을 안 건드림
+		if (bonus.stat == StatId::Count)// Count면 이 칸은 비어 있음 = 스탯을 안 건드림
 			return;
 
 		
@@ -17,10 +17,10 @@ namespace StatBuilder
 			stats.AddPercent(bonus.stat, bonus.percent * level);// percent: 레벨마다 %. 예) +0.08, 3레벨 -> +0.24
 	}
 
-	
+	//게임 시작시 호출되어서 현재 스킬 스탯과 해금 여부를 반영해주는 함수
 	BuiltStats Build(const std::array<int, UPGRADE_COUNT>& levels)// levels: UpgradeTree가 가진 스킬별 현재 레벨 배열
 	{
-		BuiltStats out; // stats(수치) + features(스킬 해금 여부를 스위치 처럼 on/off) 을 합친 구조체
+		BuiltStats out; // stats(수치) + features(스킬 해금 여부를 스위치 처럼 on/off 하는 클래스) 을 합친 구조체
 		
 		for (const UpgradeDef& def : UPGRADE_TABLE)// 테이블에 정의된 스킬을 전부 순환하면서
 		{
@@ -39,7 +39,7 @@ namespace StatBuilder
 				out.features.Set(def.feature, true);
 		}
 		
-		out.stats.Bake();// 쌓아 둔 flat과 percent를 (base + flat) * (1 + percent) 공식으로 계산하여 최종 값을 계산함
+		out.stats.Bake(); // 쌓아 둔 flat과 percent를 (base + flat) * (1 + percent) 공식으로 계산하여 최종 값을 계산함
 		return out; // 모든 값을 담은 BuiltStats 구조체를 반환
 	}
 }

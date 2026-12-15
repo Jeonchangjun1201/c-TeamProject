@@ -6,7 +6,7 @@
 class Backdrop final : public Object
 {
 public:
-	// drawDepthRings + camera 를 주면 DEPTH_BANDS 거리로 동심원 계층을 그린다
+	// drawDepthRings=true 이고 camera 있으면 DEPTH_BANDS 거리로 링을 그림
 	explicit Backdrop(
 		COLORREF bgColor = RGB(16, 19, 28),
 		bool drawDepthRings = false,
@@ -30,33 +30,28 @@ public:
 	void Render(HDC hdc) override
 	{
 		RECT full{ 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT };
-		::FillRect(hdc, &full, m_bgBrush);
+		::FillRect(hdc, &full, m_bgBrush); // 배경 먼저
 
-		if (!m_drawDepthRings || m_camera == nullptr)
-			return;
+		if (!m_drawDepthRings || !m_camera)
+			return; // Hangar처럼 링 안 쓰는 씬
 
-		// 지금 카메라가 있는 존 이름. 같은 이름의 링만 더 진하게 그린다
-		const float depth = m_camera->GetPos().Length();
-		const wchar_t* zone = GetDepthZoneName(depth);
-
-		// 채우기 없는 원은 프레임워크 GDISelector(Hollow) 사용
-		GDISelector hollow(hdc, BrushType::Hollow);
+		// 지금 카메라(플레이어)가 있는 존 이름
+		const wchar_t* zone = GetDepthZoneName(m_camera->GetPos().Length());
+		GDISelector hollow(hdc, BrushType::Hollow); // 채우기 없이 테두리만
 		HPEN oldPen = (HPEN)::SelectObject(hdc, m_ringPen);
 
 		for (const DepthBand& band : DEPTH_BANDS)
 		{
 			if (band.distance <= 1.f)
-				continue;
+				continue; // Surface(0)는 점 수준이라 스킵
 
-			const bool currentZone = (band.zoneName == zone);
-			::SelectObject(hdc, currentZone ? m_ringHotPen : m_ringPen);
+			// 현재 존이면 진한 펜, 아니면 연한 펜
+			::SelectObject(hdc, band.zoneName == zone ? m_ringHotPen : m_ringPen);
 
-			// 월드 원점 (0,0) 기준 원을 스크린 좌표로 변환. 반지름 = 계층 거리
+			// 월드 원점 기준 원. 반지름 = 그 계층 시작 거리
 			const Vec2 screen = m_camera->WorldToScreen({ 0.f, 0.f });
-			const float diameter = band.distance * 2.f;
-			Utils::DrawEllipse(hdc, screen, { diameter, diameter });
+			Utils::DrawEllipse(hdc, screen, { band.distance * 2.f, band.distance * 2.f });
 		}
-
 		::SelectObject(hdc, oldPen);
 	}
 

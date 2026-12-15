@@ -211,6 +211,7 @@
     <ClCompile Include="Game\Scenes\RunScene.cpp" />
     <ClCompile Include="Game\World\FollowCamera.cpp" />
     <ClCompile Include="Game\World\MineralField.cpp" />
+    <ClCompile Include="Game\World\MineralField_Combat.cpp" />
     <ClCompile Include="Game\World\Player.cpp" />
     <ClCompile Include="Game\World\RunDriver.cpp" />
   </ItemGroup>
