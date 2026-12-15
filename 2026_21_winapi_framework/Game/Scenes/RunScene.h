@@ -15,7 +15,7 @@ public:
 	void Init() override;
 
 protected:
-	void OnBeforeRender(HDC hdc) override;
+	void OnLateUpdate() override;
 	void OnUpdate() override;
 	void OnRelease() override;
 

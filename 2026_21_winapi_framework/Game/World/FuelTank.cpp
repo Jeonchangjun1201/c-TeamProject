@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Game/World/FuelTank.h"
+#include <utility>
 
 FuelTank::FuelTank(float maxFuel)
 	: m_maxFuel(std::max(1.f, maxFuel))
@@ -13,10 +14,7 @@ void FuelTank::Tick(float dt, float drainPerSecond)
 		return;
 	m_remaining = std::max(0.f, m_remaining - dt * std::max(0.f, drainPerSecond));
 	if (m_remaining <= 0.f)
-	{
-		m_empty = true;
-		m_onEmpty.Emit();
-	}
+		ForceEmpty();
 }
 
 void FuelTank::Refill(float seconds)
@@ -32,5 +30,11 @@ void FuelTank::ForceEmpty()
 		return;
 	m_remaining = 0.f;
 	m_empty = true;
-	m_onEmpty.Emit();
+	if (m_onEmpty)
+		m_onEmpty();
+}
+
+void FuelTank::SetOnEmpty(std::function<void()> callback)
+{
+	m_onEmpty = std::move(callback);
 }

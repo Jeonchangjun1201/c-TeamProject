@@ -1,5 +1,5 @@
 #pragma once
-#include "Game/Common/Signal.h"
+#include <functional>
 
 class FuelTank
 {
@@ -14,11 +14,11 @@ public:
 	bool IsEmpty() const { return m_empty; }
 	void ForceEmpty();
 
-	Signal<>& OnEmpty() { return m_onEmpty; }
+	void SetOnEmpty(std::function<void()> callback);
 
 private:
 	float m_maxFuel = 20.f;
-	float m_remaining = 20.f;
+	float m_remaining  =20.f;
 	bool m_empty = false;
-	Signal<> m_onEmpty;
+	std::function<void()> m_onEmpty;
 };

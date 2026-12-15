@@ -77,6 +77,12 @@ void SceneManager::Flush()
 	m_curScene->Flush();
 }
 
+void SceneManager::LateUpdate()
+{
+	if (m_curScene)
+		m_curScene->LateUpdate();
+}
+
 void SceneManager::FixedUpdate(float dt)
 {
 	if (m_curScene != nullptr)

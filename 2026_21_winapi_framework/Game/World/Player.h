@@ -3,8 +3,8 @@
 #include "Object.h"
 #include "Game/Mining/Effects/LaserEmitter.h"
 
-class IMineralQuery;
 class LaserEmitter;
+class IMineralQuery;
 class ICamera;
 class IFeatureFlags;
 class IHitQueue;

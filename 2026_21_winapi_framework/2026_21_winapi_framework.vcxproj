@@ -141,6 +141,7 @@
     <ClInclude Include="Game\Mining\IHitQueue.h" />
     <ClInclude Include="Game\Mining\IMineralQuery.h" />
     <ClInclude Include="Game\Presentation\Backdrop.h" />
+    <ClInclude Include="Game\Presentation\Hud.h" />
     <ClInclude Include="Game\Presentation\UI\SkillTreeLayout.h" />
     <ClInclude Include="Game\Presentation\UI\SkillTreeView.h" />
     <ClInclude Include="Game\Presentation\UI\UIButton.h" />
@@ -152,6 +153,7 @@
     <ClInclude Include="Game\Scenes\RunLedger.h" />
     <ClInclude Include="Game\Scenes\RunScene.h" />
     <ClInclude Include="Game\World\FollowCamera.h" />
+    <ClInclude Include="Game\World\FuelTank.h" />
     <ClInclude Include="Game\World\MineralField.h" />
     <ClInclude Include="Game\World\MineralPool.h" />
     <ClInclude Include="Game\World\Player.h" />
@@ -203,6 +205,7 @@
     </ClCompile>
     <ClCompile Include="Game\Mining\Effects\LaserEmitter.cpp" />
     <ClCompile Include="Game\Presentation\UI\SkillTreeView.cpp" />
+    <ClCompile Include="Game\Presentation\Hud.cpp" />
     <ClCompile Include="Game\Presentation\UI\UIButton.cpp" />
     <ClCompile Include="Game\Presentation\UI\UIElement.cpp" />
     <ClCompile Include="Game\Presentation\UI\UpgradeNodeView.cpp" />
@@ -210,6 +213,7 @@
     <ClCompile Include="Game\Scenes\ResultScene.cpp" />
     <ClCompile Include="Game\Scenes\RunScene.cpp" />
     <ClCompile Include="Game\World\FollowCamera.cpp" />
+    <ClCompile Include="Game\World\FuelTank.cpp" />
     <ClCompile Include="Game\World\MineralField.cpp" />
     <ClCompile Include="Game\World\Player.cpp" />
     <ClCompile Include="Game\World\RunDriver.cpp" />

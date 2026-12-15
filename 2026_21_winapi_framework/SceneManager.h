@@ -16,6 +16,7 @@ public:
 	void Release();
 	void RemoveDeadObjects();
 	void Flush();
+	void LateUpdate();
 	void FixedUpdate(float dt);
 public:
 	void LoadScene(const wstring& sceneName);

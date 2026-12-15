@@ -229,6 +229,9 @@
     <ClInclude Include="Game\Mining\Effects\LaserEmitter.h">
       <Filter>Game\Mining\Effects</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Presentation\Hud.h">
+      <Filter>Game\Presentation</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Presentation\Backdrop.h">
       <Filter>Game\Presentation</Filter>
     </ClInclude>
@@ -261,6 +264,9 @@
     </ClInclude>
     <ClInclude Include="Game\Scenes\RunScene.h">
       <Filter>Game\Scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\World\FuelTank.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
     <ClInclude Include="Game\World\FollowCamera.h">
       <Filter>Game\World</Filter>
@@ -385,6 +391,9 @@
     <ClCompile Include="Game\Mining\Effects\LaserEmitter.cpp">
       <Filter>Game\Mining\Effects</Filter>
     </ClCompile>
+    <ClCompile Include="Game\Presentation\Hud.cpp">
+      <Filter>Game\Presentation</Filter>
+    </ClCompile>
     <ClCompile Include="Game\Presentation\UI\SkillTreeView.cpp">
       <Filter>Game\Presentation\UI</Filter>
     </ClCompile>
@@ -405,6 +414,9 @@
     </ClCompile>
     <ClCompile Include="Game\Scenes\RunScene.cpp">
       <Filter>Game\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\World\FuelTank.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
     <ClCompile Include="Game\World\FollowCamera.cpp">
       <Filter>Game\World</Filter>

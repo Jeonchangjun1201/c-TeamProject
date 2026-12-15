@@ -19,7 +19,7 @@ MoneyDropEffect::~MoneyDropEffect()
 void MoneyDropEffect::Spawn(Vec2 worldPos , std::int64_t coin)
 { 
     std::uniform_real_distribution<float> angle(0.f, 2.f * PI);
-    std::uniform_real_distribution<float> speed(70.f, 140.f);
+    std::uniform_real_distribution<float> speed(0.f, 140.f);
     for(int i =0; i< coin; i++)
     {
 
@@ -36,15 +36,16 @@ void MoneyDropEffect::Update()
     const Vec2 playerPos = m_getPlayerPos();
 
     constexpr float scatterDuration = 0.30f;
-    constexpr float pullStart = 0.45f;
+    constexpr float pullStart = 0.35f;
     constexpr float collectRadius = 8.f;
 
     for(auto& particle : m_particles )
     {
-        const float scatterDt = std::clamp(
-            scatterDuration - particle.timer, 0.f, dt);
-        
-        particle.pos += particle.velocity * scatterDt;
+        if (particle.timer < scatterDuration)
+        {
+            particle.pos += particle.velocity * dt;
+        }
+
         particle.timer += dt;
 
         if (particle.timer < pullStart)

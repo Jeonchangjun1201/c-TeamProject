@@ -56,6 +56,9 @@ void Player::Update()
 
 	if (m_beamFlashTimer > 0.f)
 		m_beamFlashTimer = std::max(0.f, m_beamFlashTimer - dt);
+
+	if (m_fireCooldown > 0.f)
+		m_fireCooldown -= dt;
 }
 
 void Player::TickContactDrill(float dt)
@@ -99,8 +102,7 @@ void Player::FixedUpdate(float dt)
 
 	TickContactDrill(dt);
 
-	if (m_fireCooldown > 0.f)
-		m_fireCooldown -= dt;
+
 
 	if (m_fireCooldown <= 0.f && GET_KEY(Key::LBUTTON))
 	{
@@ -127,35 +129,23 @@ void Player::TryFire()
 		return;
 
 	const Vec2 aim = (target->pos - origin).Normalized();
-	const Vec2 direction = aim.LengthSquared() > 0.f ? aim : m_aimDir;
 
 	if (laser)
 	{
-		m_laser.Fire(origin, direction, shotRange, 8.f, damage * 0.85f, isCrit, m_hitQueue, m_query);
+		m_laser.Fire(origin, aim, shotRange, 8.f, damage * 0.85f, isCrit, m_hitQueue, m_query);
 	}
 	else
 	{
-		std::vector<MineralSample> hits;
-		m_query.QueryRay(origin, direction, shotRange, 0.f, hits);
-		if (!hits.empty())
-		{
-			const auto closest = std::min_element(hits.begin(), hits.end(),
-				[&](const MineralSample& a, const MineralSample& b)
-				{
-					return (a.pos - origin).LengthSquared() < (b.pos - origin).LengthSquared();
-				});
-
-			HitRequest request{};
-			request.pos = closest->pos;
-			request.target = closest->handle;
-			request.damage = damage;
-			request.source = HitSource::Player;
-			request.isCrit = isCrit;
-			m_hitQueue.Push(request);
-		}
+		HitRequest request{};
+		request.pos = target->pos;
+		request.target = target->handle;
+		request.damage = damage;
+		request.source = HitSource::Player;
+		request.isCrit = isCrit;
+		m_hitQueue.Push(request);
 	}
 
-	m_beamEnd = origin + direction * shotRange;
+	m_beamEnd = origin + aim * shotRange;
 	m_beamFlashTimer = laser ? 0.08f : 0.06f;
 	m_beamIsLaser = laser;
 	m_fireCooldown = 1.f / fireRate;

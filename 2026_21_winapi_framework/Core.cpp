@@ -22,8 +22,9 @@ void Core::MainUpdate()
 	}
 	// �����̺�Ʈ ó��
 	GET_SINGLE(SceneManager)->Flush();
-	// ������ ��û�� Sound��û �ؿ��� �޾��ֱ�
 	GET_SINGLE(SoundManager)->Update();
+	GET_SINGLE(SceneManager)->LateUpdate();
+	// ������ ��û�� Sound��û �ؿ��� �޾��ֱ�
 }
 bool Core::Init(HWND hWnd)
 {

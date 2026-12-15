@@ -148,10 +148,10 @@ void MineralField::Render(HDC hdc)
 		HBRUSH useBrush = (e.flashTimer > 0.f) ? m_flashBrush : m_brushes[ToIndex(e.type)];
 		::SelectObject(hdc, useBrush);
 
-		const int l = static_cast<int>(sc.x - e.radius);
-		const int t = static_cast<int>(sc.y - e.radius);
-		const int r = static_cast<int>(sc.x + e.radius);
-		const int b = static_cast<int>(sc.y + e.radius);
+		const int l = (sc.x - e.radius);
+		const int t = (sc.y - e.radius);
+		const int r = (sc.x + e.radius);
+		const int b = (sc.y + e.radius);
 		::Ellipse(hdc, l, t, r, b);
 
 		if (e.hp < e.maxHp)
@@ -313,13 +313,6 @@ HitResult MineralField::ApplyHit(const HitRequest& request)
 {
 	HitResult result{};
 	MineralHandle target = request.target;
-	if (!target.IsValid())
-	{
-		auto found = Nearest(request.pos, 22.f);
-		if (!found.has_value())
-			return result;
-		target = found->handle;
-	}
 
 	MineralEntity* entity = m_pool.Get(target);
 	if (!entity)
@@ -339,8 +332,8 @@ HitResult MineralField::ApplyHit(const HitRequest& request)
 		const float dist = entity->pos.Length();
 		const float yieldBonus = 1.f + std::max(0.f, m_stats.Get(StatId::CrystalYield));
 		const float totalMult = m_stats.Get(StatId::RewardMultiplier)
-			* yieldBonus
-			* GetDepthRewardMultiplier(dist);
+			* yieldBonus //광물배율 
+			* GetDepthRewardMultiplier(dist); //거리에 따른 배율
 		const int64_t reward = Formulas::MineralReward(def.baseReward, totalMult);
 
 		KillEvent ev{};
