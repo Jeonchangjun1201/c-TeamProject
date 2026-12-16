@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "GameViewport.h"
 #include "Window.h"
 #include "Resource.h"
 #include "Core.h"
@@ -52,16 +53,18 @@ void Window::Create()
 {
     // Áß¾Ó ¶ç¿ì±â
     // Ã¢ Á¶Àý
-    DWORD style = WS_OVERLAPPEDWINDOW & ~WS_MAXIMIZEBOX
-                &~WS_SIZEBOX & ~WS_THICKFRAME;
-
-    RECT windowRt = { 0,0, WINDOW_WIDTH * SCALE, WINDOW_HEIGHT * SCALE };
-    ::AdjustWindowRect(&windowRt, style, false);
-    int winW = windowRt.right - windowRt.left;
-    int winH = windowRt.bottom - windowRt.top;
-
-    int windowPosX = (::GetSystemMetrics(SM_CXSCREEN) - winW) / 2;
-    int windowPosY = (::GetSystemMetrics(SM_CYSCREEN) - winH) / 2;
+    const DWORD style = WS_OVERLAPPEDWINDOW;
+    RECT work{0, 0, ::GetSystemMetrics(SM_CXSCREEN), ::GetSystemMetrics(SM_CYSCREEN)};
+    ::SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0);
+    RECT frame{};
+    ::AdjustWindowRect(&frame, style, false);
+    const int borderW = frame.right - frame.left, borderH = frame.bottom - frame.top;
+    const auto size = GameViewport::Fit(
+        std::min<int>(WINDOW_WIDTH * SCALE, work.right - work.left - borderW),
+        std::min<int>(WINDOW_HEIGHT * SCALE, work.bottom - work.top - borderH));
+    const int winW = size.width + borderW, winH = size.height + borderH;
+    const int windowPosX = work.left + (work.right - work.left - winW) / 2;
+    const int windowPosY = work.top + (work.bottom - work.top - winH) / 2;
     m_hWnd = ::CreateWindowW(CLASS_NAME, TITLE_NAME, style,
         windowPosX, windowPosY, winW, winH,
         nullptr, nullptr, m_hInst, nullptr);

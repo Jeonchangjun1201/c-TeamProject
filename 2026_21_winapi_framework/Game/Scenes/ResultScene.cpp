@@ -1,4 +1,5 @@
 ﻿#include "pch.h"
+#include "Game/Presentation/UI/Interface.h"
 #include "Game/Scenes/ResultScene.h"
 #include "SceneManager.h"
 #include "Game/Domain/CoreCollection.h"
@@ -18,12 +19,14 @@ void ResultScene::Init()
 	const std::wstring btnLabel = rep.completedCollection ? L"완료 기록 [Enter]" : L"격납고로 [Enter]";
 	const std::wstring nextScene = rep.completedCollection ? L"Clear" : L"Hangar";
 
-	auto* btn = AddObject<UIButton>(Layer::UI, Vec2{ WINDOW_WIDTH * 0.5f, 304.f }, Vec2{ 260.f, 34.f }, btnLabel,
+	auto* btn = AddObject<UIButton>(Layer::UI, Vec2{ 414, 319 }, Vec2{ 194, 32 }, btnLabel,
 		[nextScene]()
 		{
 			GET_SINGLE(SceneManager)->LoadScene(nextScene);
 		});
-	btn->SetColors(RGB(44, 96, 132), RGB(62, 128, 174), RGB(40, 44, 52));
+	btn->SetColors(RGB(23,106,89),RGB(36,138,118),Ui::edge);
+	AddObject<UIButton>(Layer::UI,Vec2{214,319},Vec2{176,32},L"코어 도감 [Tab]",
+		[](){GET_SINGLE(SceneManager)->LoadScene(L"Codex");});
 }
 
 void ResultScene::OnUpdate()
@@ -37,38 +40,35 @@ void ResultScene::OnUpdate()
 	}
 }
 
-void ResultScene::OnRender(HDC hdc)
+void ResultScene::OnRender(HDC dc)
 {
-	const RunReport& rep = m_session.GetLastReport();
-
-	Utils::DrawTextColorBox(hdc, { WINDOW_WIDTH * 0.5f, 44.f }, { 420.f, 32.f },
-		rep.completedCollection ? L"코어 24종 수집 완료!" : L"탐사 결과",
-		rep.completedCollection ? RGB(255, 195, 95) : RGB(150, 220, 255));
-
-	const std::wstring l1 = std::format(L"최대 깊이  {:.0f}m      탐사 시간  {:.1f}초", rep.maxDistance, rep.elapsedSeconds);
-	const std::wstring l2 = std::format(L"파괴한 광물  {}개      최장 연쇄  {}회", rep.mineralsBroken, rep.maxChainDepth);
-	const std::wstring l3 = std::format(L"광석 +{}     수정 +{}     코어 조각 +{}",
-		rep.earned[ToIndex(Currency::Ore)],
-		rep.earned[ToIndex(Currency::Crystal)],
-		rep.earned[ToIndex(Currency::CoreShard)]);
-
-	Utils::DrawTextColorBox(hdc, { WINDOW_WIDTH * 0.5f, 112.f }, { 520.f, 24.f }, l1, RGB(230, 235, 245));
-	Utils::DrawTextColorBox(hdc, { WINDOW_WIDTH * 0.5f, 144.f }, { 520.f, 24.f }, l2, RGB(230, 235, 245));
-	Utils::DrawTextColorBox(hdc, { WINDOW_WIDTH * 0.5f, 178.f }, { 560.f, 24.f }, l3, RGB(255, 225, 120));
-
-	Utils::DrawTextColorBox(hdc, { 320.f, 252.f }, { 540.f, 24.f },
-		std::format(L"신규 +{}     수집  {} / 24     [Tab] 코어 도감",
-			std::popcount(rep.newCores), std::popcount(m_session.GetProgression().coreMask)), RGB(116, 236, 202));
-	if (rep.coreBroken)
+	using namespace Ui;
+	const auto& rep=m_session.GetLastReport();
+	Text(dc,320,24,520,std::format(L"탐사 결산     /     제 {}회",m_session.GetProgression().totalRuns),dim,11);
+	Box(dc,102,42,436,1,edge);
+	if(rep.newRecord) Text(dc,320,62,400,L"NEW RECORD",gold,14);
+	else Text(dc,320,62,400,L"최대 깊이",dim);
+	const auto depth=int(std::lround(rep.maxDistance));
+	Text(dc,320,98,440,std::format(L"{} m",depth),light,42);
+	Text(dc,320,134,400,rep.newRecord?L"최대 깊이 신기록":std::format(L"최고 기록  {} m",m_session.GetProgression().bestDepth),rep.newRecord?gold:dim,11);
+	Box(dc,102,154,436,62,slate);
+	for(int i=0;i<3;++i)
 	{
-		std::wstring coreTxt;
-		for (size_t tier = 0; tier < RARITY_COUNT; ++tier)
-		{
-			const auto mask = 15u * CoreCollection::Bit(tier, 0);
-			if (!(rep.newCores & mask)) continue;
-			const int count = std::popcount(m_session.GetProgression().coreMask & mask);
-			coreTxt += std::format(L"{} {}/4    ", RARITY_TABLE[tier].name, count);
-		}
-		Utils::DrawTextColorBox(hdc, { WINDOW_WIDTH * 0.5f, 220.f }, { 480.f, 24.f }, coreTxt, RGB(255, 150, 120));
+		const int x=175+i*145;
+		if(i) Box(dc,x-73,165,1,40,edge);
+		Resource(dc,x-25,172,i);
+		Text(dc,x+15,172,64,resources[i],dim,11);
+		Text(dc,x,197,140,std::format(L"+{}",rep.earned[i]),colors[i],17);
 	}
+	const int count=std::popcount(rep.newCores);
+	if(count)
+	{
+		int n=0;
+		for(int k=0;k<24 && n<5;++k)
+			if(rep.newCores&(1u<<k)) CoreIcon(dc,239-13*std::min(count,5)+26*n++,241,k,10);
+		Text(dc,382,241,160,rep.completedCollection?L"코어 24종 수집 완료":std::format(L"새 코어 {}종 해금",count),mint);
+	}
+	else Text(dc,320,241,430,L"이번 탐사에서 새로 발견한 코어가 없습니다",dim,11,DT_CENTER,false);
+	Box(dc,102,261,436,1,edge);
+	Text(dc,320,279,478,std::format(L"파괴한 광물  {}개       /       최장 연쇄  {}회",rep.mineralsBroken,rep.maxChainDepth),dim,11,DT_CENTER,false);
 }

@@ -1,4 +1,5 @@
 ﻿#include "pch.h"
+#include "Game/Presentation/UI/Interface.h"
 #include "Game/Data/RarityTable.h"
 #include "Game/Presentation/Hud.h"
 #include "Game/Data/DepthTable.h"
@@ -20,88 +21,120 @@ Hud::Hud(
 
 namespace
 {
-	constexpr COLORREF panel = RGB(16,25,40), line = RGB(48,66,91), white = RGB(239,244,255);
-	constexpr COLORREF mint = RGB(81,241,204), gold = RGB(255,205,109), muted = RGB(166,182,204);
-	constexpr COLORREF blue = RGB(116,207,255), coral = RGB(255,134,132);
-	constexpr int top = 39, bottom = WINDOW_HEIGHT - 35;
-
-	void Bar(HDC dc, int x, int y, int w, int h, COLORREF color)
+	void DrawDash(HDC dc,float ratio)
 	{
-		RECT rect{ x,y,x+w,y+h };
-		::SetDCBrushColor(dc, color);
-		::FillRect(dc, &rect, (HBRUSH)::GetStockObject(DC_BRUSH));
+		using namespace Ui;
+		const int x=610,y=330;
+		auto pen=::SelectObject(dc,::GetStockObject(NULL_PEN));
+		auto brush=::SelectObject(dc,::GetStockObject(DC_BRUSH));
+		::SetDCBrushColor(dc,edge);
+		::Ellipse(dc,x-20,y-20,x+20,y+20);
+		const bool ready=ratio>=0.999f;
+		const auto c=ready?mint:blue;
+		::SetDCBrushColor(dc,c);
+		if (ready) ::Ellipse(dc,x-20,y-20,x+20,y+20);
+		else if(ratio>0)
+		{
+			POINT arc[66]{{x,y}};
+			const int steps=int(std::ceil(ratio*64));
+			for(int i=0;i<=steps;++i)
+			{
+				const float a=2*PI*ratio*i/steps;
+				arc[i+1]={x+LONG(std::round(20*std::sin(a))),y-LONG(std::round(20*std::cos(a)))};
+			}
+			::Polygon(dc,arc,steps+2);
+		}
+		::SetDCBrushColor(dc,bg);
+		::Ellipse(dc,x-17,y-17,x+17,y+17);
+		for(int i:{x-9,x-1})
+			Poly(dc,{{i,y-7},{i+5,y-7},{i+10,y},{i+5,y+7},{i,y+7},{i+5,y}},ready?mint:dim);
+		::SelectObject(dc,brush);
+		::SelectObject(dc,pen);
 	}
 
-	void TextAt(HDC dc, float x, float y, float w, const std::wstring& text, COLORREF color)
+	void DrawZone(HDC dc,const RunLedger& ledger)
 	{
-		Utils::DrawTextColorBox(dc, {x,y}, {w,22.f}, text, color);
-	}
-
-	void Resource(HDC dc, int x, int64_t amount, COLORREF color)
-	{
-		POINT diamond[] = {{x,13},{x+6,19},{x,25},{x-6,19}};
-		::SetDCBrushColor(dc,color);
-		::Polygon(dc,diamond,4);
-		const auto value = amount >= 1000000 ? std::format(L"{:.1f}M", amount / 1.e6)
-			: amount >= 10000 ? std::format(L"{:.1f}k", amount / 1.e3) : std::to_wstring(amount);
-		TextAt(dc, float(x+31), 19, 46, value, white);
+		using namespace Ui;
+		const float t=ledger.GetElapsed()-ledger.zoneStart;
+		if(ledger.zone<0) return;
+		if(!ledger.firstVisit)
+		{
+			if(t<1.25f)
+			{
+				const int w=int(126*std::clamp((1.25f-t)*5,0.f,1.f));
+				Box(dc,12,43,126,23,bg);
+				Box(dc,12,65,w,1,blue);
+				Text(dc,75,54,126,std::format(L"{} 진입",ZoneName(ledger.zone)),blue,11);
+			}
+			return;
+		}
+		if(t>=2.15f) return;
+		const float phase=std::clamp(std::min(t*5,(2.15f-t)*4),0.f,1.f);
+		const int y=79-int(10*(1-phase)),w=int(45+73*phase);
+		Box(dc,320-w,y-25,2*w,50,bg);
+		for(int side:{-1,1})
+		{
+			Box(dc,320+side*w-1,y-25,2,50,gold);
+			Box(dc,320+side*(w-12)-10,y-25,20,1,gold);
+			Box(dc,320+side*(w-12)-10,y+24,20,1,gold);
+			for(int i=0;i<9 && t<0.8f;++i)
+			{
+				const int px=320+side*int(w+5+t*(14+7*i));
+				Box(dc,px,y+int((i-4)*(3+6*t)),t<0.4f?4:2,2,i%2?gold:mint);
+			}
+		}
+		Text(dc,320,y-12,2*w,L"새 구역 발견",gold,11);
+		Text(dc,320,y+8,2*w,ZoneName(ledger.zone),light,19);
 	}
 }
 
-void Hud::Render(HDC hdc)
+void Hud::Render(HDC dc)
 {
-	const int saved = ::SaveDC(hdc);
-	const Vec2 pos = m_getPlayerPos ? m_getPlayerPos() : Vec2{};
-	::SelectObject(hdc,::GetStockObject(NULL_PEN));
-	::SelectObject(hdc,::GetStockObject(DC_BRUSH));
-	Bar(hdc,0,0,WINDOW_WIDTH,top,panel);
-	Bar(hdc,0,top-1,WINDOW_WIDTH,1,line);
-	const float depth = pos.Length();
-	TextAt(hdc,30,19,60,GetDepthZoneName(depth),muted);
-	TextAt(hdc,86,19,56,std::format(L"{:.0f}m",depth),white);
-	TextAt(hdc,136,19,44,std::format(L"×{:.1f}",GetDepthRewardMultiplier(depth)),gold);
-
-	const float fuel = m_fuel.GetRatio();
-	const COLORREF fuelColor = fuel < 0.25f ? coral : mint;
-	TextAt(hdc,184,19,40,L"연료",fuelColor);
-	for (int i=0; i<18; ++i)
+	using namespace Ui;
+	const int saved=::SaveDC(dc);
+	const float depth=m_getPlayerPos?m_getPlayerPos().Length():0.f;
+	Box(dc,0,0,640,34,bg);
+	Box(dc,0,33,640,1,edge);
+	Text(dc,39,17,74,m_ledger.zone<0?GetDepthZoneName(depth):ZoneName(m_ledger.zone),light);
+	Text(dc,113,17,76,std::format(L"{:.0f}m",depth),dim);
+	const float fuel=std::clamp(m_fuel.GetRatio(),0.f,1.f);
+	const auto tint=fuel<0.25f?coral:mint;
+	// Fuel can with a recessed window, hose and nozzle.
+	Box(dc,208,10,10,14,tint); Box(dc,210,12,6,4,bg);
+	Box(dc,206,23,14,2,tint); Box(dc,218,17,4,2,tint);
+	Box(dc,221,12,2,7,tint); Box(dc,219,10,3,3,tint);
+	Box(dc,231,13,185,8,edge);
+	Box(dc,231,13,int(185*fuel),8,tint);
+	for(int i=1;i<10;++i) Box(dc,231+185*i/10,13,1,8,bg);
+	DrawZone(dc,m_ledger);
+	DrawDash(dc,m_getDashRatio?m_getDashRatio():1.f);
+	const float now=m_ledger.GetElapsed();
+	const float age=now-m_ledger.lastKill;
+	const int combo=m_overdrive.GetCombo();
+	if(combo>0 && age<ComboOverdrive::COMBO_TIMEOUT)
 	{
-		const int x = 207 + i*8;
-		Bar(hdc,x,14,6,11,line);
-		const int width = int(std::ceil(6.f * std::clamp(fuel*18-i,0.f,1.f)));
-		if (width) Bar(hdc,x,14,width,11,fuelColor);
+		const float pop=std::max(0.f,1.f-age*5);
+		const int size=15+int(5*pop);
+		const auto color=m_overdrive.IsOverdrive()?mint:gold;
+		const auto text=std::format(L"{}X Combo!",combo);
+		const int y=64-int(4*pop);
+		Text(dc,550,y+1,160,text,bg,size,DT_RIGHT);
+		Text(dc,549,y,160,text,color,size,DT_RIGHT);
+		Box(dc,542,80,85,3,edge);
+		Box(dc,542,80,int(85*m_overdrive.GetHeat()),3,color);
 	}
-	TextAt(hdc,384,19,64,std::format(L"{:.1f}초",m_fuel.GetRemaining()),fuel < 0.25f ? coral : white);
-	Bar(hdc,426,8,1,23,line);
-	Resource(hdc,445,m_ledger.GetEarned(Currency::Ore),gold);
-	Resource(hdc,512,m_ledger.GetEarned(Currency::Crystal),blue);
-	Resource(hdc,579,m_ledger.GetEarned(Currency::CoreShard),coral);
-
-	const auto& cores = m_ledger.cores;
-	const auto mask = cores.known | cores.found;
-	Bar(hdc,0,bottom,WINDOW_WIDTH,35,panel);
-	Bar(hdc,0,bottom,WINDOW_WIDTH,1,line);
-	const float y = bottom+17.f;
-	TextAt(hdc,42,y,80,L"코어 도감",muted);
-	TextAt(hdc,108,y,64,std::format(L"{} / 24",std::popcount(mask)),white);
-	const bool boost = m_overdrive.IsOverdrive();
-	TextAt(hdc,229,y,120,std::format(L"{} {}",m_overdrive.GetCombo(),boost ? L"연속 · 과부하" : L"연속 채굴"),gold);
-	Bar(hdc,292,bottom+15,98,5,line);
-	Bar(hdc,292,bottom+15,int(98*m_overdrive.GetHeat()),5,gold);
-	const float dash = m_getDashRatio ? m_getDashRatio() : 1.f;
-	TextAt(hdc,490,y,57,L"우클릭",muted);
-	TextAt(hdc,575,y,120,dash >= 0.99f ? L"돌진 준비 완료" : std::format(L"돌진 충전 {:.0f}%",dash*100),mint);
-
-	if (m_ledger.lastDiscovery && m_ledger.GetElapsed() < m_ledger.discoveryUntil)
+	if(m_ledger.lastDiscovery && now<m_ledger.discoveryUntil)
 	{
-		const size_t index = std::countr_zero(m_ledger.lastDiscovery);
-		const size_t tier = index / CoreCollection::Names.size();
-		const auto& grade = RARITY_TABLE[tier];
-		const int count = std::popcount(mask & (15u * CoreCollection::Bit(tier,0)));
-		Bar(hdc,182,45,276,27,panel);
-		TextAt(hdc,320,58,274,std::format(L"{} {} 코어 획득    {} / 4{}",
-			grade.name,CoreCollection::Names[index % CoreCollection::Names.size()],count,
-			count == 4 ? L"  수집 완료" : L""),RGB(grade.r,grade.g,grade.b));
+		const int index=std::countr_zero(m_ledger.lastDiscovery);
+		const float left=m_ledger.discoveryUntil-now;
+		const int x=12-int(35*std::max(0.f,1.f-std::min(left,2.f-left)*6));
+		Box(dc,x,302,211,46,bg);
+		Box(dc,x,302,3,46,Grade(index/4));
+		CoreIcon(dc,x+27,325,index,15+int(4*std::max(0.f,left-1.4f)));
+		const auto& grade=RARITY_TABLE[index/4];
+		Text(dc,x+126,316,154,std::format(L"{} {} 코어 해금",grade.name,CoreCollection::Names[index%4]),light,12,DT_LEFT);
+		const auto mask=m_ledger.cores.known|m_ledger.cores.found;
+		Text(dc,x+126,335,154,CoreCollection::Complete(mask,index%4)?L"계열 완성 · 보너스 획득":L"도감에 새로 등록했습니다",mint,10,DT_LEFT);
 	}
-	::RestoreDC(hdc,saved);
+	::RestoreDC(dc,saved);
 }

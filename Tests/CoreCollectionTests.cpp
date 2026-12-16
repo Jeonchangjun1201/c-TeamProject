@@ -1,4 +1,6 @@
-#include <cassert>
+﻿#include <cassert>
+#include <cmath>
+#include "Game/Presentation/UI/SkillPages.h"
 #include "Game/Domain/CoreCollection.h"
 #include "Game/Domain/GameSession.h"
 
@@ -30,8 +32,52 @@ static void TestWeaponTree()
 	assert(!game.BuyUpgrade(UpgradeId::RicochetDrill));
 }
 
+static void TestCollectionRewards()
+{
+	GameSession game;
+	auto before = game.BuildCurrentStats();
+	RunReport report{};
+	report.maxDistance = 100;
+	report.visitedZones = 3;
+	report.newCores = CoreCollection::All;
+	game.CommitRun(report);
+	assert(game.GetLastReport().newRecord);
+	report.visitedZones = 4;
+	game.CommitRun(report);
+	assert(!game.GetLastReport().newRecord);
+	assert(game.GetProgression().visitedZones == 7);
+	auto after = game.BuildCurrentStats();
+	auto check = [&](StatId id, float factor, float flat = 0.f) {
+		assert(std::abs(after.stats.Get(id) - before.stats.Get(id) * factor - flat) < .001f);
+	};
+	check(StatId::Damage, 1.05f);
+	check(StatId::FireRate, 1.1f);
+	check(StatId::Range, 1.f, 12.f);
+	check(StatId::RewardMultiplier, 1.1f);
+}
+
+static void TestSkillPages()
+{
+	std::array<int, UPGRADE_COUNT> seen{};
+	for (int page = 0; page < 3; ++page)
+	{
+		bool occupied[6][6]{};
+		for (auto cell : SkillPages::Page(page))
+		{
+			assert(cell.col >= 0 && cell.col < 6 && cell.row >= 0 && cell.row < 6);
+			assert(!occupied[cell.col][cell.row]);
+			occupied[cell.col][cell.row] = true;
+			++seen[static_cast<size_t>(cell.id)];
+		}
+	}
+	for (size_t i = 0; i < seen.size(); ++i)
+		assert(seen[i] == (i == static_cast<size_t>(UpgradeId::CoreSingularity) ? 3 : 1));
+}
+
 int main()
 {
+	TestCollectionRewards();
+	TestSkillPages();
 	TestWeaponTree();
 	GameSession session;
 	CoreCollection book;

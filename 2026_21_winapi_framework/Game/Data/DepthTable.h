@@ -26,19 +26,20 @@ constexpr std::array<DepthBand, 6> DEPTH_BANDS = {{
 	{ 1860.f, L"심연",    { 0, 0, 0, 0, 2, 4, 3, 8, 10, 12, 16, 16, 12, 0 } },
 }};
 
-inline const wchar_t* GetDepthZoneName(float distFromOrigin)
+inline int ZoneIndex(float distance)
 {
-	const wchar_t* name = DEPTH_BANDS[0].zoneName;
-	for (const DepthBand& band : DEPTH_BANDS)
-	{
-		if (distFromOrigin + 0.01f < band.distance)
-			break;
-		name = band.zoneName;
-	}
-	if (distFromOrigin >= DEPTH_BANDS.back().distance + 700.f)
-		return L"심연 하층";
-	return name;
+	int zone = 0;
+	for (const auto& band : DEPTH_BANDS)
+		if (distance >= band.distance) ++zone;
+	return distance >= DEPTH_BANDS.back().distance + 700.f ? int(DEPTH_BANDS.size()) : std::max(0,zone-1);
 }
+
+inline const wchar_t* ZoneName(int zone)
+{
+	return zone == int(DEPTH_BANDS.size()) ? L"심연 하층" : DEPTH_BANDS[zone].zoneName;
+}
+
+inline const wchar_t* GetDepthZoneName(float distance) { return ZoneName(ZoneIndex(distance)); }
 
 inline float GetDepthRewardMultiplier(float distFromOrigin)
 {

@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "GameViewport.h"
 #include "Core.h"
 #include "SceneManager.h"
 #include "ResourceManager.h"
@@ -70,7 +71,7 @@ void Core::ReleaseBackBuffer()
 }
 void Core::CreateBackBuffer()
 {
-	m_hBackBit = ::CreateCompatibleBitmap(m_hDC, WINDOW_WIDTH, WINDOW_HEIGHT);
+	m_hBackBit = ::CreateCompatibleBitmap(m_hDC, WINDOW_WIDTH * SCALE, WINDOW_HEIGHT * SCALE);
 	m_hBackDC = ::CreateCompatibleDC(m_hDC);
 	::SelectObject(m_hBackDC, m_hBackBit);
 
@@ -92,42 +93,18 @@ void Core::CreateBackBuffer()
 
 void Core::MainRender()
 {
-	//::SetWindowPos();
-	//::MoveWindow();
-	::PatBlt(m_hBackDC, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, WHITENESS); // 값 채울때
+	RECT client{};
+	if (!::GetClientRect(m_hWnd, &client) || !client.right || !client.bottom) return;
+	::PatBlt(m_hBackDC, 0, 0, WINDOW_WIDTH * SCALE, WINDOW_HEIGHT * SCALE, WHITENESS); // 값 채울때
+	const int saved = ::SaveDC(m_hBackDC);
+	::SetMapMode(m_hBackDC, MM_ANISOTROPIC);
+	::SetWindowExtEx(m_hBackDC, WINDOW_WIDTH, WINDOW_HEIGHT, nullptr);
+	::SetViewportExtEx(m_hBackDC, WINDOW_WIDTH * SCALE, WINDOW_HEIGHT * SCALE, nullptr);
 	GET_SINGLE(SceneManager)->Render(m_hBackDC);
-	//::BitBlt(m_hDC, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, m_hBackDC, 0, 0, SRCCOPY);
-	const int dstW = WINDOW_WIDTH * SCALE;
-	const int dstH = WINDOW_HEIGHT * SCALE;
-	const int ox = (int)std::round(m_shakeOffset.x * SCALE);
-	const int oy = (int)std::round(m_shakeOffset.y * SCALE);
-	if (ox != 0 || oy != 0)
-	{
-		if (ox > 0) ::PatBlt(m_hDC, 0, 0, ox, dstH, BLACKNESS);
-		else if (ox < 0) ::PatBlt(m_hDC, dstW + ox, 0, -ox, dstH, BLACKNESS);
-		if (oy > 0) ::PatBlt(m_hDC, 0, 0, dstW, oy, BLACKNESS);
-		else if (oy < 0) ::PatBlt(m_hDC, 0, dstH + oy, dstW, -oy, BLACKNESS);
-	}
-	::StretchBlt(m_hDC, ox, oy, dstW, dstH,
-				m_hBackDC, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, SRCCOPY);
-	
-	//::PatBlt(m_hBackDC, -MAIN_OFFSET, 0, WINDOW_WIDTH + MAIN_OFFSET, WINDOW_HEIGHT, WHITENESS); // 값 채울때
-	//GET_SINGLE(SceneManager)->Render(m_hBackDC);
-	//::BitBlt(m_hDC, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, m_hBackDC, 0, 0, SRCCOPY);
-	//::BitBlt(m_hSubDC , 0, 0, SUB_WIDTH, WINDOW_HEIGHT, m_hBackDC, -MAIN_OFFSET, 0, SRCCOPY);
-
-	//::Patblt(); // 색칠할때
-	//::Bitblt(); // 그냥 옮길때
-	//::TransparentBlt(); // 색 뺄떄 + 누끼
-	//::StretchBlt(); // 확대 축소, 반전(flip)
-	//::PlgBlt(); // 회전 + 마스크
-	//::AlphaBlend(); // 알파값 조절할때
+	::RestoreDC(m_hBackDC, saved);
+	const auto viewport = GameViewport::Fit(client.right, client.bottom);
+	viewport.Present(m_hDC, m_hBackDC, client.right, client.bottom, m_shakeOffset.x, m_shakeOffset.y);
 }
-
-
-
-
-
 
 void Core::GameLoop()
 {

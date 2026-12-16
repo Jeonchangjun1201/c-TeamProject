@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <array>
 #include <cstdint>
 #include "Game/Common/GameTypes.h"
@@ -12,5 +12,7 @@ struct RunReport
 	std::array<int64_t, ToIndex(Currency::Count)> earned{};
 	bool coreBroken = false;
 	uint32_t newCores = 0;
+	bool newRecord = false;
+	uint32_t visitedZones = 0;
 	bool completedCollection = false;
 };

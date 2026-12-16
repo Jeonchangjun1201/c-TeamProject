@@ -1,5 +1,6 @@
-#pragma once
+﻿#pragma once
 #include <algorithm>
+#include "Game/Data/DepthTable.h"
 #include "Game/Domain/CoreCollection.h"
 #include "Game/Data/MineralTable.h"
 #include <array>
@@ -13,10 +14,27 @@ class RunLedger
 {
 public:
 	CoreCollection cores;
+	uint32_t visitedZones = 0;
+	int zone = -1;
+	bool firstVisit = false;
+	float zoneStart = 0.f;
+	float lastKill = -10.f;
+	void Visit(float distance)
+	{
+		const int next = ZoneIndex(distance);
+		if (zone == next) return;
+		// Avoid retriggering when hovering at a boundary.
+		if (zone >= 0 && next < zone && ZoneIndex(distance + 8.f) == zone) return;
+		zone = next;
+		zoneStart = m_elapsed;
+		firstVisit = !(visitedZones & (1u << zone));
+		visitedZones |= 1u << zone;
+	}
 	uint32_t lastDiscovery = 0;
 	float discoveryUntil = 0.f;
 	void RecordKill(const KillEvent& ev, float comboRewardMultiplier = 1.f)
 	{
+		lastKill = m_elapsed;
 		++m_mineralsBroken;
 		if (ev.isCore && cores.Record(ev.coreBit))
 		{
@@ -64,6 +82,7 @@ public:
 		rep.maxChainDepth = m_maxChainDepth;
 		rep.earned = m_earned;
 		rep.coreBroken = m_coreBroken;
+		rep.visitedZones = visitedZones;
 		rep.newCores = cores.found;
 		return rep;
 	}

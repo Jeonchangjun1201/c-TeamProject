@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "Game/Presentation/UI/UpgradeNodeView.h"
 #include "Game/Presentation/UI/SkillIconDrawer.h"
 #include "Game/Presentation/UI/SkillTreeLayout.h"
@@ -60,7 +60,7 @@ UpgradeNodeView::UpgradeNodeView(
 	, m_onBuy(std::move(onBuy))
 {
 	const UpgradeDef& def = GetUpgradeDef(id);
-	m_radius = def.nodeRadius;
+	m_radius = 10.f;
 	SetPos(SkillTreeLayout::NodePos(def));
 	SetSize({ m_radius * 2.f, m_radius * 2.f });
 	SetZOrder(2);
@@ -68,8 +68,8 @@ UpgradeNodeView::UpgradeNodeView(
 
 bool UpgradeNodeView::HitTest(Vec2 point) const
 {
-	const float hitR = m_radius + 6.f;
-	return (point - GetPos()).LengthSquared() <= hitR * hitR;
+	const auto d = point - GetPos();
+	return d.LengthSquared() <= 16.f*16.f || (std::abs(d.x)<30 && d.y>=15 && d.y<=28);
 }
 
 void UpgradeNodeView::Update()
@@ -170,6 +170,6 @@ void UpgradeNodeView::Render(HDC hdc)
 	::DeleteObject(discBrush);
 	::DeleteObject(discPen);
 
-	const float iconScale = hub ? 1.15f : (def.nodeRadius / 14.f);
+	const float iconScale = 0.82f;
 	SkillIconDrawer::Draw(hdc, def.icon, p, iconScale, iconColor);
 }

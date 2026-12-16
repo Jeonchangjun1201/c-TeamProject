@@ -1,4 +1,4 @@
-#include "Game/Domain/GameSession.h"
+﻿#include "Game/Domain/GameSession.h"
 #include <algorithm>
 #include "Game/Domain/CoreCollection.h"
 
@@ -46,7 +46,10 @@ void GameSession::CommitRun(RunReport report)
 	m_progression.totalMineralsBroken += static_cast<uint64_t>(std::max(0, report.mineralsBroken));
 	m_progression.totalOreEarned += report.earned[ToIndex(Currency::Ore)];
 	m_progression.bestChainDepth = std::max(m_progression.bestChainDepth, report.maxChainDepth);
-	m_progression.bestDepth = std::max(m_progression.bestDepth, static_cast<int>(std::lround(report.maxDistance)));
+	const int depth = static_cast<int>(std::lround(report.maxDistance));
+	report.newRecord = depth > m_progression.bestDepth;
+	m_progression.bestDepth = std::max(m_progression.bestDepth, depth);
+	m_progression.visitedZones |= report.visitedZones;
 
 	report.newCores &= CoreCollection::All & ~m_progression.coreMask;
 	m_progression.coreMask |= report.newCores;
@@ -58,7 +61,7 @@ void GameSession::CommitRun(RunReport report)
 
 BuiltStats GameSession::BuildCurrentStats() const
 {
-	return StatBuilder::Build(m_upgrades.Levels());
+	return StatBuilder::Build(m_upgrades.Levels(), m_progression.coreMask);
 }
 
 void GameSession::ApplySaveData(const SaveData& data)

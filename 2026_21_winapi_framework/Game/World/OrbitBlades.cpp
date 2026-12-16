@@ -1,4 +1,5 @@
-#include "pch.h"
+﻿#include "pch.h"
+#include "Game/Domain/BladeStats.h"
 #include "Game/World/OrbitBlades.h"
 
 OrbitBlades::OrbitBlades(
@@ -36,7 +37,7 @@ void OrbitBlades::FixedUpdate(float dt)
 
 	const int blades = static_cast<int>(m_stats.Get(StatId::OrbitBladeCount));
 	const float radius = 54.f;
-	m_angle += DegToRad(300.f + 18.f * blades) * dt;
+	m_angle += DegToRad(BladeStats::Degrees(blades)) * dt;
 	if (m_angle > 6.2831853f)
 		m_angle -= 6.2831853f;
 
@@ -46,7 +47,7 @@ void OrbitBlades::FixedUpdate(float dt)
 	if (m_hitCooldown > 0.f)
 		return;
 
-	const float dmg = m_stats.Get(StatId::Damage) * 0.48f;
+	const float dmg = BladeStats::Damage(m_stats.Get(StatId::Damage));
 	bool hitAny = false;
 	for (int i = 0; i < blades; ++i)
 	{

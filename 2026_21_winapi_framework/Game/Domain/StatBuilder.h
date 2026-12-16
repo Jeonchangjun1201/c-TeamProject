@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <array>
 #include "Game/Data/UpgradeTable.h"
 #include "Game/Domain/FeatureSet.h"
@@ -12,5 +12,5 @@ struct BuiltStats
 
 namespace StatBuilder
 {
-	BuiltStats Build(const std::array<int, UPGRADE_COUNT>& levels);
+	BuiltStats Build(const std::array<int, UPGRADE_COUNT>& levels, uint32_t cores = 0);
 }

@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "GameViewport.h"
 #include "Input.h"
 #include "Core.h"
 #include "Window.h"
@@ -22,7 +23,10 @@ void Input::Update()
 	POINT pt = {};
 	::GetCursorPos(&pt);
 	::ScreenToClient(hWnd, &pt);
-	m_mousePos = Vec2(pt.x, pt.y) / SCALE;
+	RECT client{};
+	::GetClientRect(hWnd, &client);
+	const auto viewport = GameViewport::Fit(client.right, client.bottom);
+	m_mousePos = Vec2(viewport.GameX(pt.x), viewport.GameY(pt.y));
 
 	// »Ÿ
 	m_wheel = Window::ConsumeWheel() / WHEEL_DELTA;

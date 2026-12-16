@@ -1,8 +1,10 @@
-#include "Game/Domain/StatBuilder.h"
+﻿#include "Game/Domain/StatBuilder.h"
+
+#include "Game/Domain/CoreCollection.h"
 
 namespace StatBuilder
 {
-	BuiltStats Build(const std::array<int, UPGRADE_COUNT>& levels)
+	BuiltStats Build(const std::array<int, UPGRADE_COUNT>& levels, uint32_t cores)
 	{
 		BuiltStats out;
 		for (size_t i = 0; i < UPGRADE_COUNT; ++i)
@@ -34,6 +36,10 @@ namespace StatBuilder
 			}
 		}
 
+		if (CoreCollection::Complete(cores, 0)) out.stats.Multiply(StatId::Damage, 1.05f);
+		if (CoreCollection::Complete(cores, 1)) out.stats.Multiply(StatId::FireRate, 1.1f);
+		if (CoreCollection::Complete(cores, 2)) out.stats.AddFlat(StatId::Range, 12.f);
+		if (CoreCollection::Complete(cores, 3)) out.stats.Multiply(StatId::RewardMultiplier, 1.1f);
 		out.stats.Bake();
 		return out;
 	}

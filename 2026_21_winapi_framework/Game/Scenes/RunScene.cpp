@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "Game/Scenes/RunScene.h"
 #include "Core.h"
 #include "SceneManager.h"
@@ -66,6 +66,8 @@ void RunScene::Init()
 	auto getDashRatio = [player]() { return player->GetDashReadyRatio(); };
 
 	auto& cores = m_ctx->ledger.cores;
+	m_ctx->ledger.visitedZones = m_session.GetProgression().visitedZones;
+	m_ctx->ledger.Visit(0.f);
 	cores.known = m_session.GetProgression().coreMask;
 	const auto& stats = m_ctx->built.stats;
 	if (stats.Get(StatId::OrbitBladeCount) > 0.f)
@@ -145,7 +147,11 @@ void RunScene::OnUpdate()
 
 	m_ctx->ledger.Tick(fDT);
 	if (m_playerPos)
-		m_ctx->ledger.NoteDistance(m_playerPos().Length());
+	{
+		const float distance = m_playerPos().Length();
+		m_ctx->ledger.NoteDistance(distance);
+		m_ctx->ledger.Visit(distance);
+	}
 
 	if (GET_KEYDOWN(Key::ESC))
 	{
