@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include <optional>
 #include "Vec2.h"
 #include "Game/Common/GameTypes.h"
 
@@ -18,7 +19,6 @@ struct KillEvent
 	MineralHandle handle{};
 	Vec2 pos{};
 	MineralType type = MineralType::Stone;
-	Currency currency = Currency::Ore;
 	int64_t reward = 0;
 	float damage = 0.f;
 	HitSource source = HitSource::Player;
@@ -33,5 +33,27 @@ struct DamageEvent
 	float damage = 0.f;
 	HitSource source = HitSource::Player;
 	bool isCrit = false;
-	bool killed = false;
+};
+
+struct HitResult
+{
+	bool applied = false;
+	Vec2 hitPos{};
+	float appliedDamage = 0.f;
+	std::optional<KillEvent> kill;
+};
+
+struct MineralSample
+{
+	MineralHandle handle{};
+	Vec2 pos{};
+	float radius = 0.f;
+};
+
+struct PushOutResult
+{
+	Vec2 correction{};
+	MineralHandle closestHit{};
+	Vec2 hitPos{};
+	bool collided = false;
 };

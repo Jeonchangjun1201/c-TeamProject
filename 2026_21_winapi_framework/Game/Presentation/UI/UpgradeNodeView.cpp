@@ -1,7 +1,6 @@
 ﻿#include "pch.h"
 #include "Game/Presentation/UI/UpgradeNodeView.h"
 #include "Game/Presentation/UI/SkillIconDrawer.h"
-#include "Game/Presentation/UI/SkillTreeLayout.h"
 
 namespace
 {
@@ -52,16 +51,13 @@ namespace
 UpgradeNodeView::UpgradeNodeView(
 	UpgradeId id,
 	const UpgradeTree& tree,
-	const IWallet& wallet,
+	const Wallet& wallet,
 	std::function<void(UpgradeId)> onBuy)
 	: m_id(id)
 	, m_tree(tree)
 	, m_wallet(wallet)
 	, m_onBuy(std::move(onBuy))
 {
-	const UpgradeDef& def = GetUpgradeDef(id);
-	m_radius = 10.f;
-	SetPos(SkillTreeLayout::NodePos(def));
 	SetSize({ m_radius * 2.f, m_radius * 2.f });
 	SetZOrder(2);
 }

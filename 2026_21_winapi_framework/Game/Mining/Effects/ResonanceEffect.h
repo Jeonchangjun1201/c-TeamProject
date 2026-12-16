@@ -1,16 +1,21 @@
 #pragma once
 #include <vector>
-#include "Game/Mining/IHitEffect.h"
+#include "Game/Mining/HitTypes.h"
 
-class ResonanceEffect final : public IOnKillEffect
+class HitQueue;
+class MineralField;
+class StatSheet;
+class FeatureSet;
+
+class ResonanceEffect
 {
 public:
 	void OnKill(
 		const KillEvent& ev,
-		IHitQueue& queue,
-		const IMineralQuery& query,
-		const IStatReader& stats,
-		const IFeatureFlags& features) override;
+		HitQueue& queue,
+		const MineralField& query,
+		const StatSheet& stats,
+		const FeatureSet& features);
 
 private:
 	std::vector<MineralSample> m_scratch;

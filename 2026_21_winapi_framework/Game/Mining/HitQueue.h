@@ -1,11 +1,11 @@
 #pragma once
 #include <deque>
-#include "Game/Mining/IHitQueue.h"
+#include "Game/Mining/HitTypes.h"
 
-class HitQueue final : public IHitQueue
+class HitQueue
 {
 public:
-	void Push(const HitRequest& request) override
+	void Push(const HitRequest& request)
 	{
 		if (m_queue.size() >= MAX_QUEUE_SIZE)
 			return;
@@ -21,8 +21,6 @@ public:
 		return true;
 	}
 
-	void Clear() { m_queue.clear(); }
-	size_t Size() const { return m_queue.size(); }
 
 private:
 	static constexpr size_t MAX_QUEUE_SIZE = 4096;

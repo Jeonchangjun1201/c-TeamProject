@@ -9,7 +9,7 @@
 using namespace Ui;
 using namespace SkillPages;
 
-SkillTreeView::SkillTreeView(const UpgradeTree& tree,const IWallet& wallet,uint32_t cores)
+SkillTreeView::SkillTreeView(const UpgradeTree& tree,const Wallet& wallet,uint32_t cores)
 	: m_tree(tree),m_wallet(wallet),m_cores(cores) {}
 
 void SkillTreeView::ShowPage(int page)
@@ -78,8 +78,8 @@ namespace
 		L"공격력",L"초당 채굴",L"이동 속도",L"사거리",L"치명타 확률",L"치명타 피해",
 		L"충격파 반경",L"충격파 피해",L"연쇄 대상",L"연쇄 거리",L"연쇄 유지율",
 		L"드론 수",L"드론 피해",L"드론 속도",L"최대 연료",L"자원 획득량",L"연료 효율",
-		L"내압 저항",L"연료 회수",L"희귀도",L"돌진 대기",L"과부하",L"연속 채굴",
-		L"추가 수정",L"추가 조각",L"칼날 수",L"드릴 수"
+		L"내압 저항",L"연료 회수",
+		L"보석 보상",L"칼날 수",L"드릴 수"
 	};
 	static_assert(std::size(statNames)==ToIndex(StatId::Count));
 	std::wstring StatText(float n)
@@ -161,11 +161,10 @@ void SkillTreeView::RenderInfoPanel(HDC dc) const
 	if(maxed) Text(dc,520,283,192,L"최대 레벨",gold);
 	else
 	{
-		const int currency=int(def.currency);
-		Resource(dc,436,277,currency);
-		Text(dc,530,277,162,std::format(L"{}  {}개",resources[currency],m_tree.GetNextCost(def.id)),
+		Coin(dc,436,277);
+		Text(dc,530,277,162,std::format(L"{}  {}개",MONEY_NAME,m_tree.GetNextCost(def.id)),
 			m_tree.CanBuy(def.id,m_wallet)?gold:dim,12,DT_LEFT);
-		std::wstring hint=m_tree.CanBuy(def.id,m_wallet)?L"노드 클릭으로 강화":L"자원이 부족합니다";
+		std::wstring hint=m_tree.CanBuy(def.id,m_wallet)?L"노드 클릭으로 강화":L"코인이 부족합니다";
 		if(!m_tree.IsUnlocked(def.id))
 			hint=def.hub?L"연료통·관통 광선·번개 드론 중 하나 필요":
 				std::format(L"{} 1레벨 필요",UPGRADE_TABLE[def.parents[0]].name);
@@ -176,13 +175,9 @@ void SkillTreeView::RenderInfoPanel(HDC dc) const
 void SkillTreeView::RenderWallet(HDC dc) const
 {
 	Box(dc,412,9,216,76,slate);
-	for(int i=0;i<3;++i)
-	{
-		const int y=23+i*24;
-		Resource(dc,435,y,i);
-		Text(dc,487,y,74,resources[i],dim,11,DT_LEFT);
-		Text(dc,562,y,104,std::to_wstring(m_wallet.Get(static_cast<Currency>(i))),colors[i],12,DT_RIGHT);
-	}
+	Coin(dc,435,47);
+	Text(dc,487,47,74,MONEY_NAME,dim,12,DT_LEFT);
+	Text(dc,551,47,126,std::to_wstring(m_wallet.GetMoney()),gold,16,DT_RIGHT);
 }
 
 void SkillTreeView::Render(HDC dc)

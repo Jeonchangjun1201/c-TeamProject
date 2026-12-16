@@ -2,12 +2,12 @@
 #include <algorithm>
 #include <cmath>
 #include "Object.h"
-#include "Game/Common/ICamera.h"
+#include "Game/World/FollowCamera.h"
 
 class Backdrop final : public Object
 {
 public:
-	explicit Backdrop(COLORREF bgColor = RGB(16, 19, 28), bool drawGrid = false, const ICamera* camera = nullptr)
+	explicit Backdrop(COLORREF bgColor = RGB(16, 19, 28), bool drawGrid = false, const FollowCamera* camera = nullptr)
 		: m_bgColor(bgColor)
 		, m_bgBrush(::CreateSolidBrush(bgColor))
 		, m_gridPen(drawGrid ? ::CreatePen(PS_SOLID, 1, RGB(26, 32, 46)) : nullptr)
@@ -107,5 +107,5 @@ private:
 	HPEN m_ringPen = nullptr;
 	HPEN m_originPen = nullptr;
 	bool m_drawGrid = false;
-	const ICamera* m_camera = nullptr;
+	const FollowCamera* m_camera = nullptr;
 };

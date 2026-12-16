@@ -8,8 +8,8 @@ void DroneBrain::Tick(
 	float mineRange,
 	float fireRate,
 	float damage,
-	IHitQueue& hitQueue,
-	const IMineralQuery& query)
+	HitQueue& hitQueue,
+	const MineralField& query)
 {
 	if (m_fireCooldown > 0.f)
 		m_fireCooldown -= dt;

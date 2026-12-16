@@ -68,14 +68,6 @@ void Window::Create()
     m_hWnd = ::CreateWindowW(CLASS_NAME, TITLE_NAME, style,
         windowPosX, windowPosY, winW, winH,
         nullptr, nullptr, m_hInst, nullptr);
-  /*  int subPosX = windowPosX - windowRt.left - MAIN_OFFSET;
-    int subPosY = windowPosY - windowRt.top;
-
-    HWND hSubWnd = ::CreateWindowEx(WS_EX_NOACTIVATE, CLASS_NAME, L"", WS_POPUP,
-        subPosX, subPosY, SUB_WIDTH, WINDOW_HEIGHT, m_hWnd, nullptr, m_hInst, nullptr);
-    ::ShowWindow(hSubWnd, SW_SHOWNOACTIVATE);
-    GET_SINGLE(Core)->SetSubHwnd(hSubWnd);*/
-
 }
 
 void Window::Show(int nCmdShow)
@@ -112,11 +104,6 @@ LRESULT Window::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message)
     {
-    //case WM_MOUSEHWHEEL:
-    //    break;
-    case WM_MOUSEWHEEL:
-        m_wheelDelta += GET_WHEEL_DELTA_WPARAM(wParam);
-        break;
     case WM_DESTROY:
         ::PostQuitMessage(0); // WM_QUIT
         break;

@@ -2,7 +2,7 @@
 #include "Game/World/DroneSwarm.h"
 #include "Game/World/Drone.h"
 
-void DroneSwarm::SpawnForRun(const IStatReader& stats, Vec2 origin, const SpawnCallback& spawnFn)
+void DroneSwarm::SpawnForRun(const StatSheet& stats, Vec2 origin, const SpawnCallback& spawnFn)
 {
 	const int count = std::clamp(static_cast<int>(stats.Get(StatId::DroneCount)), 0, 32);
 	if (count <= 0 || !spawnFn)

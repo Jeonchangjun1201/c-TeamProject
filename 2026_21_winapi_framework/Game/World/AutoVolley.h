@@ -2,16 +2,17 @@
 #include <array>
 #include <functional>
 #include "Object.h"
-#include "Game/Common/ICamera.h"
-#include "Game/Domain/Interfaces.h"
-#include "Game/Mining/IHitQueue.h"
-#include "Game/Mining/IMineralQuery.h"
+#include "Game/World/FollowCamera.h"
+#include "Game/Domain/StatSheet.h"
+#include "Game/Domain/FeatureSet.h"
+#include "Game/Mining/HitQueue.h"
+#include "Game/World/MineralField.h"
 
 class AutoVolley final : public Object
 {
 public:
-	AutoVolley(const IStatReader& stats, const IFeatureFlags& features, IHitQueue& queue,
-		const IMineralQuery& query, const ICamera& camera, std::function<Vec2()> anchor);
+	AutoVolley(const StatSheet& stats, const FeatureSet& features, HitQueue& queue,
+		const MineralField& query, const FollowCamera& camera, std::function<Vec2()> anchor);
 	void FixedUpdate(float dt) override;
 	void Render(HDC hdc) override;
 
@@ -25,11 +26,11 @@ private:
 	};
 	void Launch(Vec2 origin);
 	void Discharge(Vec2 origin);
-	const IStatReader& m_stats;
-	const IFeatureFlags& m_features;
-	IHitQueue& m_queue;
-	const IMineralQuery& m_query;
-	const ICamera& m_camera;
+	const StatSheet& m_stats;
+	const FeatureSet& m_features;
+	HitQueue& m_queue;
+	const MineralField& m_query;
+	const FollowCamera& m_camera;
 	std::function<Vec2()> m_anchor;
 	std::array<Drill, 12> m_drills{};
 	std::vector<Vec2> m_arc;

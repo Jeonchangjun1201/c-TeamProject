@@ -27,7 +27,7 @@ namespace
 	}
 }
 
-MineralField::MineralField(const IStatReader& stats, const ICamera& camera, uint32_t collected)
+MineralField::MineralField(const StatSheet& stats, const FollowCamera& camera, uint32_t collected)
 	: m_stats(stats)
 	, m_camera(camera)
 	, m_grid(40.f)
@@ -104,8 +104,7 @@ void MineralField::SpawnCores(uint32_t collected)
 
 MineralType MineralField::RollTypeForDistance(float dist, uint32_t& rngState) const
 {
-	const float luck = std::max(0.f, m_stats.Get(StatId::RareLuck));
-	return RollMineralAtDistance(dist, luck, Rand01(rngState));
+	return RollMineralAtDistance(dist, Rand01(rngState));
 }
 
 bool MineralField::IsOverlappingExisting(Vec2 pos, float radius) const
@@ -358,7 +357,7 @@ void MineralField::Render(HDC hdc)
 
 MineralSample MineralField::ToSample(MineralHandle handle, const MineralEntity& e)
 {
-	return MineralSample{ handle, e.pos, e.radius, e.type, e.hp, e.maxHp };
+	return MineralSample{ handle, e.pos, e.radius };
 }
 
 void MineralField::QueryCircle(
@@ -517,10 +516,9 @@ HitResult MineralField::ApplyHit(const HitRequest& request)
 	{
 		const MineralDef& def = GetMineralDef(entity->type);
 		float yieldBonus = 1.f;
-		if (def.currency == Currency::Crystal)
+		if (def.type == MineralType::Crystal || def.type == MineralType::Emerald
+			|| def.type == MineralType::Ruby || def.type == MineralType::Sapphire)
 			yieldBonus += std::max(0.f, m_stats.Get(StatId::CrystalYield));
-		else if (def.currency == Currency::CoreShard)
-			yieldBonus += std::max(0.f, m_stats.Get(StatId::ShardYield));
 		const float totalMult = m_stats.Get(StatId::RewardMultiplier) * entity->depthRewardMult * yieldBonus;
 		const int64_t reward = Formulas::MineralReward(def.baseReward, totalMult);
 
@@ -528,7 +526,6 @@ HitResult MineralField::ApplyHit(const HitRequest& request)
 		ev.handle = target;
 		ev.pos = entity->pos;
 		ev.type = entity->type;
-		ev.currency = def.currency;
 		ev.reward = reward;
 		ev.damage = dmg;
 		ev.source = request.source;

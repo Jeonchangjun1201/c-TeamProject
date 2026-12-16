@@ -33,33 +33,21 @@ int64_t UpgradeTree::GetNextCost(UpgradeId id) const
 	return Formulas::UpgradeCost(def.baseCost, def.growthRate, GetLevel(id));
 }
 
-bool UpgradeTree::CanBuy(UpgradeId id, const IWallet& wallet) const
+bool UpgradeTree::CanBuy(UpgradeId id, const Wallet& wallet) const
 {
 	if (!IsUnlocked(id) || IsMaxed(id))
 		return false;
-	const UpgradeDef& def = GetUpgradeDef(id);
-	return wallet.Get(def.currency) >= GetNextCost(id);
+	return wallet.GetMoney() >= GetNextCost(id);
 }
 
-bool UpgradeTree::Buy(UpgradeId id, IWallet& wallet)
+bool UpgradeTree::Buy(UpgradeId id, Wallet& wallet)
 {
 	if (!CanBuy(id, wallet))
 		return false;
-	const UpgradeDef& def = GetUpgradeDef(id);
 	const int64_t cost = GetNextCost(id);
-	if (!wallet.TrySpend(def.currency, cost))
+	if (!wallet.TrySpend(cost))
 		return false;
 
-	int& lv = m_levels[static_cast<size_t>(id)];
-	++lv;
-	m_onUpgraded.Emit(id, lv);
+	++m_levels[static_cast<size_t>(id)];
 	return true;
-}
-
-void UpgradeTree::SetLevels(const std::array<int, UPGRADE_COUNT>& levels)
-{
-	for (size_t i = 0; i < UPGRADE_COUNT; ++i)
-	{
-		m_levels[i] = std::clamp(levels[i], 0, UPGRADE_TABLE[i].maxLevel);
-	}
 }

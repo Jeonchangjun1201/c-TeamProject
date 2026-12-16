@@ -33,7 +33,6 @@ public:
 
 	void Reset()
 	{
-		m_aliveCount = 0;
 		m_freeList.clear();
 		m_freeList.reserve(CAPACITY);
 		for (uint32_t i = 0; i < CAPACITY; ++i)
@@ -56,7 +55,6 @@ public:
 		Slot& slot = m_slots[idx];
 		slot.data = MineralEntity{};
 		slot.data.alive = true;
-		++m_aliveCount;
 		outEntity = &slot.data;
 		return MineralHandle{ idx, slot.generation };
 	}
@@ -71,7 +69,6 @@ public:
 		if (slot.generation == 0)
 			slot.generation = 1;
 		m_freeList.push_back(handle.index);
-		--m_aliveCount;
 		return true;
 	}
 
@@ -121,7 +118,6 @@ public:
 		}
 	}
 
-	uint32_t AliveCount() const { return m_aliveCount; }
 
 private:
 	struct Slot
@@ -132,5 +128,4 @@ private:
 
 	std::array<Slot, CAPACITY> m_slots{};
 	std::vector<uint32_t> m_freeList;
-	uint32_t m_aliveCount = 0;
 };

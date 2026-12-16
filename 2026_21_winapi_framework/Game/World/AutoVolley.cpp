@@ -1,8 +1,8 @@
 #include "pch.h"
 #include "Game/World/AutoVolley.h"
 
-AutoVolley::AutoVolley(const IStatReader& stats, const IFeatureFlags& features, IHitQueue& queue,
-	const IMineralQuery& query, const ICamera& camera, std::function<Vec2()> anchor)
+AutoVolley::AutoVolley(const StatSheet& stats, const FeatureSet& features, HitQueue& queue,
+	const MineralField& query, const FollowCamera& camera, std::function<Vec2()> anchor)
 	: m_stats(stats), m_features(features), m_queue(queue), m_query(query),
 	m_camera(camera), m_anchor(std::move(anchor))
 {

@@ -3,10 +3,10 @@
 #include "Game/World/OrbitBlades.h"
 
 OrbitBlades::OrbitBlades(
-	const IStatReader& stats,
-	IHitQueue& hitQueue,
-	const IMineralQuery& query,
-	const ICamera& camera,
+	const StatSheet& stats,
+	HitQueue& hitQueue,
+	const MineralField& query,
+	const FollowCamera& camera,
 	std::function<Vec2()> getAnchorPos)
 	: m_stats(stats)
 	, m_hitQueue(hitQueue)

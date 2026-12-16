@@ -37,11 +37,9 @@ public:
 		return GetState(key) == KeyState::UP;
 	}
 	static Vec2 GetMousePos() { return m_mousePos; }
-	static float GetWheel() { return m_wheel; }
 private:
 	static constexpr UINT KEY_COUNT = 256;
 	inline static KeyState m_keys[KEY_COUNT] = {};
 	inline static Vec2     m_mousePos = {};
-	inline static int	   m_wheel = 0;
 };
 

@@ -1,8 +1,8 @@
 #pragma once
 #include "Vec2.h"
 #include "Game/Common/GameTypes.h"
-#include "Game/Mining/IHitQueue.h"
-#include "Game/Mining/IMineralQuery.h"
+#include "Game/Mining/HitQueue.h"
+#include "Game/World/MineralField.h"
 
 enum class DroneState : uint8_t
 {
@@ -21,10 +21,9 @@ public:
 		float mineRange,
 		float fireRate,
 		float damage,
-		IHitQueue& hitQueue,
-		const IMineralQuery& query);
+		HitQueue& hitQueue,
+		const MineralField& query);
 
-	DroneState GetState() const { return m_state; }
 	Vec2 GetBeamTarget() const { return m_beamTarget; }
 	bool IsBeaming() const { return m_beamTimer > 0.f; }
 

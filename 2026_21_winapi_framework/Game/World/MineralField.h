@@ -5,50 +5,46 @@
 #include <unordered_set>
 #include <vector>
 #include "Object.h"
-#include "Game/Common/ICamera.h"
-#include "Game/Domain/Interfaces.h"
-#include "Game/Mining/IDamageReceiver.h"
-#include "Game/Mining/IMineralQuery.h"
+#include "Game/World/FollowCamera.h"
+#include "Game/Domain/StatSheet.h"
+#include "Game/Mining/HitTypes.h"
 #include "Game/World/MineralPool.h"
 #include "Game/World/SpatialGrid.h"
 
-class MineralField final : public Object, public IMineralQuery, public IDamageReceiver
+class MineralField final : public Object
 {
 public:
 	static constexpr float CHUNK_SIZE = 220.f;
 
-	MineralField(const IStatReader& stats, const ICamera& camera, uint32_t collected);
+	MineralField(const StatSheet& stats, const FollowCamera& camera, uint32_t collected);
 	~MineralField() override;
 
 	void Update() override;
 	void Render(HDC hdc) override;
 
-	// IMineralQuery
 	void QueryCircle(
 		Vec2 center,
 		float radius,
 		std::vector<MineralSample>& out,
-		MineralHandle exclude = {}) const override;
+		MineralHandle exclude = {}) const;
 
 	void QueryRay(
 		Vec2 origin,
 		Vec2 dir,
 		float maxDistance,
 		float thickness,
-		std::vector<MineralSample>& out) const override;
+		std::vector<MineralSample>& out) const;
 
 	std::optional<MineralSample> Nearest(
 		Vec2 pos,
 		float maxRadius,
-		MineralHandle exclude = {}) const override;
+		MineralHandle exclude = {}) const;
 
-	std::optional<MineralSample> Get(MineralHandle handle) const override;
-	PushOutResult ResolveBodyContact(Vec2 pos, float bodyRadius) const override;
+	std::optional<MineralSample> Get(MineralHandle handle) const;
+	PushOutResult ResolveBodyContact(Vec2 pos, float bodyRadius) const;
 
-	// IDamageReceiver
-	HitResult ApplyHit(const HitRequest& request) override;
+	HitResult ApplyHit(const HitRequest& request);
 
-	uint32_t GetAliveCount() const { return m_pool.AliveCount(); }
 
 private:
 	static int64_t PackChunk(int32_t cx, int32_t cy);
@@ -72,8 +68,8 @@ private:
 
 private:
 	uint64_t m_runSeed = 1;
-	const IStatReader& m_stats;
-	const ICamera& m_camera;
+	const StatSheet& m_stats;
+	const FollowCamera& m_camera;
 
 	MineralPool m_pool;
 	SpatialGrid<MineralHandle> m_grid;

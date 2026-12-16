@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include <cstdint>
 
 struct Progression
@@ -8,7 +8,4 @@ struct Progression
 	uint32_t coreMask = 0;
 
 	uint64_t totalRuns = 0;
-	uint64_t totalMineralsBroken = 0;
-	int64_t totalOreEarned = 0;
-	int bestChainDepth = 0;
 };

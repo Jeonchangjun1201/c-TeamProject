@@ -1,4 +1,4 @@
-﻿#include "pch.h"
+#include "pch.h"
 #include "Game/Presentation/UI/Interface.h"
 #include "SceneManager.h"
 #include "CollisionManager.h"
@@ -49,6 +49,12 @@ void SceneManager::Update()
 {
 	if (m_curScene != nullptr)
 		m_curScene->Update();
+}
+
+void SceneManager::LateUpdate()
+{
+	if (m_curScene)
+		m_curScene->LateUpdate();
 }
 
 void SceneManager::Render(HDC hdc)

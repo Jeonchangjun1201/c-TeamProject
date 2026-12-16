@@ -1,8 +1,8 @@
 #pragma once
 #include <array>
-#include "Game/Domain/Interfaces.h"
+#include "Game/Common/GameTypes.h"
 
-class StatSheet final : public IStatReader
+class StatSheet
 {
 public:
 	StatSheet();
@@ -13,7 +13,7 @@ public:
 	void Multiply(StatId id, float factor);
 	void Bake();
 
-	float Get(StatId id) const override;
+	float Get(StatId id) const;
 
 private:
 	struct Entry

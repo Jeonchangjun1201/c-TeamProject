@@ -3,7 +3,7 @@
 #include "Game/Data/MineralTable.h"
 #include "Game/Data/RarityTable.h"
 
-ParticleSystem::ParticleSystem(Signal<const KillEvent&>& onKill, const ICamera& camera)
+ParticleSystem::ParticleSystem(const FollowCamera& camera)
 	: m_camera(camera)
 	, m_rng(std::random_device{}())
 {
@@ -13,11 +13,6 @@ ParticleSystem::ParticleSystem(Signal<const KillEvent&>& onKill, const ICamera& 
 		const auto& def = MINERAL_TABLE[i];
 		m_brushes[i] = ::CreateSolidBrush(RGB(def.r, def.g, def.b));
 	}
-
-	m_killConn = onKill.Connect([this](const KillEvent& ev)
-	{
-		SpawnBurst(ev);
-	});
 }
 
 ParticleSystem::~ParticleSystem()

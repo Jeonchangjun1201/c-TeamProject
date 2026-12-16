@@ -120,22 +120,19 @@
     <ClInclude Include="Vec2.h" />
     <ClInclude Include="Window.h" />
     <ClInclude Include="Game\Common\GameTypes.h" />
-    <ClInclude Include="Game\Common\ICamera.h" />
-    <ClInclude Include="Game\Common\Signal.h" />
     <ClInclude Include="Game\Data\MineralTable.h" />
     <ClInclude Include="Game\Data\DepthTable.h" />
     <ClInclude Include="Game\Data\UpgradeTable.h" />
     <ClInclude Include="Game\Domain\FeatureSet.h" />
     <ClInclude Include="Game\Domain\Formulas.h" />
     <ClInclude Include="Game\Domain\GameSession.h" />
-    <ClInclude Include="Game\Domain\Interfaces.h" />
+    <ClInclude Include="Game\Domain\BladeStats.h" />
     <ClInclude Include="Game\Domain\Progression.h" />
     <ClInclude Include="Game\Domain\RunReport.h" />
     <ClInclude Include="Game\Domain\StatBuilder.h" />
     <ClInclude Include="Game\Domain\StatSheet.h" />
     <ClInclude Include="Game\Domain\UpgradeTree.h" />
     <ClInclude Include="Game\Domain\Wallet.h" />
-    <ClInclude Include="Game\Mining\EffectFactory.h" />
     <ClInclude Include="Game\Mining\Effects\AreaEffect.h" />
     <ClInclude Include="Game\Mining\Effects\ChainEffect.h" />
     <ClInclude Include="Game\Mining\Effects\LaserEmitter.h" />
@@ -143,10 +140,6 @@
     <ClInclude Include="Game\Mining\HitQueue.h" />
     <ClInclude Include="Game\Mining\HitResolver.h" />
     <ClInclude Include="Game\Mining\HitTypes.h" />
-    <ClInclude Include="Game\Mining\IDamageReceiver.h" />
-    <ClInclude Include="Game\Mining\IHitEffect.h" />
-    <ClInclude Include="Game\Mining\IHitQueue.h" />
-    <ClInclude Include="Game\Mining\IMineralQuery.h" />
     <ClInclude Include="Game\Presentation\Backdrop.h" />
     <ClInclude Include="Game\Presentation\DamageTextSystem.h" />
     <ClInclude Include="Game\Presentation\Feedback.h" />
@@ -154,24 +147,18 @@
     <ClInclude Include="Game\Presentation\LootOrbSystem.h" />
     <ClInclude Include="Game\Presentation\ParticleSystem.h" />
     <ClInclude Include="Game\Presentation\UI\SkillIconDrawer.h" />
-    <ClInclude Include="Game\Presentation\UI\SkillTooltipView.h" />
-    <ClInclude Include="Game\Presentation\UI\SkillTreeLayout.h" />
+    <ClInclude Include="Game\Presentation\UI\Interface.h" />
+    <ClInclude Include="Game\Presentation\UI\SkillPages.h" />
     <ClInclude Include="Game\Presentation\UI\SkillTreeView.h" />
     <ClInclude Include="Game\Presentation\UI\UIButton.h" />
     <ClInclude Include="Game\Presentation\UI\UIElement.h" />
-    <ClInclude Include="Game\Presentation\UI\UIGauge.h" />
-    <ClInclude Include="Game\Presentation\UI\UILabel.h" />
     <ClInclude Include="Game\Presentation\UI\UpgradeNodeView.h" />
-    <ClInclude Include="Game\Save\ISaveStorage.h" />
-    <ClInclude Include="Game\Save\SaveData.h" />
-    <ClInclude Include="Game\Save\SaveFile.h" />
     <ClInclude Include="Game\Scenes\ClearScene.h" />
     <ClInclude Include="Game\Scenes\HangarScene.h" />
     <ClInclude Include="Game\Scenes\ResultScene.h" />
     <ClInclude Include="Game\Scenes\RunContext.h" />
     <ClInclude Include="Game\Scenes\RunLedger.h" />
     <ClInclude Include="Game\Scenes\RunScene.h" />
-    <ClInclude Include="Game\World\ComboOverdrive.h" />
     <ClInclude Include="Game\World\Drone.h" />
     <ClInclude Include="Game\World\OrbitBlades.h" />
     <ClInclude Include="Game\World\AutoVolley.h" />
@@ -182,7 +169,6 @@
     <ClInclude Include="Game\World\MineralField.h" />
     <ClInclude Include="Game\World\MineralPool.h" />
     <ClInclude Include="Game\World\Player.h" />
-    <ClInclude Include="Game\World\RunDriver.h" />
     <ClInclude Include="Game\World\SpatialGrid.h" />
   </ItemGroup>
   <ItemGroup>
@@ -227,7 +213,6 @@
     <ClCompile Include="Game\Domain\Wallet.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="Game\Mining\EffectFactory.cpp" />
     <ClCompile Include="Game\Mining\Effects\AreaEffect.cpp" />
     <ClCompile Include="Game\Mining\Effects\ChainEffect.cpp" />
     <ClCompile Include="Game\Mining\Effects\LaserEmitter.cpp" />
@@ -239,14 +224,10 @@
     <ClCompile Include="Game\Presentation\LootOrbSystem.cpp" />
     <ClCompile Include="Game\Presentation\ParticleSystem.cpp" />
     <ClCompile Include="Game\Presentation\UI\SkillIconDrawer.cpp" />
-    <ClCompile Include="Game\Presentation\UI\SkillTooltipView.cpp" />
     <ClCompile Include="Game\Presentation\UI\SkillTreeView.cpp" />
     <ClCompile Include="Game\Presentation\UI\UIButton.cpp" />
     <ClCompile Include="Game\Presentation\UI\UIElement.cpp" />
-    <ClCompile Include="Game\Presentation\UI\UIGauge.cpp" />
-    <ClCompile Include="Game\Presentation\UI\UILabel.cpp" />
     <ClCompile Include="Game\Presentation\UI\UpgradeNodeView.cpp" />
-    <ClCompile Include="Game\Save\SaveFile.cpp" />
     <ClCompile Include="Game\Scenes\ClearScene.cpp" />
     <ClCompile Include="Game\Scenes\HangarScene.cpp" />
     <ClCompile Include="Game\Scenes\ResultScene.cpp" />
@@ -260,7 +241,6 @@
     <ClCompile Include="Game\World\FuelTank.cpp" />
     <ClCompile Include="Game\World\MineralField.cpp" />
     <ClCompile Include="Game\World\Player.cpp" />
-    <ClCompile Include="Game\World\RunDriver.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="2026_21_winapi_framework.rc" />

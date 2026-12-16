@@ -1,17 +1,22 @@
 #pragma once
 #include <vector>
-#include "Game/Mining/IHitEffect.h"
+#include "Game/Mining/HitTypes.h"
 
-class AreaEffect final : public IOnHitEffect
+class HitQueue;
+class MineralField;
+class StatSheet;
+class FeatureSet;
+
+class AreaEffect
 {
 public:
 	void OnHit(
 		const HitRequest& req,
 		Vec2 hitPos,
-		IHitQueue& queue,
-		const IMineralQuery& query,
-		const IStatReader& stats,
-		const IFeatureFlags& features) override;
+		HitQueue& queue,
+		const MineralField& query,
+		const StatSheet& stats,
+		const FeatureSet& features);
 
 private:
 	std::vector<MineralSample> m_scratch;

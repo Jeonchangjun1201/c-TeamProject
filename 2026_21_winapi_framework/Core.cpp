@@ -25,6 +25,7 @@ void Core::MainUpdate()
 	GET_SINGLE(SceneManager)->Flush();
 	// 위에서 요청한 Sound요청 밑에서 받아주기
 	GET_SINGLE(SoundManager)->Update();
+	GET_SINGLE(SceneManager)->LateUpdate();
 }
 bool Core::Init(HWND hWnd)
 {
@@ -53,19 +54,12 @@ void Core::CleanUp()
 	GET_SINGLE(SoundManager)->Release();
 	GET_SINGLE(ResourceManager)->Release();
 	ReleaseBackBuffer();
-	::ReleaseDC(m_hSubWnd, m_hSubDC);
 	::ReleaseDC(m_hWnd, m_hDC);
 }
 
 
 void Core::ReleaseBackBuffer()
 {
-	::DeleteDC(m_hAlphaDC);
-	::DeleteObject(m_hAlphaBit);
-
-	::DeleteDC(m_hTempDC);
-	::DeleteObject(m_hTempBit);
-
 	::DeleteDC(m_hBackDC);
 	::DeleteObject(m_hBackBit);
 }
@@ -74,21 +68,6 @@ void Core::CreateBackBuffer()
 	m_hBackBit = ::CreateCompatibleBitmap(m_hDC, WINDOW_WIDTH * SCALE, WINDOW_HEIGHT * SCALE);
 	m_hBackDC = ::CreateCompatibleDC(m_hDC);
 	::SelectObject(m_hBackDC, m_hBackBit);
-
-	m_hTempBit = ::CreateCompatibleBitmap(m_hDC, WINDOW_WIDTH, WINDOW_HEIGHT);
-	m_hTempDC = ::CreateCompatibleDC(m_hDC);
-	m_hOldTempBit = (HBITMAP)::SelectObject(m_hTempDC, m_hTempBit);
-
-	m_hAlphaBit = ::CreateCompatibleBitmap(m_hDC, 1, 1);
-	m_hAlphaDC = ::CreateCompatibleDC(m_hDC);
-	m_hOldAlphaBit = (HBITMAP)::SelectObject(m_hAlphaDC, m_hAlphaBit);
-
-
-	//// 멀티 윈도우 버전
-	//m_hBackBit = ::CreateCompatibleBitmap(m_hDC, WINDOW_WIDTH + MAIN_OFFSET, WINDOW_HEIGHT);
-	//m_hBackDC = ::CreateCompatibleDC(m_hDC);
-	//::SelectObject(m_hBackDC, m_hBackBit);
-	//::SetViewportOrgEx(m_hBackDC, MAIN_OFFSET, 0, nullptr);
 }
 
 void Core::MainRender()

@@ -53,20 +53,19 @@ inline float GetDepthHpMultiplier(float distFromOrigin)
 }
 
 // efficiency is a multiplier (base 1). shield is a 0..0.8 reduction of depth pressure.
-inline float FuelDrainPerSecond(float distance, float efficiency, float shield, float overdriveScale)
+inline float FuelDrainPerSecond(float distance, float efficiency, float shield)
 {
 	const float eff = std::max(0.35f, efficiency);
 	const float gate = std::max(0.f, distance - 200.f);
 	const float pressure = std::pow(gate / 740.f, 1.3f);
 	const float shieldK = std::clamp(shield, 0.f, 0.8f);
 	const float drain = (1.f + pressure * (1.f - shieldK)) / eff;
-	return std::max(0.3f, drain) * std::max(0.25f, overdriveScale);
+	return std::max(0.3f, drain);
 }
 
-inline MineralType RollMineralAtDistance(float distance, float rareLuck, float roll01)
+inline MineralType RollMineralAtDistance(float distance, float roll01)
 {
-	const float luck = std::clamp(rareLuck, 0.f, 2.5f);
-	const float sample = std::max(0.f, distance) * (1.f + luck * 0.7f) + luck * 180.f;
+	const float sample = std::max(0.f, distance);
 
 	std::array<float, MINERAL_COUNT> blended{};
 	if (sample <= DEPTH_BANDS.front().distance)
@@ -104,17 +103,7 @@ inline MineralType RollMineralAtDistance(float distance, float rareLuck, float r
 			blended[i] = a.weights[i] + (b.weights[i] - a.weights[i]) * t;
 	}
 
-	for (size_t i = 0; i < MINERAL_COUNT; ++i)
-	{
-		if (MINERAL_TABLE[i].isCore)
-		{
-			blended[i] = 0.f;
-			continue;
-		}
-		const float rarityBonus = 1.f + luck * static_cast<float>(ToIndex(MINERAL_TABLE[i].rarity)) * 0.28f;
-		blended[i] *= rarityBonus;
-	}
-
+	blended[ToIndex(MineralType::Core)] = 0.f;
 	float total = 0.f;
 	for (float w : blended)
 		total += std::max(0.f, w);

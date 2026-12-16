@@ -1,56 +1,22 @@
 ﻿#include "pch.h"
 #include "Game/Scenes/ClearScene.h"
-#include "Core.h"
 #include "SceneManager.h"
 #include "Game/Presentation/Backdrop.h"
 #include "Game/Presentation/UI/Interface.h"
 #include "Game/Presentation/UI/UIButton.h"
 
-namespace
-{
-	bool CopyCard(HDC dc)
-	{
-		// Copy only the record above the controls, at native resolution.
-		constexpr int height=296;
-		HDC dst=::CreateCompatibleDC(dc);
-		if(!dst) return false;
-		HBITMAP bitmap=::CreateCompatibleBitmap(dc,WINDOW_WIDTH*SCALE,height*SCALE);
-		if(!bitmap){::DeleteDC(dst); return false;}
-		auto previous=::SelectObject(dst,bitmap);
-		const int saved=::SaveDC(dc);
-		::SetMapMode(dc,MM_TEXT);
-		const bool copied=::BitBlt(dst,0,0,WINDOW_WIDTH*SCALE,height*SCALE,dc,0,0,SRCCOPY);
-		::RestoreDC(dc,saved);
-		::SelectObject(dst,previous);
-		::DeleteDC(dst);
-		bool ok=false;
-		if(copied && ::OpenClipboard(GET_SINGLE(Core)->GetHwnd()))
-		{
-			ok=::EmptyClipboard() && ::SetClipboardData(CF_BITMAP,bitmap);
-			::CloseClipboard();
-		}
-		if(!ok) ::DeleteObject(bitmap);
-		return ok;
-	}
-}
-
 ClearScene::ClearScene(GameSession& session,bool codex):m_session(session),m_codex(codex){}
 
 void ClearScene::Init()
 {
-	m_message=0;
-	m_copyRequested=false;
 	AddObject<Backdrop>(Layer::BackGround,Ui::bg,false);
-	AddObject<UIButton>(Layer::UI,Vec2{212,322},Vec2{180,30},L"기록 이미지 복사",
-		[this](){m_copyRequested=true;});
-	auto* btn=AddObject<UIButton>(Layer::UI,Vec2{424,322},Vec2{202,30},L"격납고로 [Enter]",
+	auto* btn=AddObject<UIButton>(Layer::UI,Vec2{320,322},Vec2{202,30},L"격납고로 [Enter]",
 		[](){GET_SINGLE(SceneManager)->LoadScene(L"Hangar");});
 	btn->SetColors(RGB(23,106,89),RGB(36,138,118),Ui::edge);
 }
 
 void ClearScene::OnUpdate()
 {
-	m_message-=fDT;
 	if(GET_KEYDOWN(Key::ENTER)||GET_KEYDOWN(Key::ESC)||GET_KEYDOWN(Key::TAB))
 		GET_SINGLE(SceneManager)->LoadScene(L"Hangar");
 }
@@ -88,12 +54,5 @@ void ClearScene::OnRender(HDC dc)
 		Text(dc,582,y,64,full?L"적용 중":std::format(L"{} / 6",count),full?mint:dim,11);
 	}
 	Text(dc,320,271,610,L"금색 점은 이번 탐사에서 얻은 코어입니다. 보너스는 다음 탐사부터 적용됩니다.",dim,11,DT_CENTER,false);
-	if(m_copyRequested)
-	{
-		m_copied=CopyCard(dc);
-		m_copyRequested=false;
-		m_message=2;
-	}
-	Text(dc,320,348,610,m_message>0?(m_copied?L"이미지를 복사했습니다. 원하는 곳에 붙여넣으세요.":L"복사 실패 · 잠시 후 다시 시도하세요."):
-		L"게임을 종료하면 수집 기록과 강화가 초기화됩니다.",m_message>0?gold:dim,10,DT_CENTER,false);
+	Text(dc,320,348,610,L"게임을 종료하면 수집 기록과 강화가 초기화됩니다.",dim,10,DT_CENTER,false);
 }

@@ -1,4 +1,4 @@
-﻿#include "pch.h"
+#include "pch.h"
 #include "Game/Presentation/UI/Interface.h"
 #include "Game/Data/RarityTable.h"
 #include "Game/Presentation/Hud.h"
@@ -7,51 +7,16 @@
 Hud::Hud(
 	const FuelTank& fuel,
 	const RunLedger& ledger,
-	const ComboOverdrive& overdrive,
-	std::function<Vec2()> getPlayerPos,
-	std::function<float()> getDashRatio)
+	std::function<Vec2()> getPlayerPos)
 	: m_fuel(fuel)
 	, m_ledger(ledger)
-	, m_overdrive(overdrive)
 	, m_getPlayerPos(std::move(getPlayerPos))
-	, m_getDashRatio(std::move(getDashRatio))
 {
 	SetZOrder(10);
 }
 
 namespace
 {
-	void DrawDash(HDC dc,float ratio)
-	{
-		using namespace Ui;
-		const int x=610,y=330;
-		auto pen=::SelectObject(dc,::GetStockObject(NULL_PEN));
-		auto brush=::SelectObject(dc,::GetStockObject(DC_BRUSH));
-		::SetDCBrushColor(dc,edge);
-		::Ellipse(dc,x-20,y-20,x+20,y+20);
-		const bool ready=ratio>=0.999f;
-		const auto c=ready?mint:blue;
-		::SetDCBrushColor(dc,c);
-		if (ready) ::Ellipse(dc,x-20,y-20,x+20,y+20);
-		else if(ratio>0)
-		{
-			POINT arc[66]{{x,y}};
-			const int steps=int(std::ceil(ratio*64));
-			for(int i=0;i<=steps;++i)
-			{
-				const float a=2*PI*ratio*i/steps;
-				arc[i+1]={x+LONG(std::round(20*std::sin(a))),y-LONG(std::round(20*std::cos(a)))};
-			}
-			::Polygon(dc,arc,steps+2);
-		}
-		::SetDCBrushColor(dc,bg);
-		::Ellipse(dc,x-17,y-17,x+17,y+17);
-		for(int i:{x-9,x-1})
-			Poly(dc,{{i,y-7},{i+5,y-7},{i+10,y},{i+5,y+7},{i,y+7},{i+5,y}},ready?mint:dim);
-		::SelectObject(dc,brush);
-		::SelectObject(dc,pen);
-	}
-
 	void DrawZone(HDC dc,const RunLedger& ledger)
 	{
 		using namespace Ui;
@@ -64,7 +29,7 @@ namespace
 				const int w=int(126*std::clamp((1.25f-t)*5,0.f,1.f));
 				Box(dc,12,43,126,23,bg);
 				Box(dc,12,65,w,1,blue);
-				Text(dc,75,54,126,std::format(L"{} 진입",ZoneName(ledger.zone)),blue,11);
+				Text(dc,75,54,126,std::format(L"{} ??",ZoneName(ledger.zone)),blue,11);
 			}
 			return;
 		}
@@ -83,7 +48,7 @@ namespace
 				Box(dc,px,y+int((i-4)*(3+6*t)),t<0.4f?4:2,2,i%2?gold:mint);
 			}
 		}
-		Text(dc,320,y-12,2*w,L"새 구역 발견",gold,11);
+		Text(dc,320,y-12,2*w,L"? ?? ??",gold,11);
 		Text(dc,320,y+8,2*w,ZoneName(ledger.zone),light,19);
 	}
 }
@@ -107,21 +72,20 @@ void Hud::Render(HDC dc)
 	Box(dc,231,13,int(185*fuel),8,tint);
 	for(int i=1;i<10;++i) Box(dc,231+185*i/10,13,1,8,bg);
 	DrawZone(dc,m_ledger);
-	DrawDash(dc,m_getDashRatio?m_getDashRatio():1.f);
 	const float now=m_ledger.GetElapsed();
 	const float age=now-m_ledger.lastKill;
-	const int combo=m_overdrive.GetCombo();
-	if(combo>0 && age<ComboOverdrive::COMBO_TIMEOUT)
+	const int combo=m_ledger.GetCombo();
+	if(combo>0)
 	{
 		const float pop=std::max(0.f,1.f-age*5);
 		const int size=15+int(5*pop);
-		const auto color=m_overdrive.IsOverdrive()?mint:gold;
+		const auto color=gold;
 		const auto text=std::format(L"{}X Combo!",combo);
 		const int y=64-int(4*pop);
 		Text(dc,550,y+1,160,text,bg,size,DT_RIGHT);
 		Text(dc,549,y,160,text,color,size,DT_RIGHT);
 		Box(dc,542,80,85,3,edge);
-		Box(dc,542,80,int(85*m_overdrive.GetHeat()),3,color);
+		Box(dc,542,80,int(85*(1.f-age/RunLedger::COMBO_TIMEOUT)),3,color);
 	}
 	if(m_ledger.lastDiscovery && now<m_ledger.discoveryUntil)
 	{
@@ -132,9 +96,9 @@ void Hud::Render(HDC dc)
 		Box(dc,x,302,3,46,Grade(index/4));
 		CoreIcon(dc,x+27,325,index,15+int(4*std::max(0.f,left-1.4f)));
 		const auto& grade=RARITY_TABLE[index/4];
-		Text(dc,x+126,316,154,std::format(L"{} {} 코어 해금",grade.name,CoreCollection::Names[index%4]),light,12,DT_LEFT);
+		Text(dc,x+126,316,154,std::format(L"{} {} ?? ??",grade.name,CoreCollection::Names[index%4]),light,12,DT_LEFT);
 		const auto mask=m_ledger.cores.known|m_ledger.cores.found;
-		Text(dc,x+126,335,154,CoreCollection::Complete(mask,index%4)?L"계열 완성 · 보너스 획득":L"도감에 새로 등록했습니다",mint,10,DT_LEFT);
+		Text(dc,x+126,335,154,CoreCollection::Complete(mask,index%4)?L"?? ?? � ??? ??":L"??? ?? ??????",mint,10,DT_LEFT);
 	}
 	::RestoreDC(dc,saved);
 }

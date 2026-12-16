@@ -76,6 +76,7 @@ void Scene::FixedUpdate(float dt)
 			obj->ComponentFixedUpdate(dt);     // 물리 기반으로 거속시 반영
 		}
 	}
+	OnFixedUpdate(dt);
 }
 void Scene::Flush()
 {

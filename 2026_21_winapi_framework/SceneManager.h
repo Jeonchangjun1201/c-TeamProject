@@ -12,6 +12,7 @@ public:
 	~SceneManager();
 	void Init();
 	void Update(); // ÇöÀç¾À¾Æ update();
+	void LateUpdate();
 	void Render(HDC hdc);
 	void Release();
 	void RemoveDeadObjects();

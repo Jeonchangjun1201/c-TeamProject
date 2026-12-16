@@ -52,14 +52,9 @@ void ResultScene::OnRender(HDC dc)
 	Text(dc,320,98,440,std::format(L"{} m",depth),light,42);
 	Text(dc,320,134,400,rep.newRecord?L"최대 깊이 신기록":std::format(L"최고 기록  {} m",m_session.GetProgression().bestDepth),rep.newRecord?gold:dim,11);
 	Box(dc,102,154,436,62,slate);
-	for(int i=0;i<3;++i)
-	{
-		const int x=175+i*145;
-		if(i) Box(dc,x-73,165,1,40,edge);
-		Resource(dc,x-25,172,i);
-		Text(dc,x+15,172,64,resources[i],dim,11);
-		Text(dc,x,197,140,std::format(L"+{}",rep.earned[i]),colors[i],17);
-	}
+	Coin(dc,287,172);
+	Text(dc,336,172,76,L"획득 코인",dim,11);
+	Text(dc,320,197,400,std::format(L"+{}",rep.earned),gold,18);
 	const int count=std::popcount(rep.newCores);
 	if(count)
 	{

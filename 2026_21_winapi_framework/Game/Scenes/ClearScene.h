@@ -15,7 +15,4 @@ protected:
 private:
 	GameSession& m_session;
 	bool m_codex;
-	bool m_copyRequested = false;
-	bool m_copied = false;
-	float m_message = 0.f;
 };

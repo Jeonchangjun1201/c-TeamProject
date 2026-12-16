@@ -20,9 +20,6 @@ public:												\
 #define GET_KEYUP(key) Input::GetKeyUp(key)
 
 inline const wchar_t* TITLE_NAME = L"2-1 framework";
-constexpr int SUB_WIDTH = 300;
-constexpr int SUB_GAP = 100;
-constexpr int MAIN_OFFSET = SUB_WIDTH + SUB_GAP;
 
 //constexpr int WINDOW_WIDTH = 1280;
 //constexpr int WINDOW_HEIGHT = 720;

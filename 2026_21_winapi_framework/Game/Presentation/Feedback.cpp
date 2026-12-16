@@ -3,16 +3,17 @@
 #include "Core.h"
 #include "SoundManager.h"
 
-Feedback::Feedback(Signal<const KillEvent&>& onKill)
+Feedback::Feedback()
 	: m_rng(std::random_device{}())
 {
-	m_killConn = onKill.Connect([this](const KillEvent& ev)
-	{
-		++m_frameKills;
-		if (ev.isCore)
-			m_frameCoreKill = true;
-		GET_SINGLE(SoundManager)->Play("break", 0.5f);
-	});
+}
+
+void Feedback::OnMineralBroken(const KillEvent& ev)
+{
+	++m_frameKills;
+	if (ev.isCore)
+		m_frameCoreKill = true;
+	GET_SINGLE(SoundManager)->Play("break", 0.5f);
 }
 
 Feedback::~Feedback()

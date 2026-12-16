@@ -2,7 +2,6 @@
 #include "GameViewport.h"
 #include "Input.h"
 #include "Core.h"
-#include "Window.h"
 void Input::Update()
 {
 	HWND hWnd = GET_SINGLE(Core)->GetHwnd();
@@ -27,9 +26,6 @@ void Input::Update()
 	::GetClientRect(hWnd, &client);
 	const auto viewport = GameViewport::Fit(client.right, client.bottom);
 	m_mousePos = Vec2(viewport.GameX(pt.x), viewport.GameY(pt.y));
-
-	// »Ÿ
-	m_wheel = Window::ConsumeWheel() / WHEEL_DELTA;
 }
 
 

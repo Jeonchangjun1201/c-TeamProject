@@ -1,14 +1,10 @@
 #include "pch.h"
 #include "Game/Presentation/DamageTextSystem.h"
 
-DamageTextSystem::DamageTextSystem(Signal<const DamageEvent&>& onDamage, const ICamera& camera)
+DamageTextSystem::DamageTextSystem(const FollowCamera& camera)
 	: m_camera(camera)
 {
 	SetZOrder(2);
-	m_dmgConn = onDamage.Connect([this](const DamageEvent& ev)
-	{
-		Spawn(ev);
-	});
 }
 
 void DamageTextSystem::Spawn(const DamageEvent& ev)

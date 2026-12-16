@@ -8,8 +8,8 @@ int LaserEmitter::Fire(
 	float thickness,
 	float damage,
 	bool isCrit,
-	IHitQueue& queue,
-	const IMineralQuery& query)
+	HitQueue& queue,
+	const MineralField& query)
 {
 	m_scratch.clear();
 	query.QueryRay(origin, dir, maxDistance, thickness, m_scratch);

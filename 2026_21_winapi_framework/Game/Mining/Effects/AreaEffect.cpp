@@ -1,13 +1,16 @@
 #include "pch.h"
+#include "Game/Mining/HitQueue.h"
+#include "Game/World/MineralField.h"
+#include "Game/Domain/FeatureSet.h"
 #include "Game/Mining/Effects/AreaEffect.h"
 
 void AreaEffect::OnHit(
 	const HitRequest& req,
 	Vec2 hitPos,
-	IHitQueue& queue,
-	const IMineralQuery& query,
-	const IStatReader& stats,
-	const IFeatureFlags& features)
+	HitQueue& queue,
+	const MineralField& query,
+	const StatSheet& stats,
+	const FeatureSet& features)
 {
 	if (req.depth >= 3)
 		return;

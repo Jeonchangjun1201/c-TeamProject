@@ -19,11 +19,14 @@ public:
 public:
 	virtual void Init() = 0; // abstract
 	void Update();
+	void LateUpdate() { OnLateUpdate(); }
 	void Render(HDC hdc);
 	void Release();
 	void RemoveDeadObjects();
 	void FixedUpdate(float dt);
 protected:
+	virtual void OnFixedUpdate(float dt) {}
+	virtual void OnLateUpdate() {}
 	virtual void OnUpdate() {}
 	virtual void OnRender(HDC hdc) {}
 	virtual void OnRelease() {}

@@ -2,7 +2,7 @@
 #include <vector>
 #include "Object.h"
 #include "Game/Data/UpgradeTable.h"
-#include "Game/Domain/Interfaces.h"
+#include "Game/Domain/Wallet.h"
 #include "Game/Domain/UpgradeTree.h"
 
 class UpgradeNodeView;
@@ -10,7 +10,7 @@ class UpgradeNodeView;
 class SkillTreeView final : public Object
 {
 public:
-	SkillTreeView(const UpgradeTree& tree, const IWallet& wallet, uint32_t cores);
+	SkillTreeView(const UpgradeTree& tree, const Wallet& wallet, uint32_t cores);
 	void ShowPage(int page);
 
 	void TrackNode(UpgradeNodeView* node) { m_nodes.push_back(node); }
@@ -25,7 +25,7 @@ private:
 
 private:
 	const UpgradeTree& m_tree;
-	const IWallet& m_wallet;
+	const Wallet& m_wallet;
 	std::vector<UpgradeNodeView*> m_nodes;
 	UpgradeId m_focusedId = UpgradeId::DrillPower;
 	uint32_t m_cores;

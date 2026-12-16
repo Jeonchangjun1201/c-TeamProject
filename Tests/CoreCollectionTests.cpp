@@ -1,4 +1,4 @@
-﻿#include <cassert>
+#include <cassert>
 #include <cmath>
 #include "Game/Presentation/UI/SkillPages.h"
 #include "Game/Domain/CoreCollection.h"
@@ -11,7 +11,7 @@ static void TestWeaponTree()
 	assert(count(StatId::OrbitBladeCount) == 0);
 	assert(count(StatId::RicochetCount) == 0);
 	assert(!game.BuyUpgrade(UpgradeId::OrbitBlades));
-	game.GetWallet().Add(Currency::Ore, 5000);
+	game.GetWallet().Add(5000);
 	assert(game.BuyUpgrade(UpgradeId::AreaBlast));
 	assert(game.BuyUpgrade(UpgradeId::ChainLightning));
 	assert(game.BuildCurrentStats().features.Has(FeatureId::ChainLightning));
@@ -89,10 +89,10 @@ int main()
 	assert(!book.Record(first));
 	RunReport run{};
 	run.newCores = book.found;
-	run.earned[0] = 100;
+	run.earned = 100;
 	session.CommitRun(run);
 	assert(!session.GetLastReport().completedCollection);
-	assert(session.GetWallet().Get(Currency::Ore) == 100);
+	assert(session.GetWallet().GetMoney() == 100);
 	CoreCollection next;
 	next.known = session.GetProgression().coreMask;
 	assert(!next.Record(first));
@@ -108,5 +108,5 @@ int main()
 	assert(!session.GetLastReport().completedCollection);
 	GameSession restarted;
 	assert(restarted.GetProgression().coreMask == 0);
-	assert(restarted.GetWallet().Get(Currency::Ore) == 0);
+	assert(restarted.GetWallet().GetMoney() == 0);
 }

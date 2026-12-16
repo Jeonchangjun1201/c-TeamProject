@@ -1,8 +1,8 @@
 #pragma once
 #include <vector>
 #include "Vec2.h"
-#include "Game/Mining/IHitQueue.h"
-#include "Game/Mining/IMineralQuery.h"
+#include "Game/Mining/HitQueue.h"
+#include "Game/World/MineralField.h"
 
 class LaserEmitter
 {
@@ -14,8 +14,8 @@ public:
 		float thickness,
 		float damage,
 		bool isCrit,
-		IHitQueue& queue,
-		const IMineralQuery& query);
+		HitQueue& queue,
+		const MineralField& query);
 
 private:
 	std::vector<MineralSample> m_scratch;
