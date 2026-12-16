@@ -489,24 +489,6 @@ PushOutResult MineralField::ResolveBodyContact(Vec2 pos, float bodyRadius) const
 	return res;
 }
 
-std::optional<Vec2> MineralField::GetCoreWorldPos() const
-{
-	std::optional<Vec2> closest;
-	float best = FLT_MAX;
-	for (auto handle : m_coreHandles)
-	{
-		const auto* core = m_pool.Get(handle);
-		if (!core) continue;
-		const float distance = (core->pos - m_camera.GetPos()).LengthSquared();
-		if (distance < best)
-		{
-			best = distance;
-			closest = core->pos;
-		}
-	}
-	return closest;
-}
-
 HitResult MineralField::ApplyHit(const HitRequest& request)
 {
 	HitResult result{};

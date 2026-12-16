@@ -1,11 +1,11 @@
-#pragma once
+﻿#pragma once
 #include <bit>
 #include <array>
 #include "Game/Common/GameTypes.h"
 
 struct CoreCollection
 {
-	static constexpr std::array Names{ L"DRILL", L"ORBIT", L"ARC", L"DRONE" };
+	static constexpr std::array Names{ L"드릴", L"회전", L"전격", L"드론" };
 	static constexpr size_t Count = Names.size() * RARITY_COUNT;
 	static_assert(Count < 32);
 	static constexpr uint32_t All = (1u << Count) - 1;

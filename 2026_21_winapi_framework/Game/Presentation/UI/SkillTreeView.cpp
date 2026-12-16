@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "Game/Presentation/UI/SkillTreeView.h"
 #include "Game/Presentation/UI/SkillTreeLayout.h"
 #include "Game/Presentation/UI/UpgradeNodeView.h"
@@ -184,31 +184,31 @@ void SkillTreeView::RenderInfoPanel(HDC hdc) const
 
 	if (maxed)
 	{
-		Utils::DrawTextColor(hdc, { 16.f, 56.f }, L"MASTERED", RGB(130, 240, 165));
+		Utils::DrawTextColor(hdc, { 16.f, 56.f }, L"강화 완료", RGB(130, 240, 165));
 	}
 	else if (unlocked)
 	{
-		const wchar_t* curName = L"ORE";
-		if (def.currency == Currency::Crystal) curName = L"CRYSTAL";
-		else if (def.currency == Currency::CoreShard) curName = L"CORE SHARD";
-		const std::wstring costLine = std::format(L"COST: {} {}", m_tree.GetNextCost(m_focusedId), curName);
+		const wchar_t* curName = L"광석";
+		if (def.currency == Currency::Crystal) curName = L"수정";
+		else if (def.currency == Currency::CoreShard) curName = L"코어 조각";
+		const std::wstring costLine = std::format(L"강화 비용  {1} {0}개", m_tree.GetNextCost(m_focusedId), curName);
 		Utils::DrawTextColor(hdc, { 16.f, 56.f }, costLine,
 			canBuy ? RGB(255, 232, 130) : RGB(220, 105, 105));
 	}
 	else
 	{
-		Utils::DrawTextColor(hdc, { 16.f, 56.f }, L"LOCKED - Pierce outer node first", RGB(145, 155, 175));
+		Utils::DrawTextColor(hdc, { 16.f, 56.f }, L"선행 스킬을 먼저 해금하세요", RGB(145, 155, 175));
 	}
 
 	// Description wrapped inside left panel width
-	Utils::DrawTextColorBox(hdc, { 112.f, 92.f }, { 192.f, 38.f }, def.desc,
+	Utils::DrawTextColorBox(hdc, { 112.f, 103.f }, { 192.f, 58.f }, def.desc,
 		RGB(190, 202, 220), DT_LEFT | DT_TOP | DT_WORDBREAK);
 }
 
 void SkillTreeView::RenderBottomWallet(HDC hdc) const
 {
 	// Bottom-center resource counter (matching Fallen Order bottom-center skill points area)
-	const std::wstring resText = std::format(L"ORE: {}    CRYSTAL: {}    CORE SHARD: {}",
+	const std::wstring resText = std::format(L"광석  {}     수정  {}     코어 조각  {}",
 		m_wallet.Get(Currency::Ore),
 		m_wallet.Get(Currency::Crystal),
 		m_wallet.Get(Currency::CoreShard));
@@ -221,8 +221,8 @@ void SkillTreeView::RenderBottomWallet(HDC hdc) const
 	::SelectObject(hdc, oldPen);
 	::DeleteObject(linePen);
 
-	Utils::DrawTextColorBox(hdc, { anchor.x, 318.f }, { 220.f, 12.f },
-		L"OUTER CRUST  >>>  CORE", RGB(105, 122, 148));
+	Utils::DrawTextColorBox(hdc, { anchor.x, 318.f }, { 220.f, 17.f },
+		L"바깥쪽부터 클릭해 강화하세요", RGB(105, 122, 148));
 }
 
 void SkillTreeView::Render(HDC hdc)

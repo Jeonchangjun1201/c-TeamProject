@@ -207,7 +207,7 @@ void Player::FixedUpdate(float dt)
 	if (m_fireCooldown > 0.f)
 		m_fireCooldown -= dt;
 
-	if (m_fireCooldown <= 0.f)
+	if (m_fireCooldown <= 0.f && GET_KEY(Key::LBUTTON))
 	{
 		TryFire();
 	}

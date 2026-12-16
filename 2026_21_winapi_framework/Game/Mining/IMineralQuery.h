@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <optional>
 #include <vector>
 #include "Vec2.h"
@@ -50,5 +50,4 @@ public:
 	// Solid tunneling contact check: pushes a moving circle out of mineral walls and reports contact
 	virtual PushOutResult ResolveBodyContact(Vec2 pos, float bodyRadius) const = 0;
 
-	virtual std::optional<Vec2> GetCoreWorldPos() const = 0;
 };

@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "Game/Scenes/HangarScene.h"
 #include "SceneManager.h"
 #include "Game/Domain/CoreCollection.h"
@@ -34,7 +34,7 @@ void HangarScene::Init()
 		treeView->TrackNode(node);
 	}
 
-	auto* launchBtn = AddObject<UIButton>(Layer::UI, Vec2{ 544.f, 336.f }, Vec2{ 164.f, 28.f }, L"DIVE [ENTER]",
+	auto* launchBtn = AddObject<UIButton>(Layer::UI, Vec2{ 544.f, 336.f }, Vec2{ 164.f, 28.f }, L"탐사 시작 [Enter]",
 		[]()
 		{
 			GET_SINGLE(SceneManager)->LoadScene(L"Run");
@@ -44,7 +44,7 @@ void HangarScene::Init()
 
 	if (m_session.GetProgression().coreMask == CoreCollection::All)
 	{
-		auto* clearBtn = AddObject<UIButton>(Layer::UI, Vec2{ 396.f, 336.f }, Vec2{ 110.f, 24.f }, L"CLEAR STATS",
+		auto* clearBtn = AddObject<UIButton>(Layer::UI, Vec2{ 396.f, 336.f }, Vec2{ 110.f, 24.f }, L"완료 기록",
 			[]()
 			{
 				GET_SINGLE(SceneManager)->LoadScene(L"Clear");
@@ -68,12 +68,12 @@ void HangarScene::OnRender(HDC hdc)
 	const auto& prog = m_session.GetProgression();
 
 	Utils::DrawTextColorBox(hdc, { 582.f, 18.f }, { 96.f, 16.f },
-		L"[ESC] Title", RGB(130, 142, 162), DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
+		L"[Esc] 타이틀", RGB(130, 142, 162), DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
 
 	const std::wstring depthText = (prog.bestDepth > 0)
-		? std::format(L"BEST {:.0f}m", static_cast<float>(prog.bestDepth))
-		: L"BEST --";
+		? std::format(L"최대 깊이 {:.0f}m", static_cast<float>(prog.bestDepth))
+		: L"최대 깊이 --";
 	Utils::DrawTextColorBox(hdc, { 78.f, 336.f }, { 120.f, 24.f }, depthText, RGB(225, 234, 248));
 	Utils::DrawTextColorBox(hdc, { 230.f, 336.f }, { 210.f, 24.f },
-		std::format(L"[TAB] CORES  {} / 24", std::popcount(prog.coreMask)), RGB(150, 168, 190));
+		std::format(L"[Tab] 코어 도감  {} / 24", std::popcount(prog.coreMask)), RGB(150, 168, 190));
 }

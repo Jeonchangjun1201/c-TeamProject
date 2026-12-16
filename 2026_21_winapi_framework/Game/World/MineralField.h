@@ -44,7 +44,6 @@ public:
 
 	std::optional<MineralSample> Get(MineralHandle handle) const override;
 	PushOutResult ResolveBodyContact(Vec2 pos, float bodyRadius) const override;
-	std::optional<Vec2> GetCoreWorldPos() const override;
 
 	// IDamageReceiver
 	HitResult ApplyHit(const HitRequest& request) override;

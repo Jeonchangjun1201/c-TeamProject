@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "Game/Presentation/UI/SkillTooltipView.h"
 #include "Game/Presentation/UI/SkillTreeLayout.h"
 #include "Game/Presentation/UI/SkillTreeView.h"
@@ -25,8 +25,8 @@ void SkillTooltipView::Render(HDC hdc)
 	const bool canBuy = m_upgrades.CanBuy(def.id, m_wallet);
 
 	const std::wstring levelText = !unlocked
-		? L"LOCKED"
-		: (maxed ? L"MAX" : std::format(L"{}/{}", lv, def.maxLevel));
+		? L"잠김"
+		: (maxed ? L"최대" : std::format(L"{}/{}", lv, def.maxLevel));
 
 	SIZE nameSize{};
 	SIZE levelSize{};

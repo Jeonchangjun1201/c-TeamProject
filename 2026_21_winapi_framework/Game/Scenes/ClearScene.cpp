@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "Game/Scenes/ClearScene.h"
 #include "SceneManager.h"
 #include "Game/Data/RarityTable.h"
@@ -15,7 +15,7 @@ void ClearScene::Init()
 {
 	AddObject<Backdrop>(Layer::BackGround, RGB(18, 20, 32), false);
 	auto* btn = AddObject<UIButton>(Layer::UI, Vec2{ WINDOW_WIDTH * 0.5f, m_codex ? 330.f : 304.f }, Vec2{ 220.f, 34.f },
-		L"RETURN TO HANGAR [ENTER]",
+		L"격납고로 [Enter]",
 		[]()
 		{
 			GET_SINGLE(SceneManager)->LoadScene(L"Hangar");
@@ -40,8 +40,8 @@ void ClearScene::OnRender(HDC hdc)
 		{
 			Utils::DrawTextColorBox(hdc, { x, y }, { width, 22.f }, text, color);
 		};
-		label(320, 21, 600, std::format(L"CORE COLLECTION     {} / 24", std::popcount(prog.coreMask)), RGB(255, 218, 124));
-		label(99, 54, 144, L"ORE GRADE", muted);
+		label(320, 21, 600, std::format(L"코어 도감     {} / 24", std::popcount(prog.coreMask)), RGB(255, 218, 124));
+		label(99, 54, 144, L"등급", muted);
 		for (size_t col = 0; col < CoreCollection::Names.size(); ++col)
 		{
 			const float x = 222.f + col * 110.f;
@@ -61,23 +61,23 @@ void ClearScene::OnRender(HDC hdc)
 				RECT cell{ x - 51, int(y) - 11, x + 51, int(y) + 11 };
 				::SetDCBrushColor(hdc, owned ? RGB(grade.r / 5, grade.g / 5, grade.b / 5) : RGB(31, 36, 51));
 				::FillRect(hdc, &cell, (HBRUSH)::GetStockObject(DC_BRUSH));
-				label(float(x), y, 102, owned ? (recent & bit ? L"NEW" : L"FOUND") :
+				label(float(x), y, 102, owned ? (recent & bit ? L"신규" : L"수집 완료") :
 					L"-", owned ? color : muted);
 			}
 		}
-		label(320, 251, 620, L"Break a glowing core with any weapon to collect it.", RGB(206, 223, 244));
-		label(320, 274, 620, L"Follow the arrow. Rarer cores lie farther out.", muted);
-		label(320, 296, 620, L"Session only - progress resets when you quit.", muted);
+		label(320, 251, 620, L"빛나는 코어를 파괴하면 도감에 등록됩니다. 모든 무기로 수집할 수 있습니다.", RGB(206, 223, 244));
+		label(320, 274, 620, L"등급마다 서로 다른 코어가 4종씩 있습니다.", muted);
+		label(320, 296, 620, L"게임을 종료하면 수집 기록과 강화 상태가 초기화됩니다.", muted);
 		return;
 	}
 
 	Utils::DrawTextColorBox(hdc, { WINDOW_WIDTH * 0.5f, 54.f }, { 480.f, 36.f },
-		L"24 / 24 CORES - COLLECTION COMPLETE", RGB(255, 220, 110));
+		L"코어 24종 수집 완료", RGB(255, 220, 110));
 
-	const std::wstring s1 = std::format(L"Total Runs: {}", prog.totalRuns);
-	const std::wstring s2 = std::format(L"Total Minerals Broken: {}", prog.totalMineralsBroken);
-	const std::wstring s3 = std::format(L"Total Ore Earned: {}", prog.totalOreEarned);
-	const std::wstring s4 = std::format(L"Best Chain Depth: {}", prog.bestChainDepth);
+	const std::wstring s1 = std::format(L"총 탐사 횟수  {}회", prog.totalRuns);
+	const std::wstring s2 = std::format(L"파괴한 광물  {}개", prog.totalMineralsBroken);
+	const std::wstring s3 = std::format(L"획득한 광석  {}개", prog.totalOreEarned);
+	const std::wstring s4 = std::format(L"최장 연쇄  {}회", prog.bestChainDepth);
 
 	Utils::DrawTextColorBox(hdc, { WINDOW_WIDTH * 0.5f, 128.f }, { 420.f, 24.f }, s1, RGB(230, 238, 250));
 	Utils::DrawTextColorBox(hdc, { WINDOW_WIDTH * 0.5f, 158.f }, { 420.f, 24.f }, s2, RGB(230, 238, 250));

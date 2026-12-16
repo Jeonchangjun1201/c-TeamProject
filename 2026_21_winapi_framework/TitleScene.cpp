@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "TitleScene.h"
 #include "SceneManager.h"
 void TitleScene::Init()
@@ -17,5 +17,5 @@ void TitleScene::OnRender(HDC hdc)
 	Utils::DrawTextColorBox(hdc, { WINDOW_WIDTH / 2.f, WINDOW_HEIGHT / 2.f - 24.f }, { (float)WINDOW_WIDTH, 40.f },
 		L"CORE BREAKER", RGB(255, 220, 120));
 	Utils::DrawTextColorBox(hdc, { WINDOW_WIDTH / 2.f, WINDOW_HEIGHT / 2.f + 16.f }, { (float)WINDOW_WIDTH, 30.f },
-		L"Press ENTER to Launch", RGB(200, 210, 225));
+		L"[Enter] 격납고로 이동", RGB(200, 210, 225));
 }

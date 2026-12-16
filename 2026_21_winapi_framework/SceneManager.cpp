@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "SceneManager.h"
 #include "CollisionManager.h"
 #include "ResourceManager.h"
@@ -52,8 +52,18 @@ void SceneManager::Update()
 
 void SceneManager::Render(HDC hdc)
 {
-	if (m_curScene != nullptr)
-		m_curScene->Render(hdc);
+	if (!m_curScene) return;
+	struct UiFont
+	{
+		HFONT handle = ::CreateFontW(-13, 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE,
+			HANGEUL_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+			ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Malgun Gothic");
+		~UiFont() { if (handle) ::DeleteObject(handle); }
+	};
+	static const UiFont font;
+	auto previous = font.handle ? ::SelectObject(hdc, font.handle) : nullptr;
+	m_curScene->Render(hdc);
+	if (previous) ::SelectObject(hdc, previous);
 }
 
 void SceneManager::RemoveDeadObjects()

@@ -113,8 +113,6 @@ void RunScene::Init()
 		m_ctx->fuel,
 		m_ctx->ledger,
 		m_ctx->overdrive,
-		m_ctx->camera,
-		*m_field,
 		getPlayerPos,
 		getDashRatio);
 
