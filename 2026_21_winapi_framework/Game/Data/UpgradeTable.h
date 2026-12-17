@@ -105,53 +105,54 @@ struct UpgradeDef
 };
 
 constexpr std::array<UpgradeDef, UPGRADE_COUNT> UPGRADE_TABLE = {{
+
 	{ UpgradeId::DrillPower, L"채굴 드릴", L"드릴 끝을 갈아 기본 공격력을 높입니다.",
-	  { kNoSkillLink, kNoSkillLink, kNoSkillLink }, 8, 12, 1.55f,
+	  { kNoSkillLink, kNoSkillLink, kNoSkillLink }, 8, 25, 1.55f,
 	  false, SkillIcon::DrillHead,
 	  true, StatId::Damage, 5.f, 0.08f, false, StatId::Damage, 0.f, 0.f, false, FeatureId::AreaBlast },
 
 	{ UpgradeId::FireRate, L"고속 모터", L"드릴이 더 자주 광물을 타격합니다.",
-	  { SkillLink(UpgradeId::DrillPower), kNoSkillLink, kNoSkillLink }, 6, 16, 1.6f,
+	  { SkillLink(UpgradeId::DrillPower), kNoSkillLink, kNoSkillLink }, 6, 40, 1.6f,
 	  false, SkillIcon::Chevrons,
 	  true, StatId::FireRate, 0.7f, 0.f, false, StatId::Damage, 0.f, 0.f, false, FeatureId::AreaBlast },
 
 	{ UpgradeId::MoveSpeed, L"추진기", L"이동 속도가 빨라집니다.",
-	  { SkillLink(UpgradeId::DrillPower), kNoSkillLink, kNoSkillLink }, 5, 18, 1.6f,
+	  { SkillLink(UpgradeId::DrillPower), kNoSkillLink, kNoSkillLink }, 5, 45, 1.6f,
 	  false, SkillIcon::Thruster,
 	  true, StatId::MoveSpeed, 22.f, 0.f, false, StatId::Damage, 0.f, 0.f, false, FeatureId::AreaBlast },
 
 	{ UpgradeId::FuelTank, L"연료통", L"한 번에 싣는 연료가 늘어납니다.",
-	  { SkillLink(UpgradeId::FireRate), kNoSkillLink, kNoSkillLink }, 6, 20, 1.62f,
+	  { SkillLink(UpgradeId::FireRate), kNoSkillLink, kNoSkillLink }, 6, 55, 1.62f,
 	  false, SkillIcon::FuelCell,
 	  true, StatId::FuelCapacity, 4.f, 0.f, false, StatId::Damage, 0.f, 0.f, false, FeatureId::AreaBlast },
 
 	{ UpgradeId::AreaBlast, L"충격파", L"광물을 때리면 주변 광물도 함께 맞습니다.",
-	  { kNoSkillLink, kNoSkillLink, kNoSkillLink }, 5, 24, 1.7f,
+	  { kNoSkillLink, kNoSkillLink, kNoSkillLink }, 5, 65, 1.7f,
 	  false, SkillIcon::Shockwave,
 	  true, StatId::AreaRadius, 8.f, 0.f, true, StatId::AreaDamageRatio, 0.08f, 0.f, true, FeatureId::AreaBlast },
 
 	{ UpgradeId::ChainLightning, L"연쇄 번개", L"주기적으로 방전합니다. 광물을 깨면 번개가 옆으로 튑니다.",
-	  { SkillLink(UpgradeId::AreaBlast), kNoSkillLink, kNoSkillLink }, 5, 36, 1.75f,
+	  { SkillLink(UpgradeId::AreaBlast), kNoSkillLink, kNoSkillLink }, 5, 130, 1.75f,
 	  false, SkillIcon::Bolt,
 	  true, StatId::ChainCount, 1.f, 0.f, true, StatId::ChainRange, 10.f, 0.f, true, FeatureId::ChainLightning },
 
 	{ UpgradeId::ResonanceAmp, L"공명 폭발", L"공명석이 더 넓고 강하게 폭발합니다.",
-	  { SkillLink(UpgradeId::AreaBlast), kNoSkillLink, kNoSkillLink }, 1, 4, 2.f,
+	  { SkillLink(UpgradeId::AreaBlast), kNoSkillLink, kNoSkillLink }, 1, 90, 2.f,
 	  false, SkillIcon::Diamond,
 	  false, StatId::Damage, 0.f, 0.f, false, StatId::Damage, 0.f, 0.f, true, FeatureId::ResonanceBurst },
 
 	{ UpgradeId::LaserBeam, L"관통 광선", L"드릴 대신 일직선으로 광물을 관통하는 광선을 쏩니다.",
-	  { SkillLink(UpgradeId::ChainLightning), kNoSkillLink, kNoSkillLink }, 1, 6, 2.f,
+	  { SkillLink(UpgradeId::ChainLightning), kNoSkillLink, kNoSkillLink }, 1, 200, 2.f,
 	  false, SkillIcon::Laser,
 	  true, StatId::Range, 24.f, 0.f, false, StatId::Damage, 0.f, 0.f, true, FeatureId::LaserBeam },
 
 	{ UpgradeId::SynAreaChain, L"낙뢰 폭발", L"번개가 닿은 곳에 충격파가 퍼집니다.",
-	  { SkillLink(UpgradeId::ChainLightning), kNoSkillLink, kNoSkillLink }, 1, 8, 2.f,
+	  { SkillLink(UpgradeId::ChainLightning), kNoSkillLink, kNoSkillLink }, 1, 240, 2.f,
 	  false, SkillIcon::Nova,
 	  false, StatId::Damage, 0.f, 0.f, false, StatId::Damage, 0.f, 0.f, true, FeatureId::Syn_AreaChain },
 
-	{ UpgradeId::DroneBay, L"채굴 드론", L"주변 광물을 스스로 캐는 드론을 띄웁니다.",
-	  { kNoSkillLink, kNoSkillLink, kNoSkillLink }, 5, 28, 1.8f,
+	{ UpgradeId::DroneBay, L"코어 굴착 드론", L"직접 타격한 코어를 우선 채굴합니다. 지정한 코어에는 3배 피해를 줍니다.",
+	  { kNoSkillLink, kNoSkillLink, kNoSkillLink }, 5, 120, 1.8f,
 	  false, SkillIcon::DroneFrame,
 	  true, StatId::DroneCount, 1.f, 0.f, false, StatId::Damage, 0.f, 0.f, false, FeatureId::AreaBlast },
 
@@ -301,13 +302,13 @@ constexpr std::array<UpgradeDef, UPGRADE_COUNT> UPGRADE_TABLE = {{
 	  false, SkillIcon::Nova,
 	  true, StatId::AreaDamageRatio, 0.10f, 0.f, false, StatId::Damage, 0.f, 0.f, false, FeatureId::AreaBlast },
 
-	{ UpgradeId::OrbitBlades, L"회전 칼날", L"칼날이 기체 주위를 돌며 닿는 광물을 베어냅니다.",
-	  { kNoSkillLink, kNoSkillLink, kNoSkillLink }, 5, 18, 1.75f,
+	{ UpgradeId::OrbitBlades, L"채굴 채찍", L"좌우를 번갈아 휘둘러 한 줄의 광물을 타격합니다. 3레벨부터 양쪽을 동시에 칩니다.",
+	  { kNoSkillLink, kNoSkillLink, kNoSkillLink }, 5, 80, 1.75f,
 	  false, SkillIcon::Orbit,
 	  true, StatId::OrbitBladeCount, 1.f },
 
 	{ UpgradeId::RicochetDrill, L"반사 드릴", L"광물에 맞으면 다음 표적으로 튕기는 드릴을 발사합니다.",
-	  { kNoSkillLink, kNoSkillLink, kNoSkillLink }, 5, 24, 1.75f,
+	  { kNoSkillLink, kNoSkillLink, kNoSkillLink }, 5, 100, 1.75f,
 	  false, SkillIcon::Ricochet,
 	  true, StatId::RicochetCount, 1.f },
 }};

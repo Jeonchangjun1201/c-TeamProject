@@ -44,7 +44,11 @@ void Drone::FixedUpdate(float dt)
 
 	const float dmg = m_stats.Get(StatId::Damage) * m_stats.Get(StatId::DroneDamageRatio);
 	const float fireRate = std::max(1.f, m_stats.Get(StatId::FireRate) * 0.7f);
-	m_brain.Tick(dt, pos, speed, 42.f, fireRate, dmg, m_hitQueue, m_query);
+	MineralHandle focusedCore{};
+	const auto core = m_query.Get(m_query.GetFocusedCore());
+	if (core && (core->pos - (m_getAnchorPos ? m_getAnchorPos() : pos)).LengthSquared() <= 180.f * 180.f)
+		focusedCore = core->handle;
+	m_brain.Tick(dt, pos, speed, 42.f, fireRate, dmg, focusedCore, m_hitQueue, m_query);
 	SetPos(pos);
 }
 

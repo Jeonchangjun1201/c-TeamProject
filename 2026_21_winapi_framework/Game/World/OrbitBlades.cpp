@@ -2,12 +2,13 @@
 #include "Game/Domain/BladeStats.h"
 #include "Game/World/OrbitBlades.h"
 
-OrbitBlades::OrbitBlades(
-	const StatSheet& stats,
-	HitQueue& hitQueue,
-	const MineralField& query,
-	const FollowCamera& camera,
-	std::function<Vec2()> getAnchorPos)
+namespace
+{
+	constexpr float FlashTime = 0.19f;
+}
+
+OrbitBlades::OrbitBlades(const StatSheet& stats, HitQueue& hitQueue, const MineralField& query,
+	const FollowCamera& camera, std::function<Vec2()> getAnchorPos)
 	: m_stats(stats)
 	, m_hitQueue(hitQueue)
 	, m_query(query)
@@ -15,99 +16,87 @@ OrbitBlades::OrbitBlades(
 	, m_getAnchorPos(std::move(getAnchorPos))
 {
 	SetZOrder(1);
-	m_bladePen = ::CreatePen(PS_SOLID, 2, RGB(255, 230, 140));
-	m_bladeBrush = ::CreateSolidBrush(RGB(255, 210, 90));
-	m_orbitPen = ::CreatePen(PS_DOT, 1, RGB(180, 150, 60));
+	m_bladePen = ::CreatePen(PS_SOLID, 3, RGB(255, 210, 110));
 }
 
 OrbitBlades::~OrbitBlades()
 {
 	if (m_bladePen) ::DeleteObject(m_bladePen);
-	if (m_bladeBrush) ::DeleteObject(m_bladeBrush);
-	if (m_orbitPen) ::DeleteObject(m_orbitPen);
 }
 
 void OrbitBlades::FixedUpdate(float dt)
 {
-	if (!m_getAnchorPos)
+	if (dt <= 0.f)
 		return;
 
-	const Vec2 anchor = m_getAnchorPos();
-	SetPos(anchor);
-
-	const int blades = static_cast<int>(m_stats.Get(StatId::OrbitBladeCount));
-	const float radius = 54.f;
-	m_angle += DegToRad(BladeStats::Degrees(blades)) * dt;
-	if (m_angle > 6.2831853f)
-		m_angle -= 6.2831853f;
-
-	if (m_hitCooldown > 0.f)
-		m_hitCooldown -= dt;
-
+	m_flashRemaining = std::max(0.f, m_flashRemaining - dt);
+	m_hitCooldown -= dt;
 	if (m_hitCooldown > 0.f)
 		return;
 
-	const float dmg = BladeStats::Damage(m_stats.Get(StatId::Damage));
-	bool hitAny = false;
-	for (int i = 0; i < blades; ++i)
+	const int level = static_cast<int>(m_stats.Get(StatId::OrbitBladeCount));
+	if (level <= 0)
+		return;
+
+	m_hitCooldown = BladeStats::HitInterval;
+	m_flashRemaining = FlashTime;
+	m_flashOrigin = m_getAnchorPos();
+	m_flashSide = m_nextSide;
+	m_nextSide = -m_nextSide;
+
+	const float reach = BladeStats::Reach(level);
+	Sweep(m_flashOrigin, m_flashSide, reach);
+	if (BladeStats::SweepsBothSides(level))
+		Sweep(m_flashOrigin, -m_flashSide, reach);
+}
+
+void OrbitBlades::Sweep(Vec2 origin, int side, float reach)
+{
+	const Vec2 direction{ static_cast<float>(side), 0.f };
+	m_targets.clear();
+	m_query.QueryRay(origin + direction * BladeStats::InnerReach, direction,
+		reach - BladeStats::InnerReach, BladeStats::Width, m_targets);
+
+	for (const auto& target : m_targets)
 	{
-		const float a = m_angle + (6.2831853f * static_cast<float>(i) / static_cast<float>(blades));
-		const Vec2 bladePos = anchor + Vec2::FromAngle(a) * radius;
-		auto nearest = m_query.Nearest(bladePos, 12.f);
-		if (!nearest)
+		// Assign minerals to one side by their center, even when they overlap both sweeps.
+		const int targetSide = target.pos.x >= origin.x ? 1 : -1;
+		if (targetSide != side)
 			continue;
 
-		HitRequest req{};
-		req.pos = nearest->pos;
-		req.target = nearest->handle;
-		req.damage = dmg;
-		req.source = HitSource::Orbit;
-		m_hitQueue.Push(req);
-		hitAny = true;
+		HitRequest request{};
+		request.target = target.handle;
+		request.pos = target.pos;
+		request.damage = BladeStats::Damage(m_stats.Get(StatId::Damage));
+		request.source = HitSource::Orbit;
+		m_hitQueue.Push(request);
 	}
-	if (hitAny)
-		m_hitCooldown = 0.08f;
 }
 
 void OrbitBlades::Render(HDC hdc)
 {
-	if (!m_getAnchorPos)
+	if (m_flashRemaining <= 0.f)
 		return;
 
-	const Vec2 anchor = m_getAnchorPos();
-	const int blades = static_cast<int>(m_stats.Get(StatId::OrbitBladeCount));
-	const float radius = 54.f;
-	const Vec2 scAnchor = m_camera.WorldToScreen(anchor);
-
-	HPEN oldPen = (HPEN)::SelectObject(hdc, m_orbitPen);
-	HBRUSH oldBrush = (HBRUSH)::SelectObject(hdc, ::GetStockObject(HOLLOW_BRUSH));
-	Utils::DrawEllipse(hdc, scAnchor, { radius * 2.f, radius * 2.f });
-	::SelectObject(hdc, m_bladePen);
-	::SelectObject(hdc, m_bladeBrush);
-
-	for (int i = 0; i < blades; ++i)
+	const int level = static_cast<int>(m_stats.Get(StatId::OrbitBladeCount));
+	const Vec2 center = m_camera.WorldToScreen(m_flashOrigin);
+	const float reach = BladeStats::Reach(level);
+	const float bend = 6.f + 9.f * (1.f - m_flashRemaining / FlashTime);
+	auto previousPen = ::SelectObject(hdc, m_bladePen);
+	auto drawSweep = [&](int side)
 	{
-		const float a = m_angle + (6.2831853f * static_cast<float>(i) / static_cast<float>(blades));
-		const Vec2 world = anchor + Vec2::FromAngle(a) * radius;
-		if (!m_camera.IsVisible(world, 20.f))
-			continue;
-		const Vec2 sc = m_camera.WorldToScreen(world);
-		for (int j = 1; j <= 5; ++j)
-		{
-			const Vec2 trail = scAnchor + Vec2::FromAngle(a - j * 0.095f) * radius;
-			const float size = 7.f - j;
-			Utils::DrawEllipse(hdc, trail, { size, size });
-		}
-		for (int j = 0; j < 3; ++j)
-		{
-			const float spin = 5.f * m_angle + j * 2.f * PI / 3.f;
-			const Vec2 tip = sc + Vec2::FromAngle(spin) * 12.f;
-			const Vec2 edge = sc + Vec2::FromAngle(spin + 0.85f) * 6.f;
-			POINT points[] = { { LONG(sc.x), LONG(sc.y) }, { LONG(tip.x), LONG(tip.y) }, { LONG(edge.x), LONG(edge.y) } };
-			::Polygon(hdc, points, 3);
-		}
-		Utils::DrawEllipse(hdc, sc, { 6.f, 6.f });
-	}
-	::SelectObject(hdc, oldBrush);
-	::SelectObject(hdc, oldPen);
+		POINT path[] = {
+			{ LONG(center.x + side * BladeStats::InnerReach), LONG(center.y) },
+			{ LONG(center.x + side * reach * 0.30f), LONG(center.y - bend) },
+			{ LONG(center.x + side * reach * 0.58f), LONG(center.y - bend * 0.4f) },
+			{ LONG(center.x + side * reach * 0.84f), LONG(center.y + bend * 0.5f) },
+			{ LONG(center.x + side * reach), LONG(center.y) }
+		};
+		::Polyline(hdc, path, static_cast<int>(std::size(path)));
+	};
+
+	drawSweep(m_flashSide);
+	if (BladeStats::SweepsBothSides(level))
+		drawSweep(-m_flashSide);
+	::SelectObject(hdc, previousPen);
 }

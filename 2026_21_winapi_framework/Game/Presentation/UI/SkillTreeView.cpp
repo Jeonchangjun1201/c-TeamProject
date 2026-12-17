@@ -79,7 +79,7 @@ namespace
 		L"충격파 반경",L"충격파 피해",L"연쇄 대상",L"연쇄 거리",L"연쇄 유지율",
 		L"드론 수",L"드론 피해",L"드론 속도",L"최대 연료",L"자원 획득량",L"연료 효율",
 		L"내압 저항",L"연료 회수",
-		L"보석 보상",L"칼날 수",L"드릴 수"
+		L"보석 보상",L"채찍 레벨",L"드릴 수"
 	};
 	static_assert(std::size(statNames)==ToIndex(StatId::Count));
 	std::wstring StatText(float n)
@@ -119,8 +119,6 @@ void SkillTreeView::RenderInfoPanel(HDC dc) const
 	Text(dc,581,108,70,std::format(L"Lv. {} / {}",level,def.maxLevel),mint,11,DT_RIGHT);
 	auto prev=::SelectObject(dc,Font(11,false));
 	auto description=std::wstring(def.desc);
-	if(def.id==Id::OrbitBlades)
-		description=std::format(L"칼날 {}개가 기체 주위를 돌며 닿는 광물을 베어냅니다.",std::max(1,level));
 	Utils::DrawTextColorBox(dc,{520,145},{192,46},description,light,DT_LEFT|DT_TOP|DT_WORDBREAK|DT_NOFULLWIDTHCHARBREAK);
 	::SelectObject(dc,prev);
 	Box(dc,424,169,192,1,edge);
@@ -136,13 +134,15 @@ void SkillTreeView::RenderInfoPanel(HDC dc) const
 	{
 		row(statNames[ToIndex(id)],Value(id,current.stats.Get(id)),Value(id,after.stats.Get(id)));
 	};
-	if(def.hasStat) stat(def.stat);
+	if(def.hasStat && def.id!=Id::OrbitBlades) stat(def.stat);
 	if(def.hasStat2) stat(def.stat2);
 	if(def.id==Id::OrbitBlades)
 	{
-		auto speed=[](int n){return n?std::format(L"{:.2f}배",BladeStats::Degrees(n)/300.f):L"–";};
+		auto reach=[](int n){return n?StatText(BladeStats::Reach(n)):L"–";};
 		auto hit=[](const BuiltStats& b){return b.stats.Get(StatId::OrbitBladeCount)>0?StatText(BladeStats::Damage(b.stats.Get(StatId::Damage))):L"–";};
-		row(L"회전 속도",speed(level),speed(std::min(level+1,def.maxLevel)));
+		row(L"측면 사거리",reach(level),reach(std::min(level+1,def.maxLevel)));
+		auto sweep=[](int n){return !n?L"–":BladeStats::SweepsBothSides(n)?L"양쪽 동시":L"좌우 교대";};
+		row(L"휘두르기",sweep(level),sweep(std::min(level+1,def.maxLevel)));
 		row(L"타격 피해",hit(current),hit(after));
 	}
 	else if(def.id==Id::ResonanceAmp)

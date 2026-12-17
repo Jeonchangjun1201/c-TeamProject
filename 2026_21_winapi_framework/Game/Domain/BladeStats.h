@@ -1,6 +1,10 @@
 ﻿#pragma once
 namespace BladeStats
 {
-	constexpr float Degrees(int count) { return 300.f + 18.f * count; }
-	constexpr float Damage(float base) { return base * 0.48f; }
+	constexpr float HitInterval = 0.9f;
+	constexpr float InnerReach = 10.f;
+	constexpr float Width = 15.f;
+	constexpr float Reach(int level) { return 88.f + 8.f * level; }
+	constexpr bool SweepsBothSides(int level) { return level >= 3; }
+	constexpr float Damage(float base) { return base * 1.10f; }
 }

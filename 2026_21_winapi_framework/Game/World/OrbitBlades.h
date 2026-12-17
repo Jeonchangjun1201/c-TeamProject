@@ -1,5 +1,6 @@
 #pragma once
 #include <functional>
+#include <vector>
 #include "Object.h"
 #include "Game/World/FollowCamera.h"
 #include "Game/Domain/StatSheet.h"
@@ -21,14 +22,18 @@ public:
 	void Render(HDC hdc) override;
 
 private:
+	void Sweep(Vec2 origin, int side, float reach);
+
 	const StatSheet& m_stats;
 	HitQueue& m_hitQueue;
 	const MineralField& m_query;
 	const FollowCamera& m_camera;
 	std::function<Vec2()> m_getAnchorPos;
-	float m_angle = 0.f;
+	std::vector<MineralSample> m_targets;
+	Vec2 m_flashOrigin{};
 	float m_hitCooldown = 0.f;
+	float m_flashRemaining = 0.f;
+	int m_nextSide = 1;
+	int m_flashSide = 1;
 	HPEN m_bladePen = nullptr;
-	HPEN m_orbitPen = nullptr;
-	HBRUSH m_bladeBrush = nullptr;
 };

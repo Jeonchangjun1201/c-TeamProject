@@ -17,8 +17,6 @@ LootOrbSystem::LootOrbSystem(
 
 void LootOrbSystem::SpawnFromKill(const KillEvent& ev)
 {
-	// Cap only the visual effect. RunLedger credits the full reward on break.
-	const auto count = std::min<int64_t>(ev.reward, POOL_SIZE);
 	const auto& mineral = GetMineralDef(ev.type);
 	COLORREF color = RGB(mineral.r, mineral.g, mineral.b);
 	if (ev.coreBit & CoreCollection::All)
@@ -29,15 +27,10 @@ void LootOrbSystem::SpawnFromKill(const KillEvent& ev)
 	std::uniform_real_distribution<float> angDist(0.f, 2.f * PI);
 	std::uniform_real_distribution<float> spdDist(0.f, 140.f);
 
-	for (int i = 0; i < count; ++i)
+	for (int64_t i = 0; i < ev.reward; ++i)
 	{
-		Orb& o = m_pool[m_cursor];
-		m_cursor = (m_cursor + 1) % POOL_SIZE;
-		o.pos = ev.pos;
-		o.vel = Vec2::FromAngle(angDist(m_rng)) * spdDist(m_rng);
-		o.age = 0.f;
-		o.color = color;
-		o.alive = true;
+		const Vec2 velocity = Vec2::FromAngle(angDist(m_rng)) * spdDist(m_rng);
+		m_orbs.push_back({ ev.pos, velocity, 0.f, color });
 	}
 }
 
@@ -47,14 +40,12 @@ void LootOrbSystem::Update()
 	if (dt <= 0.f || !m_getCollectorPos)
 		return;
 
+	constexpr float scatterDuration = 0.30f;
+	constexpr float pullStart = 0.35f;
+	constexpr float collectRadius = 8.f;
 	const Vec2 target = m_getCollectorPos();
-	for (auto& o : m_pool)
+	for (auto& o : m_orbs)
 	{
-		if (!o.alive)
-			continue;
-		constexpr float scatterDuration = 0.30f;
-		constexpr float pullStart = 0.35f;
-		constexpr float collectRadius = 8.f;
 		if (o.age < scatterDuration)
 			o.pos += o.vel * dt;
 		o.age += dt;
@@ -70,17 +61,20 @@ void LootOrbSystem::Update()
 			const float step = std::min(pullSpeed * dt, distance);
 			o.pos += (toPlayer / distance) * step;
 		}
-		if ((target - o.pos).LengthSquared() <= collectRadius * collectRadius)
-			o.alive = false;
 	}
+	std::erase_if(m_orbs, [target](const Orb& orb)
+	{
+		return orb.age >= pullStart
+			&& (target - orb.pos).LengthSquared() <= collectRadius * collectRadius;
+	});
 }
 
 void LootOrbSystem::Render(HDC hdc)
 {
 	const auto previous = ::GetDCBrushColor(hdc);
-	for (const auto& o : m_pool)
+	for (const auto& o : m_orbs)
 	{
-		if (!o.alive || !m_camera.IsVisible(o.pos, 8.f))
+		if (!m_camera.IsVisible(o.pos, 8.f))
 			continue;
 		const Vec2 sc = m_camera.WorldToScreen(o.pos);
 		const int x = static_cast<int>(sc.x);

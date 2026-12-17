@@ -8,6 +8,7 @@ void DroneBrain::Tick(
 	float mineRange,
 	float fireRate,
 	float damage,
+	MineralHandle focusedCore,
 	HitQueue& hitQueue,
 	const MineralField& query)
 {
@@ -16,6 +17,12 @@ void DroneBrain::Tick(
 	if (m_beamTimer > 0.f)
 		m_beamTimer = std::max(0.f, m_beamTimer - dt);
 
+	if (focusedCore != m_focus)
+	{
+		m_focus = focusedCore;
+		m_target = focusedCore;
+		m_state = m_target.IsValid() ? DroneState::Seek : DroneState::Idle;
+	}
 	auto currentTarget = m_target.IsValid() ? query.Get(m_target) : std::nullopt;
 	if (!currentTarget.has_value())
 	{
@@ -64,7 +71,7 @@ void DroneBrain::Tick(
 			HitRequest req{};
 			req.pos = currentTarget->pos;
 			req.target = currentTarget->handle;
-			req.damage = damage;
+			req.damage = damage * (m_focus.IsValid() && m_target == m_focus ? 3.f : 1.f);
 			req.source = HitSource::Drone;
 			req.depth = 0;
 			hitQueue.Push(req);

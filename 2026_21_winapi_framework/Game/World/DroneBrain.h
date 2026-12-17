@@ -21,6 +21,7 @@ public:
 		float mineRange,
 		float fireRate,
 		float damage,
+		MineralHandle focusedCore,
 		HitQueue& hitQueue,
 		const MineralField& query);
 
@@ -30,6 +31,7 @@ public:
 private:
 	DroneState m_state = DroneState::Idle;
 	MineralHandle m_target{};
+	MineralHandle m_focus{};
 	Vec2 m_beamTarget{};
 	float m_fireCooldown = 0.f;
 	float m_beamTimer = 0.f;

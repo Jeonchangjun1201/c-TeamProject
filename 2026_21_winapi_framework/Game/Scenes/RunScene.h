@@ -7,7 +7,6 @@
 class Player;
 class LootOrbSystem;
 class ParticleSystem;
-class DamageTextSystem;
 class Feedback;
 
 class RunScene final : public Scene
@@ -32,6 +31,5 @@ private:
 	Player* m_player = nullptr;
 	LootOrbSystem* m_coins = nullptr;
 	ParticleSystem* m_particles = nullptr;
-	DamageTextSystem* m_damageText = nullptr;
 	Feedback* m_feedback = nullptr;
 };

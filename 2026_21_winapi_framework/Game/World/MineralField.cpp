@@ -2,6 +2,7 @@
 #include "Game/World/MineralField.h"
 #include <random>
 #include "Game/Domain/CoreCollection.h"
+#include "Game/Presentation/UI/Interface.h"
 #include "Game/Data/RarityTable.h"
 #include "Game/Data/DepthTable.h"
 #include "Game/Data/MineralTable.h"
@@ -86,6 +87,7 @@ void MineralField::SpawnCores(uint32_t collected)
 {
 	constexpr float distances[] = { 540.f, 950.f, 1390.f, 1860.f, 2380.f, CORE_BURIAL_DISTANCE };
 	constexpr float hp[] = { 75.f, 180.f, 390.f, 780.f, 1550.f, CORE_BURIAL_HP };
+	constexpr float coreHealthMultiplier = 36.f;
 	static_assert(std::size(distances) == RARITY_COUNT && std::size(hp) == RARITY_COUNT);
 	for (size_t tier = 0; tier < RARITY_COUNT; ++tier)
 	{
@@ -96,7 +98,7 @@ void MineralField::SpawnCores(uint32_t collected)
 			const float angle = PI * (0.25f + 0.5f * family + 0.07f * tier);
 			const Vec2 pos = Vec2::FromAngle(angle) * distances[tier];
 			const auto id = HashU64(m_runSeed, 0xC0DE0000ULL + bit);
-			if (TryAddMineral(pos, MineralType::Core, hp[tier], INT64_MIN, id, true, &m_coreHandles))
+			if (TryAddMineral(pos, MineralType::Core, hp[tier] * coreHealthMultiplier, INT64_MIN, id, true, &m_coreHandles))
 				m_pool.Get(m_coreHandles.back())->coreBit = bit;
 		}
 	}
@@ -326,15 +328,11 @@ void MineralField::Render(HDC hdc)
 		const int b = static_cast<int>(sc.y + e.radius);
 		if (e.coreBit)
 		{
-			const size_t index = std::countr_zero(e.coreBit);
-			const auto& grade = RARITY_TABLE[index / CoreCollection::Names.size()];
-			const auto color = RGB(grade.r, grade.g, grade.b);
-			::SetDCBrushColor(hdc, e.flashTimer > 0.f ? RGB(255,255,255) : color);
-			::SelectObject(hdc, ::GetStockObject(DC_BRUSH));
-			Utils::DrawTextColorBox(hdc, { sc.x, sc.y - 43.f }, { 174.f, 18.f },
-				std::format(L"{} {}", grade.name, CoreCollection::Names[index % CoreCollection::Names.size()]), color);
+			Ui::CoreIcon(hdc, static_cast<int>(sc.x), static_cast<int>(sc.y),
+				std::countr_zero(e.coreBit), static_cast<int>(e.radius), true, e.flashTimer > 0.f);
 		}
-		::Ellipse(hdc, l, t, r, b);
+		else
+			::Ellipse(hdc, l, t, r, b);
 
 		if (e.hp < e.maxHp || e.type == MineralType::Core)
 		{
@@ -507,6 +505,9 @@ HitResult MineralField::ApplyHit(const HitRequest& request)
 	const float dmg = std::max(0.1f, request.damage);
 	entity->hp -= dmg;
 	entity->flashTimer = 0.06f;
+	if (entity->type == MineralType::Core && request.depth == 0
+		&& (request.source == HitSource::Player || request.source == HitSource::Laser))
+		m_focusedCore = target;
 
 	result.applied = true;
 	result.hitPos = entity->pos;

@@ -41,12 +41,14 @@ public:
 		MineralHandle exclude = {}) const;
 
 	std::optional<MineralSample> Get(MineralHandle handle) const;
+	MineralHandle GetFocusedCore() const { return m_focusedCore; }
 	PushOutResult ResolveBodyContact(Vec2 pos, float bodyRadius) const;
 
 	HitResult ApplyHit(const HitRequest& request);
 
 
 private:
+	MineralHandle m_focusedCore{};
 	static int64_t PackChunk(int32_t cx, int32_t cy);
 	static uint64_t HashU64(uint64_t a, uint64_t b);
 

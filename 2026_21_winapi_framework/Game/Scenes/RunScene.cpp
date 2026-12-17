@@ -5,18 +5,19 @@
 #include "Game/Data/DepthTable.h"
 #include "Game/Data/MineralTable.h"
 #include "Game/Data/RarityTable.h"
-#include "Game/Presentation/Backdrop.h"
-#include "Game/Presentation/DamageTextSystem.h"
 #include "Game/Presentation/Feedback.h"
-#include "Game/Presentation/Hud.h"
 #include "Game/Presentation/LootOrbSystem.h"
 #include "Game/Presentation/ParticleSystem.h"
+#include "Game/World/Player.h"
+#include "Game/Presentation/Backdrop.h"
+#include "Game/Presentation/DamageTextSystem.h"
+#include "Game/Presentation/Hud.h"
+#include "Game/World/AutoVolley.h"
 #include "Game/World/Drone.h"
 #include "Game/World/DroneSwarm.h"
 #include "Game/World/MineralField.h"
-#include "Game/World/Player.h"
 #include "Game/World/OrbitBlades.h"
-#include "Game/World/AutoVolley.h"
+#include "Game/World/RunDriver.h"
 
 RunScene::RunScene(GameSession& session)
 	: m_session(session)
@@ -81,8 +82,14 @@ void RunScene::Init()
 
 	m_coins = AddObject<LootOrbSystem>(Layer::Effect, m_ctx->camera, getPlayerPos);
 	m_particles = AddObject<ParticleSystem>(Layer::Effect, m_ctx->camera);
-	m_damageText = AddObject<DamageTextSystem>(Layer::Effect, m_ctx->camera);
+	auto* damageText = AddObject<DamageTextSystem>(Layer::Effect, m_ctx->camera);
 	m_feedback = AddObject<Feedback>(Layer::Effect);
+	auto* driver = AddObject<RunDriver>(Layer::Effect, m_ctx->hitQueue, *m_ctx->resolver,
+		*damageText, m_ctx->finished);
+	driver->SetOnMineralBroken([this](const KillEvent& event)
+	{
+		OnMineralBroken(event);
+	});
 	AddObject<Hud>(
 		Layer::UI,
 		m_ctx->fuel,
@@ -94,24 +101,6 @@ void RunScene::OnFixedUpdate(float dt)
 {
 	if (!m_ctx || m_ctx->finished)
 		return;
-
-	// Limit chain reactions to the same budget per physics step.
-	constexpr int maxHits = 256;
-	HitRequest request{};
-	for (int i = 0; i < maxHits && m_ctx->hitQueue.TryPop(request); ++i)
-	{
-		const HitResult result = m_ctx->resolver->Resolve(request);
-		if (!result.applied)
-			continue;
-		m_damageText->Spawn({ result.hitPos, result.appliedDamage, request.source,
-			request.isCrit });
-		if (result.kill)
-		{
-			OnMineralBroken(*result.kill);
-			if (m_ctx->finished)
-				return;
-		}
-	}
 
 	const auto& stats = m_ctx->built.stats;
 	const float drain = FuelDrainPerSecond(m_player->GetPos().Length(),
@@ -167,7 +156,6 @@ void RunScene::OnRelease()
 	m_player = nullptr;
 	m_coins = nullptr;
 	m_particles = nullptr;
-	m_damageText = nullptr;
 	m_feedback = nullptr;
 	GET_SINGLE(Core)->SetShakeOffset({ 0.f, 0.f });
 }

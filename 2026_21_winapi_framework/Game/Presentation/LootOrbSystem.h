@@ -1,5 +1,5 @@
 #pragma once
-#include <array>
+#include <vector>
 #include <functional>
 #include <random>
 #include "Object.h"
@@ -9,8 +9,6 @@
 class LootOrbSystem final : public Object
 {
 public:
-	static constexpr size_t POOL_SIZE = 512;
-
 	LootOrbSystem(
 		const FollowCamera& camera,
 		std::function<Vec2()> getCollectorPos);
@@ -26,12 +24,10 @@ private:
 		Vec2 vel{};
 		float age = 0.f;
 		COLORREF color = 0;
-		bool alive = false;
 	};
 
 	const FollowCamera& m_camera;
 	std::function<Vec2()> m_getCollectorPos;
-	std::array<Orb, POOL_SIZE> m_pool{};
-	size_t m_cursor = 0;
+	std::vector<Orb> m_orbs;
 	std::mt19937 m_rng;
 };

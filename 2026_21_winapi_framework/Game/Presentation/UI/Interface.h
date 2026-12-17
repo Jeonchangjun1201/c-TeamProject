@@ -59,10 +59,11 @@ namespace Ui
 		const auto& g=RARITY_TABLE[tier];
 		return RGB(g.r,g.g,g.b);
 	}
-	inline void CoreIcon(HDC dc,int x,int y,int index,int r,bool owned=true)
+	inline void CoreIcon(HDC dc,int x,int y,int index,int r,bool owned=true,bool flashing=false)
 	{
-		const auto c=owned?Grade(index/4):edge;
+		const auto c=flashing?RGB(255,255,255):owned?Grade(index/4):edge;
 		const COLORREF shadow=RGB(GetRValue(c)/3,GetGValue(c)/3,GetBValue(c)/3);
+		const auto previousColor=::GetDCBrushColor(dc);
 		const auto brush=::SelectObject(dc,::GetStockObject(DC_BRUSH));
 		const auto pen=::SelectObject(dc,::GetStockObject(NULL_PEN));
 		auto disc=[&](int u,int v,int s,COLORREF tint)
@@ -70,23 +71,42 @@ namespace Ui
 			::SetDCBrushColor(dc,tint);
 			::Ellipse(dc,u-s,v-s,u+s,v+s);
 		};
-		disc(x,y,r,c);
-		disc(x,y,r-1,shadow);
+		auto shell=[&](int size,COLORREF tint)
+		{
+			const int half=size/2;
+			switch(index%4)
+			{
+			case 0:
+				Poly(dc,{{x-size,y-half},{x+size,y-half},{x+half,y+half},{x,y+size},{x-half,y+half}},tint);
+				break;
+			case 1:
+				disc(x,y,size,tint);
+				break;
+			case 2:
+				Poly(dc,{{x,y-size},{x+size,y},{x,y+size},{x-size,y}},tint);
+				break;
+			case 3:
+				Poly(dc,{{x-half,y-size},{x+half,y-size},{x+size,y},{x+half,y+size},{x-half,y+size},{x-size,y}},tint);
+				break;
+			}
+		};
+		shell(r,c);
+		shell(r-2,shadow);
 		const int a=r*2/3;
 		switch(index%4)
 		{
 		case 0:
-			Poly(dc,{{x-a,y-a},{x+a,y-a},{x,y+a}},c);
-			Box(dc,x-a,y-1,2*a,2,shadow);
+			Poly(dc,{{x-a,y-a/3},{x+a,y-a/3},{x,y+a}},c);
 			break;
 		case 1:
 			disc(x,y,a,c); disc(x,y,a-2,shadow);disc(x+a,y,2,c);break;
 		case 2:
-			Poly(dc,{{x+2,y-a},{x-a,y+1},{x,y+1},{x-2,y+a},{x+a,y-1},{x,y-1}},c);break;
+			Poly(dc,{{x+2,y-a},{x-a/2,y+1},{x,y+1},{x-2,y+a},{x+a/2,y-1},{x,y-1}},c);break;
 		case 3:
 			disc(x,y-a/2,a/2,c);disc(x-a/2,y+a/3,a/2,c);disc(x+a/2,y+a/3,a/2,c);break;
 		}
 		::SelectObject(dc,brush);
 		::SelectObject(dc,pen);
+		::SetDCBrushColor(dc,previousColor);
 	}
 }

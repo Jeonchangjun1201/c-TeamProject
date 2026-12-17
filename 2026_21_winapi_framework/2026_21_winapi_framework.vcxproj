@@ -165,6 +165,7 @@
     <ClInclude Include="Game\World\DroneBrain.h" />
     <ClInclude Include="Game\World\DroneSwarm.h" />
     <ClInclude Include="Game\World\FollowCamera.h" />
+    <ClInclude Include="Game\World\RunDriver.h" />
     <ClInclude Include="Game\World\FuelTank.h" />
     <ClInclude Include="Game\World\MineralField.h" />
     <ClInclude Include="Game\World\MineralPool.h" />
@@ -238,6 +239,7 @@
     <ClCompile Include="Game\World\DroneBrain.cpp" />
     <ClCompile Include="Game\World\DroneSwarm.cpp" />
     <ClCompile Include="Game\World\FollowCamera.cpp" />
+    <ClCompile Include="Game\World\RunDriver.cpp" />
     <ClCompile Include="Game\World\FuelTank.cpp" />
     <ClCompile Include="Game\World\MineralField.cpp" />
     <ClCompile Include="Game\World\Player.cpp" />
