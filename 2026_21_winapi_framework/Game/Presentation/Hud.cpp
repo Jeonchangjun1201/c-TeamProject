@@ -98,7 +98,7 @@ void Hud::Render(HDC dc)
 		const auto& grade=RARITY_TABLE[index/4];
 		Text(dc,x+126,316,154,std::format(L"{} {} ?? ??",grade.name,CoreCollection::Names[index%4]),light,12,DT_LEFT);
 		const auto mask=m_ledger.cores.known|m_ledger.cores.found;
-		Text(dc,x+126,335,154,CoreCollection::Complete(mask,index%4)?L"?? ?? · ??? ??":L"??? ?? ??????",mint,10,DT_LEFT);
+		Text(dc,x+126,335,154,CoreCollection::Complete(mask,index%4)?L"?? ?? ???? ??":L"??? ?? ??????",mint,10,DT_LEFT);
 	}
 	::RestoreDC(dc,saved);
 }

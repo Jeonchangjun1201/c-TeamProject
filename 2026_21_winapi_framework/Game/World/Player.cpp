@@ -122,37 +122,34 @@ void Player::TryFire()
 		damage *= m_stats.Get(StatId::CritMultiplier);
 
 	const Vec2 origin = GetPos();
-	if (m_features.Has(FeatureId::LaserBeam))
+	const bool laser = m_features.Has(FeatureId::LaserBeam);
+	if (laser)
 	{
 		const float beamRange = range * 1.45f;
 		m_laser.Fire(origin, m_aimDir, beamRange, 8.f, damage * 0.85f, isCrit, m_hitQueue, m_query);
 		m_beamEnd = origin + m_aimDir * beamRange;
-		m_beamFlashTimer = 0.08f;
-		m_beamIsLaser = true;
-		m_fireCooldown = 1.f / fireRate;
-		return;
+	}
+	else
+	{
+		const Vec2 mouseWorld = m_camera.ScreenToWorld(Input::GetMousePos());
+		auto target = m_query.Nearest(mouseWorld, 36.f);
+		if (!target || (target->pos - origin).Length() > range + target->radius)
+			target = m_query.Nearest(origin, range);
+		if (!target)
+			return;
+
+		HitRequest request{};
+		request.pos = target->pos;
+		request.target = target->handle;
+		request.damage = damage;
+		request.source = HitSource::Player;
+		request.isCrit = isCrit;
+		m_hitQueue.Push(request);
+		m_beamEnd = target->pos;
 	}
 
-	const Vec2 mouseWorld = m_camera.ScreenToWorld(Input::GetMousePos());
-	auto target = m_query.Nearest(mouseWorld, 36.f);
-	if (!target || (target->pos - origin).Length() > range + target->radius)
-		target = m_query.Nearest(origin, range);
-
-	if (!target)
-		return;
-
-	HitRequest req{};
-	req.pos = target->pos;
-	req.target = target->handle;
-	req.damage = damage;
-	req.source = HitSource::Player;
-	req.depth = 0;
-	req.isCrit = isCrit;
-	m_hitQueue.Push(req);
-
-	m_beamEnd = target->pos;
-	m_beamFlashTimer = 0.06f;
-	m_beamIsLaser = false;
+	m_beamFlashTimer = laser ? 0.08f : 0.06f;
+	m_beamIsLaser = laser;
 	m_fireCooldown = 1.f / fireRate;
 }
 

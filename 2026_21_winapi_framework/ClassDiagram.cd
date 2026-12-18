@@ -1,0 +1,655 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="Core" Collapsed="true">
+    <Position X="42.75" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AEAAAEAAADEAAgAAQRAAAAAAgAAAAAAgAABDAEABAIA=</HashCode>
+      <FileName>Core.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Window" Collapsed="true">
+    <Position X="42.75" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>gAAACAAAACAAAAABAAAAAAAAAQAEAEAAAAAASAQAAAI=</HashCode>
+      <FileName>Window.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="CollisionManager" Collapsed="true">
+    <Position X="41" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAUBEAAAAICBBAAAgAAACAAAAEABgAAIABBAgABAEIA=</HashCode>
+      <FileName>CollisionManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Input" Collapsed="true">
+    <Position X="39.25" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQBEEAAAAgAAAAAAAAAAAQAMAAgAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Input.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ResourceManager" Collapsed="true">
+    <Position X="35.75" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQEAACCAAAAAAIAAAAAEAAIgCAAAAAAEABiABAAAAg=</HashCode>
+      <FileName>ResourceManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="SceneManager" Collapsed="true">
+    <Position X="39.25" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAAAAAgAAAEAAAAACKAQAQAAQAAAAABFCEBAIAAA=</HashCode>
+      <FileName>SceneManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="SoundManager" Collapsed="true">
+    <Position X="41" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AgQAgAgAEAAAAQCAACUAAEACAACoIAAA4ABCABAAAUA=</HashCode>
+      <FileName>SoundManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Time" Collapsed="true">
+    <Position X="37.5" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>QASgAAAAgAEABCAAIAAACBAAAACABAABJBQCAgACAAA=</HashCode>
+      <FileName>Time.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Object" Collapsed="true">
+    <Position X="17.5" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>RMREEAQEAwAIEACgEAIMFAgQEADAABAMABAEAIIAAAQ=</HashCode>
+      <FileName>Object.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Scene" Collapsed="true">
+    <Position X="5" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAAAAAwQAAAAAgAAAIABARAAAAAAgABMiIBEIAAA=</HashCode>
+      <FileName>Scene.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TitleScene" Collapsed="true">
+    <Position X="2.75" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACIAEAAAA=</HashCode>
+      <FileName>TitleScene.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Texture" Collapsed="true">
+    <Position X="35.75" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAgAAAAAAAgqQAAAAAAABAAQEAAKAAAAIgAEAAAAA=</HashCode>
+      <FileName>Texture.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Component" Collapsed="true">
+    <Position X="3.75" Y="6.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQgAAAIAoAAAAAAAAAAAAAAAAAAAAAAABBgAACAAAA=</HashCode>
+      <FileName>Component.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Animation" Collapsed="true">
+    <Position X="35.75" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAARAAAAIARhAAgEAAAAAAAAAEAAAADBYBAAYYAAQ=</HashCode>
+      <FileName>Animation.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Animator" Collapsed="true">
+    <Position X="7.25" Y="7.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AASAACAAAAhQAAABAAAAAAAAAAACAAAAhBAQAAIAAAA=</HashCode>
+      <FileName>Animator.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Rigidbody" Collapsed="true">
+    <Position X="0.5" Y="7.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AABAAIUkSoAARAgoEAAAAAAUgAggAEQgBAAACAAAAAE=</HashCode>
+      <FileName>Rigidbody.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="BoxCollider" Collapsed="true">
+    <Position X="2.75" Y="9.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAACAAAAAAAAAACAAAAAAAAAAAAIAAAA=</HashCode>
+      <FileName>BoxCollider.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="CircleCollider" Collapsed="true">
+    <Position X="5" Y="9.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAIAAAAAAAAAAAgAAAAAAAAAAAAAAgAAAA=</HashCode>
+      <FileName>CircleCollider.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Collider" Collapsed="true">
+    <Position X="3.75" Y="7.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>UAgAIAAAAAAAAAIAgAAAAAAAIAABIAUQBBGAACYAAAA=</HashCode>
+      <FileName>Collider.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="GDISelector" Collapsed="true">
+    <Position X="44.5" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AIAAAAAAAAAAIgAAAIAAAAAAABAAAAAAAAAgAAAAAAI=</HashCode>
+      <FileName>GDISelector.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="FeatureSet" Collapsed="true">
+    <Position X="37.5" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAACBAAAgAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Game\Domain\FeatureSet.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="GameSession" Collapsed="true">
+    <Position X="42.75" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AABAAgAgQABAAEAAAAAAAABAAAAAAAACAAAAAAAEAAA=</HashCode>
+      <FileName>Game\Domain\GameSession.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="StatSheet" Collapsed="true">
+    <Position X="44.5" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAEAAAAAAABAAgBAAAQBAAAAAAAABAAAAAAAAAAAQAA=</HashCode>
+      <FileName>Game\Domain\StatSheet.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="UpgradeTree" Collapsed="true">
+    <Position X="39.25" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAIAACAAAAIAAAAAAAAAEAABAAAAgAABAAAAAEAAAAA=</HashCode>
+      <FileName>Game\Domain\UpgradeTree.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Wallet" Collapsed="true">
+    <Position X="41" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEASAAAAAA=</HashCode>
+      <FileName>Game\Domain\Wallet.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="HitQueue" Collapsed="true">
+    <Position X="35.75" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAIAAAAAAAAIAAAAAAAAAIAAAAAAAACAA=</HashCode>
+      <FileName>Game\Mining\HitQueue.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="HitResolver" Collapsed="true">
+    <Position X="37.5" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAgAAAQACAIAAAAAAAAAAAAAEAACAAAAgAAAEBAAA=</HashCode>
+      <FileName>Game\Mining\HitResolver.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="AreaEffect" Collapsed="true">
+    <Position X="37.5" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAABAAAAAAAAAAABAAAAAAAAAAAA=</HashCode>
+      <FileName>Game\Mining\Effects\AreaEffect.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ChainEffect" Collapsed="true">
+    <Position X="39.25" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAABAAAAAAAAAAAAEAAAAAAAAAAA=</HashCode>
+      <FileName>Game\Mining\Effects\ChainEffect.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="LaserEmitter" Collapsed="true">
+    <Position X="41" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAABAAAAAAAAEAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Game\Mining\Effects\LaserEmitter.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ResonanceEffect" Collapsed="true">
+    <Position X="44.5" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAABAAAAAAAAAAAAEAAAAAAAAAAA=</HashCode>
+      <FileName>Game\Mining\Effects\ResonanceEffect.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Drone" Collapsed="true">
+    <Position X="8.5" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAgAAAQgAAAICAAgAACQAAAAAAAIgAABBAAAAAAAA=</HashCode>
+      <FileName>Game\World\Drone.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="OrbitBlades" Collapsed="true">
+    <Position X="13" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAIAQgQAgsCAAgAAAQhAAAAAAQgAABAAAAAAQAA=</HashCode>
+      <FileName>Game\World\OrbitBlades.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="AutoVolley" Collapsed="true">
+    <Position X="17.5" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAEgASgACIMAgAgAAAAAAAAEBAAAAABCBAAAAAAA=</HashCode>
+      <FileName>Game\World\AutoVolley.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="DroneBrain" Collapsed="true">
+    <Position X="44.5" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAAAAABABAAAEAAAAAIAAAAAAAQACCAAAAAAAQAA=</HashCode>
+      <FileName>Game\World\DroneBrain.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="DroneSwarm" Collapsed="true">
+    <Position X="35.75" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Game\World\DroneSwarm.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="FollowCamera" Collapsed="true">
+    <Position X="39.25" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAQAAAAAAAEAAAAIAACAgQAAAAAAAAAACAAAIAAAA=</HashCode>
+      <FileName>Game\World\FollowCamera.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="RunDriver" Collapsed="true">
+    <Position X="31" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAgAAIAAggAAAAAAABAAAAAACBAEAAAAAAAA=</HashCode>
+      <FileName>Game\World\RunDriver.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="FuelTank" Collapsed="true">
+    <Position X="41" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AABAAAIAAAACAAAAQAAAAAAAAAABAAAAAAAQAAAAQAA=</HashCode>
+      <FileName>Game\World\FuelTank.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="MineralField" Collapsed="true">
+    <Position X="4" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AKYAAgABQALAAIBAAgAAAkAIGEZAgQkCODSFIAACCgA=</HashCode>
+      <FileName>Game\World\MineralField.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="MineralPool" Collapsed="true">
+    <Position X="42.75" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AQABAAEACAAABABAAAAAAAgAAAAAAgAAAAAAAQAAAAI=</HashCode>
+      <FileName>Game\World\MineralPool.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Player" Collapsed="true">
+    <Position X="15.25" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQCgAAAQgAAAIAEAgAAAQAAAAEABhhpgBBAAQABBBA=</HashCode>
+      <FileName>Game\World\Player.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="SpatialGrid&lt;HandleT&gt;" Collapsed="true">
+    <Position X="42.75" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAEAQAAAAAAAAAAAABAAAAAAAAiAABABAAABAAAA=</HashCode>
+      <FileName>Game\World\SpatialGrid.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Backdrop" Collapsed="true">
+    <Position X="24.25" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AIAAAQAAAAAAAIAAAAAAAEAAAAYAgAAAABAIAAAIAAA=</HashCode>
+      <FileName>Game\Presentation\Backdrop.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="DamageTextSystem" Collapsed="true">
+    <Position X="26.5" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAACAAAAAAAIAAAAEAAAAAAAAAAAAgABABAAAQAAA=</HashCode>
+      <FileName>Game\Presentation\DamageTextSystem.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Feedback" Collapsed="true">
+    <Position X="28.75" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>ACQAAAAAgACAAAAAAgACAAAAAAAAAgAAAAEAAAAAAAA=</HashCode>
+      <FileName>Game\Presentation\Feedback.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Hud" Collapsed="true">
+    <Position X="33.25" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>CAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAEBEAAAEAAAA=</HashCode>
+      <FileName>Game\Presentation\Hud.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="LootOrbSystem" Collapsed="true">
+    <Position X="1.75" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAAAAAAAAAIAIgAAkAAAAAAAAAgAAABAAAAAAAAA=</HashCode>
+      <FileName>Game\Presentation\LootOrbSystem.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ParticleSystem" Collapsed="true">
+    <Position X="6.25" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAACAAAAAAAIAAAAAAQAIAAAAAAgAAEBABAAAwAAA=</HashCode>
+      <FileName>Game\Presentation\ParticleSystem.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="SkillTreeView" Collapsed="true">
+    <Position X="10.75" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAwgAAAAAAAAgEAQAAAAAAAgAABAAAAAADgAAASAAAA=</HashCode>
+      <FileName>Game\Presentation\UI\SkillTreeView.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="UIButton" Collapsed="true">
+    <Position X="19.75" Y="3.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAABAAAAAgAAAIAAIQACAAAAAAIAEBgAAAAAAAI=</HashCode>
+      <FileName>Game\Presentation\UI\UIButton.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="UIElement" Collapsed="true">
+    <Position X="20.75" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAAAAAABAAAAAAAFAEBACAAAFAAAAAAAAAAAAIIg=</HashCode>
+      <FileName>Game\Presentation\UI\UIElement.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="UpgradeNodeView" Collapsed="true">
+    <Position X="22" Y="3.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAgAAAAFIAEAAAAAAAAACAAAAAAQAABgAAAAAEAA=</HashCode>
+      <FileName>Game\Presentation\UI\UpgradeNodeView.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ClearScene" Collapsed="true">
+    <Position X="5" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAgAAAAAAAAAAAAAACAAAQAAAAAAAAAAAACIAEAAAA=</HashCode>
+      <FileName>Game\Scenes\ClearScene.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="HangarScene" Collapsed="true">
+    <Position X="7.25" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAACJAEAAAA=</HashCode>
+      <FileName>Game\Scenes\HangarScene.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ResultScene" Collapsed="true">
+    <Position X="9.5" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAACIAEAAgA=</HashCode>
+      <FileName>Game\Scenes\ResultScene.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="RunLedger" Collapsed="true">
+    <Position X="37.5" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>BSABAAAAEAAAAAQAQQAAAAIQAIQAIAAgMAAEAABgQAE=</HashCode>
+      <FileName>Game\Scenes\RunLedger.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="RunScene" Collapsed="true">
+    <Position X="0.5" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAgAQAAAAAAAAEAERAACAAAAgAAAICAAEAQAE=</HashCode>
+      <FileName>Game\Scenes\RunScene.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Struct Name="Contact" Collapsed="true">
+    <Position X="39.25" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAABAAAAAAAAAAgAQAAAAAAAAA=</HashCode>
+      <FileName>CollisionManager.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="SoundInfo" Collapsed="true">
+    <Position X="44.5" Y="7.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAQAAEAAAA=</HashCode>
+      <FileName>SoundManager.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="PendingObject" Collapsed="true">
+    <Position X="35.75" Y="7.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAABAAAAAA=</HashCode>
+      <FileName>Scene.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="Vec2" Collapsed="true">
+    <Position X="37.5" Y="8.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAEAAAEAAAAAAAAgAQBACAAAAABAAEDggAAAAAA=</HashCode>
+      <FileName>Vec2.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="MineralHandle" Collapsed="true">
+    <Position X="42.75" Y="6.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAgAAQAAAAAAAAAAAAAAEAABAAA=</HashCode>
+      <FileName>Game\Common\GameTypes.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="Progression" Collapsed="true">
+    <Position X="37.5" Y="7.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAQAAAAAAAAAAAIAAAAAAAAIAgAAAAAAAAAAAA=</HashCode>
+      <FileName>Game\Domain\Progression.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="RunReport" Collapsed="true">
+    <Position X="42.75" Y="7.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAEAQAAgAAAIIAAAAAAAIAAAAAAIAAAAAAAAAACAAA=</HashCode>
+      <FileName>Game\Domain\RunReport.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="BuiltStats" Collapsed="true">
+    <Position X="35.75" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAQAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Game\Domain\StatBuilder.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="MineralDef" Collapsed="true">
+    <Position X="39.25" Y="6.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AACAAAAACAAAEAAQgAAAAAAAAAAFAAAIAUABAAAAAAA=</HashCode>
+      <FileName>Game\Data\MineralTable.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="DepthBand" Collapsed="true">
+    <Position X="42.75" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>EAAAAAAAAAAAAAAAAAAAAAAAAEAAQAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Game\Data\DepthTable.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="UpgradeDef" Collapsed="true">
+    <Position X="35.75" Y="8.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAgAAAiAAAAAAAIAQAABBAAAAAAEEhBIASAAYAAAAgA=</HashCode>
+      <FileName>Game\Data\UpgradeTable.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="HitRequest" Collapsed="true">
+    <Position X="44.5" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAgAIAIAAAAIAAAAAAAAAAAAAAIgAAAAA=</HashCode>
+      <FileName>Game\Mining\HitTypes.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="KillEvent" Collapsed="true">
+    <Position X="37.5" Y="6.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AACBAAAAAAAAgAIAAAAAAIAAAIABAAAAAAACIAAAAAA=</HashCode>
+      <FileName>Game\Mining\HitTypes.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="DamageEvent" Collapsed="true">
+    <Position X="41" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAgAIAAAAAAIAAAAAAAAAAAAAAAgAAAAA=</HashCode>
+      <FileName>Game\Mining\HitTypes.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="HitResult" Collapsed="true">
+    <Position X="35.75" Y="6.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAABBAAAAAAAAAAACAAAAAAAAAAAAEAA=</HashCode>
+      <FileName>Game\Mining\HitTypes.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="MineralSample" Collapsed="true">
+    <Position X="44.5" Y="6.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAACAAAAAAAAAAAAIAAAAAAAAAAAAACAAAAAAA=</HashCode>
+      <FileName>Game\Mining\HitTypes.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="PushOutResult" Collapsed="true">
+    <Position X="39.25" Y="7.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAABAAAAgAAABAAAAAAAAAAAAAAAAAAAAAAEAA=</HashCode>
+      <FileName>Game\Mining\HitTypes.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="MineralEntity" Collapsed="true">
+    <Position X="41" Y="6.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>EAAAAQAACAAAAACAAAACAIAARICBAAAAAABAAAAAAAA=</HashCode>
+      <FileName>Game\World\MineralPool.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="RunContext" Collapsed="true">
+    <Position X="41" Y="7.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAgAAAAAAAAAAAAIMAACCAEAAAAAIAAAAAAA=</HashCode>
+      <FileName>Game\Scenes\RunContext.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="SkillPages::Cell" Collapsed="true">
+    <Position X="37.5" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAQACAAAAAAAAAAAAAAAAAgA=</HashCode>
+      <FileName>Game\Presentation\UI\SkillPages.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Enum Name="Key" Collapsed="true">
+    <Position X="35.75" Y="10.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>IAACCAz/AAAAQhAAAAAAAAyEAgICoAgiAAAAvv//YQE=</HashCode>
+      <FileName>Input.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="KeyState" Collapsed="true">
+    <Position X="37.5" Y="10.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAEAAAAAAAAAAAQAAAAAAAAICAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Input.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="ColliderType" Collapsed="true">
+    <Position X="37.5" Y="10" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Collider.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="Layer" Collapsed="true">
+    <Position X="39.25" Y="10.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAgAAgAAAAAgAAAAgAAAAIAAAAAAAQAAEAA=</HashCode>
+      <FileName>Enums.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="BrushType" Collapsed="true">
+    <Position X="35.75" Y="10" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAABAAAAAAAAABAAAgAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Enums.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="PenType" Collapsed="true">
+    <Position X="42.75" Y="10.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAgAAAAAAAAAAgAAAAAAAAAAAABAAAAA=</HashCode>
+      <FileName>Enums.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="FontType" Collapsed="true">
+    <Position X="42.75" Y="10" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Enums.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="StatId" Collapsed="true">
+    <Position X="37.5" Y="11.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>QBIAAACAEAAACBAiAAAACAQgBEAQQBAAAAQIAAAEAAE=</HashCode>
+      <FileName>Game\Common\GameTypes.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="FeatureId" Collapsed="true">
+    <Position X="41" Y="10" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAgAAAAAIAAAAAAAACAQAAAAAAAAAAAAAABAAACA=</HashCode>
+      <FileName>Game\Common\GameTypes.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="MineralType" Collapsed="true">
+    <Position X="41" Y="10.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAMMAAAAAAAEAAAACAAgAAQAAAACAACAEAAgAAAIAAE=</HashCode>
+      <FileName>Game\Common\GameTypes.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="Rarity" Collapsed="true">
+    <Position X="44.5" Y="10.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>QAAAAQAAAAAAAAAQAAAAAAQQgAIAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Game\Common\GameTypes.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="HitSource" Collapsed="true">
+    <Position X="44.5" Y="10" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>BAIAAAAABAAAAAAAAAAAAAAAAAAAAIAEAAAAAQAAAAA=</HashCode>
+      <FileName>Game\Common\GameTypes.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="UpgradeId" Collapsed="true">
+    <Position X="39.25" Y="11.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAQAJxAAAaCBgDAAAoAA4AgQwAgACsIBIQCBGAIAA=</HashCode>
+      <FileName>Game\Data\UpgradeTable.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="SkillIcon" Collapsed="true">
+    <Position X="35.75" Y="11.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AQCAQAAIBAAAQAgAMAAgABQAAAAIAgAEAAAAEAAEAAQ=</HashCode>
+      <FileName>Game\Data\UpgradeTable.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="DroneState" Collapsed="true">
+    <Position X="39.25" Y="10" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAIAAABAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Game\World\DroneBrain.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Font Name="맑은 고딕" Size="9" />
+</ClassDiagram>
