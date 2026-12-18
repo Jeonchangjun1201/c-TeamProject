@@ -51,10 +51,11 @@ void ResultScene::OnRender(HDC dc)
 	const auto depth=int(std::lround(rep.maxDistance));
 	Text(dc,320,98,440,std::format(L"{} m",depth),light,42);
 	Text(dc,320,134,400,rep.newRecord?L"최대 깊이 신기록":std::format(L"최고 기록  {} m",m_session.GetProgression().bestDepth),rep.newRecord?gold:dim,11);
-	Box(dc,102,154,436,62,slate);
-	Coin(dc,287,172);
-	Text(dc,336,172,76,L"획득 코인",dim,11);
-	Text(dc,320,197,400,std::format(L"+{}",rep.earned),gold,18);
+	// One centered payout row — coin + amount + unit (no floating label card)
+	const auto payout=std::format(L"+{}",rep.earned);
+	Coin(dc,268,178);
+	Text(dc,330,178,90,payout,gold,22,DT_LEFT,true);
+	Text(dc,390,178,50,L"코인",dim,12,DT_LEFT);
 	const int count=std::popcount(rep.newCores);
 	if(count)
 	{

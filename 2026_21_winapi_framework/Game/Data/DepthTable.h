@@ -18,12 +18,12 @@ constexpr float CORE_BURIAL_DISTANCE = 2950.f;
 constexpr float CORE_BURIAL_HP = 3600.f;
 
 constexpr std::array<DepthBand, 6> DEPTH_BANDS = {{
-	{ 0.f,    L"표층",  { 62, 28, 8, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } },
-	{ 280.f,  L"지각",    { 26, 24, 22, 14, 4, 2, 8, 0, 0, 0, 0, 0, 0, 0 } },
-	{ 560.f,  L"맨틀",   { 6, 10, 16, 16, 14, 12, 10, 6, 4, 2, 0, 0, 0, 0 } },
-	{ 920.f,  L"광맥",     { 1, 2, 6, 8, 12, 14, 8, 12, 10, 8, 4, 1, 0, 0 } },
-	{ 1360.f, L"균열",     { 0, 0, 1, 2, 6, 8, 5, 12, 12, 14, 12, 8, 4, 0 } },
-	{ 1860.f, L"심연",    { 0, 0, 0, 0, 2, 4, 3, 8, 10, 12, 16, 16, 12, 0 } },
+	{ 0.f,    L"흙바닥",   { 62, 28, 8, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } },
+	{ 280.f,  L"돌무더기", { 26, 24, 22, 14, 4, 2, 8, 0, 0, 0, 0, 0, 0, 0 } },
+	{ 560.f,  L"반짝이층", { 6, 10, 16, 16, 14, 12, 10, 6, 4, 2, 0, 0, 0, 0 } },
+	{ 920.f,  L"깊은 굴",  { 1, 2, 6, 8, 12, 14, 8, 12, 10, 8, 4, 1, 0, 0 } },
+	{ 1360.f, L"금간 곳",  { 0, 0, 1, 2, 6, 8, 5, 12, 12, 14, 12, 8, 4, 0 } },
+	{ 1860.f, L"깜깜이",   { 0, 0, 0, 0, 2, 4, 3, 8, 10, 12, 16, 16, 12, 0 } },
 }};
 
 inline int ZoneIndex(float distance)
@@ -36,7 +36,7 @@ inline int ZoneIndex(float distance)
 
 inline const wchar_t* ZoneName(int zone)
 {
-	return zone == int(DEPTH_BANDS.size()) ? L"심연 하층" : DEPTH_BANDS[zone].zoneName;
+	return zone == int(DEPTH_BANDS.size()) ? L"맨 밑" : DEPTH_BANDS[zone].zoneName;
 }
 
 inline const wchar_t* GetDepthZoneName(float distance) { return ZoneName(ZoneIndex(distance)); }

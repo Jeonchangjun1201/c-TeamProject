@@ -46,13 +46,21 @@ void ClearScene::OnRender(HDC dc)
 		{
 			const auto bit=CoreCollection::Bit(t,f);
 			const int x=132+t*52;
-			CoreIcon(dc,x,y,t*4+f,13,(mask&bit)!=0);
-			if(recent&bit) Box(dc,x+13,y-13,5,5,gold);
+			const bool owned=(mask&bit)!=0;
+			const bool justFound=(recent&bit)!=0;
+			if(justFound)
+			{
+				// Same silhouette as the core, gold outline — not a floating square marker
+				CoreIcon(dc,x,y,t*4+f,16,true,true);
+				CoreIcon(dc,x,y,t*4+f,14,true,false);
+			}
+			else
+				CoreIcon(dc,x,y,t*4+f,13,owned);
 		}
 		Box(dc,420,y-12,1,24,edge);
 		Text(dc,497,y,122,bonus[f],full?mint:dim,11);
 		Text(dc,582,y,64,full?L"적용 중":std::format(L"{} / 6",count),full?mint:dim,11);
 	}
-	Text(dc,320,271,610,L"금색 점은 이번 탐사에서 얻은 코어입니다. 보너스는 다음 탐사부터 적용됩니다.",dim,11,DT_CENTER,false);
+	Text(dc,320,271,610,L"밝게 표시된 코어는 이번 탐사에서 새로 찾은 것입니다. 완성 보너스는 다음 탐사부터 적용됩니다.",dim,11,DT_CENTER,false);
 	Text(dc,320,348,610,L"게임을 종료하면 수집 기록과 강화가 초기화됩니다.",dim,10,DT_CENTER,false);
 }
