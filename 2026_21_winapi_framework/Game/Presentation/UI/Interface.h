@@ -61,7 +61,7 @@ namespace Ui
 	}
 	inline void CoreIcon(HDC dc,int x,int y,int index,int r,bool owned=true,bool flashing=false)
 	{
-		const auto c=flashing?RGB(255,255,255):owned?Grade(index/4):edge;
+		const auto c=flashing?gold:owned?Grade(index/4):edge;
 		const COLORREF shadow=RGB(GetRValue(c)/3,GetGValue(c)/3,GetBValue(c)/3);
 		const auto previousColor=::GetDCBrushColor(dc);
 		const auto brush=::SelectObject(dc,::GetStockObject(DC_BRUSH));
